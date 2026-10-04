@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Generated exports (built on demand, not committed)
+10-exports/*.pdf
+10-exports/*.pptx
+10-exports/*.docx
+
+# Local scratch
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Local review aid, not published
+REVIEW-admissions.md
