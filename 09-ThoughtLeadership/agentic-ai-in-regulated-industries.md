@@ -4,26 +4,27 @@
 work, review the output. In a HIPAA-regulated environment that model is wrong at the level of
 architecture, and a lot of today's agent enthusiasm will not survive contact with an audit.**
 
-The alternative is not "no agents." I drove one of the larger constrained-autonomy deployments I
-know of — agentic coding tools adopted across **1,200 engineers**, with engineering throughput up
-**45%** and defect escape rate down **30%** — inside a secure SDLC with automated governance gates I
-helped specify. That worked. It worked specifically because autonomy was granted per action, with a
-gate on each consequential one, rather than granted to the agent as a standing trust relationship.
+The alternative is not "no agents." One of the larger constrained-autonomy deployments on record —
+agentic coding tools adopted across **1,200 engineers**, with engineering throughput up
+**45%** and defect escape rate down **30%** — ran inside a secure SDLC with automated governance
+gates specified for it. That worked. It worked specifically because autonomy was granted per action,
+with a gate on each consequential one, rather than granted to the agent as a standing trust
+relationship.
 
-I also sit on the other side of this. I am the person who has to approve agent autonomy onto a
-HIPAA-regulated payer and provider platform, and I report the risk posture of what I approved to an
-executive committee and a client governance board each quarter. So when I say a design will not
-survive an audit, I mean I would have to be the one standing next to it. That is the position this
-essay is written from, and it is why it is less permissive than most writing on the subject.
+The other side of this matters too: approving agent autonomy onto a HIPAA-regulated payer and
+provider platform means reporting the risk posture of what gets approved to an executive committee
+and a client governance board each quarter. So a design that will not survive an audit is a design
+someone has to stand next to. That is the position this essay is written from, and it is why it is
+less permissive than most writing on the subject.
 
-> **Provenance.** These are career outcomes from programs I led in HIPAA-regulated payer and
+> **Provenance.** These are career outcomes from programs led in HIPAA-regulated payer and
 > provider environments. Nothing here reproduces client systems, proprietary code, or PHI.
 
 ## The trusted-agent model and why it fails
 
 The trusted-agent model says: this agent is approved, it has a service identity, it holds the
 permissions it needs for its job, it operates, and a human reviews its output. It is the shape of
-nearly every agent design that has come to my board.
+nearly every agent design that reaches the board.
 
 Every clause in that sentence is a problem in a regulated setting.
 
@@ -61,9 +62,11 @@ flowchart LR
 
 ## Action-level permissions
 
-The model I argue for, and the one I require on my own platform, inverts the grant. The agent holds
+The model argued for here, and the one required on-platform, inverts the grant. The agent holds
 no standing authority. Each action it attempts is evaluated against a policy at the moment of the
 attempt, and the policy is attached to the _action_, not to the agent.
+
+> **Pattern — Least-privilege tool use:** Authority attaches to the action and is checked at the moment of the attempt, so a compromised or confused agent is bounded by policy rather than by its own reasoning.
 
 ```mermaid
 flowchart TD
@@ -89,9 +92,9 @@ What this buys, concretely:
   checks are not.
 - **The audit record is per action, with attribution.** Not "the agent ran and here is the result."
 
-This is more work than the trusted-agent model and it is less elegant. Engineers have told me so, in
-design reviews, with a case I understood. It is also the only version I can defend in front of an
-auditor, and I am the one who would have to.
+This is more work than the trusted-agent model and it is less elegant. Engineers have said so, in
+design reviews, with a fair case. It is also the only version defensible in front of an
+auditor — by whoever has to stand next to it.
 
 ## The risk surface, named honestly
 
@@ -101,7 +104,7 @@ A model that can only emit text is a bounded risk. A model that can call tools h
 profile of those tools. Everything interesting about agent safety happens at the tool boundary, and
 most agent frameworks make that boundary easy to widen and hard to inspect.
 
-These are the five questions I ask per tool in a design review, and I ask them per tool rather than
+These are the five questions to ask per tool in a design review, per tool rather than
 per agent: what is the maximum damage a single call can do, is it reversible, does it touch PHI,
 does it have an effect outside the organization, and can its arguments be constrained to a safe set
 rather than validated loosely. A tool that takes a free-text query against a production database is
@@ -114,10 +117,10 @@ In healthcare agent workflows, the agent reads content it did not author and nob
 clinical documentation, provider portal submissions, appeal letters, call transcripts, attachments
 on a prior auth request, vendor documents. Any of that can contain instructions.
 
-I want to be blunt about the state of the art here: **prompt injection is not solved, and designing
+Bluntly, on the state of the art: **prompt injection is not solved, and designing
 as though it will be solved is negligent.** Mitigations help — separating instruction channels from
 data channels, marking retrieved content as untrusted, constraining output formats, stripping
-instruction- like text — and none of them are reliable enough to be a control you would present to a
+instruction-like text — and none of them are reliable enough to be a control worth presenting to a
 regulator.
 
 So the design assumption has to be that the agent will at some point attempt a hostile action. The
@@ -126,9 +129,8 @@ action-level permission model, the answer is that it hits a policy check it cann
 check does not consult the agent's reasoning. Under a trusted-agent model, the answer is that it
 succeeds, because the agent already had the permission.
 
-That asymmetry is the strongest practical argument for per-action authorization and it is why I
-think the architecture question is more important than the alignment question for enterprise
-deployment.
+That asymmetry is the strongest practical argument for per-action authorization, and it is why the
+architecture question outweighs the alignment question for enterprise deployment.
 
 ### Compounding error over long loops
 
@@ -144,7 +146,7 @@ usually takes four steps and is now taking nineteen is not being thorough, it is
 
 ### Audit and attribution
 
-Here is where most agent designs I have personally reviewed would fail an audit outright, and it has
+Here is where most reviewed agent designs would fail an audit outright, and it has
 nothing to do with AI safety in the abstract.
 
 A HIPAA audit asks who accessed this record, when, and for what purpose. If the answer is a service
@@ -155,13 +157,13 @@ the decision it fed. Reconstructible after the fact, from logs, without the agen
 
 This is a structured logging and identity-propagation problem. It is unglamorous, it is most of the
 engineering work in a compliant agent platform, and it is almost always discovered late — after the
-demo has been approved and the timeline has been set. I now ask for the audit record schema at the
+demo has been approved and the timeline has been set. The audit record schema now comes up at the
 first design review, before the architecture, because asking for it later has repeatedly meant
 rebuilding the tool layer.
 
 ### Who is accountable for the decision
 
-The question I have never heard answered well: when an agent's action affects a member, who is
+The question that is never answered well: when an agent's action affects a member, who is
 accountable?
 
 Not responsible in a diffuse organizational sense. Accountable — the named person whose judgment the
@@ -169,18 +171,18 @@ decision rests on. The vendor is not accountable. The model is not an agent in t
 platform team that operated it did not make the clinical determination. The business owner who
 commissioned the use case did not see this case.
 
-The condition I apply is that for any member-affecting determination, a licensed human must be the
+The condition applied is that for any member-affecting determination, a licensed human must be the
 accountable party and must have had the real opportunity to decide — which means the architecture
 has to leave a decision point for them, not a review of a completed action. If a design cannot name
-the accountable human for a class of agent action, I do not approve the agent to take it. That is a
+the accountable human for a class of agent action, the agent is not approved to take it. That is a
 hard constraint and it rules out most of what is currently being marketed as autonomous healthcare
 agents.
 
 ## The evidence that constrained autonomy scales
 
-The agentic coding deployment is the most informative experience I have on this, because it is a
-genuine large-scale agentic rollout where I drove the adoption and can say what made it work rather
-than guess.
+The agentic coding deployment is the most informative evidence on this, because it is a
+genuine large-scale agentic rollout where driving the adoption first-hand makes it possible to say
+what worked rather than guess.
 
 **1,200 engineers enabled. Throughput up 45%. Defect escape rate down 30%.** Note the second number
 alongside the first. The usual fear about agentic coding is that velocity comes at the cost of
@@ -194,7 +196,7 @@ The structure:
 - Everything consequential passes an automated gate that does not care that an agent produced it:
   tests, static analysis, dependency and license policy, secret scanning, security review triggers,
   and human code review on the paths that require it.
-- The gates are the same for humans and agents. This was the call I am most glad I made. A separate,
+- The gates are the same for humans and agents. This is the call that paid off most. A separate,
   stricter path for agent-authored code was proposed and it would have been routed around inside a
   month; a single path meant the governance applied uniformly and nobody had to classify the author.
 - Irreversible actions — production deploys, schema migrations, credential changes — stayed behind
@@ -214,7 +216,7 @@ yet, and it is a statement about verifiability rather than about risk appetite.
 
 ## What will not survive the audit
 
-I would rather say this plainly than hedge it.
+Better to say this plainly than hedge it.
 
 Much of what is currently demonstrated as agentic AI in healthcare is built on the trusted-agent
 model, with broad standing permissions, unbounded loops, no per-action authorization, and audit logs
@@ -223,13 +225,12 @@ serious HIPAA audit, they will not survive a security incident review, and they 
 the first regulatory inquiry into an adverse member outcome — because none of them can reconstruct
 who authorized what and on whose behalf.
 
-The honest counter-argument, which has been made to me directly and well, is that I am over-indexing
+The honest counter-argument, made directly and well, is that this over-indexes
 on worst cases, that per-action authorization adds latency and engineering cost that will make the
 whole approach uncompetitive, and that organizations moving faster with looser controls will simply
-win. I take the competitive point seriously; I do not think it holds. The cost of per-action policy
+win. The competitive point is serious; it does not hold. The cost of per-action policy
 evaluation is small and falling. The cost of retrofitting it into a running production agent
-platform, after an incident, with a regulator reading your logs, is not — and I would be the one
-paying it.
+platform, after an incident, with a regulator reading the logs, is not.
 
 So: build agents. Give them real autonomy in the space where verification is cheap and actions are
 reversible. Gate every consequential action on a policy that does not consult the agent's reasoning.
@@ -242,4 +243,4 @@ years.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

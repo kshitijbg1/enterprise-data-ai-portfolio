@@ -184,12 +184,12 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
 - **Save as:** `images/fairness-metric-conflicts.png`
 - **Size:** 1600×900
 - **Shows:** that the fairness metric conflicts are mathematical rather than a tooling gap, so the
-  governance act is choosing a corner and recording it — the picture I needed when an executive
+  governance act is choosing a corner and recording it — the picture needed when an executive
   asked for a single fairness score.
 - **Contains:** a triangle with one property at each vertex: "Calibration within group", "Equalized
   odds (equal TPR and FPR)", "Predictive parity (equal PPV)". A band across the centre of the
   triangle reading "When base rates differ between groups, at most one of these holds — except for a
-  perfect classifier". Each vertex carries a short caption naming when I chose it: calibration →
+  perfect classifier". Each vertex carries a short caption naming when it was chosen: calibration →
   "clinical and risk scores read as probabilities"; equalized odds → "both error directions carry
   real cost, e.g. FWA flags"; predictive parity → "downstream capacity is allocated on the flag".
   Below the triangle, a separate horizontal bar standing apart from it, labelled "Subgroup
@@ -235,7 +235,7 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
 - **Type:** diagram
 - **Save as:** `images/policy-vs-platform-governance.png`
 - **Size:** 1600×900
-- **Shows:** why I moved the centre of gravity from documents to the promotion pipeline — the same
+- **Shows:** why the centre of gravity moved from documents to the promotion pipeline — the same
   controls, in two places, with two completely different decay curves.
 - **Contains:** a two-panel before/after comparison, split vertically, with a shared caption strip.
   Left panel headed "Governance as policy": a standards document at the top, dotted advisory arrows
@@ -290,7 +290,7 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
 - **Save as:** `images/tiering-matrix.png`
 - **Size:** 1600×900
 - **Shows:** how the three factor scores combine into a tier, and that the Tier 1 region is small
-  but has a hard edge — the picture I put on one slide when I socialised the rubric with sponsors.
+  but has a hard edge — the picture used on the slide that socialised the rubric with sponsors.
 - **Contains:** three stacked horizontal score bands, one per factor, each divided into four
   segments labelled 1 to 4 with the short level name underneath (Decision impact: Negligible /
   Operational / Financial or administrative / Clinical or coverage. Data sensitivity: Public /
@@ -314,7 +314,7 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
 - **Save as:** `images/approval-time-decomposition.png`
 - **Size:** 1600×900
 - **Shows:** that approval time was almost entirely queue time, not review effort — the
-  decomposition that changed what I built, and the one slide that got the work funded.
+  decomposition that changed what was built, and the one slide that got the work funded.
 - **Contains:** two stacked horizontal stacked-bar timelines sharing one week axis running 0 to 12.
   Top bar labelled "Before" spans the full 12 weeks, segmented left to right with each segment
   labelled and proportioned roughly as: "board queue time" (largest segment), "rework loops",
@@ -341,7 +341,7 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
 - **Type:** diagram
 - **Save as:** `images/genai-portfolio-screen.png`
 - **Size:** 1600×1600
-- **Shows:** how I actually sequence candidates — value against feasibility for position, risk tier
+- **Shows:** how candidates are actually sequenced — value against feasibility for position, risk tier
   for whether the candidate is buildable at all, and what each quadrant means as an action.
 - **Contains:** a square scored bubble chart. X axis "Feasibility: source access, corpus ownership,
   permissions model", low to high. Y axis "Value: does a named owner's metric move", low to high.
@@ -692,7 +692,7 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
 - **Save as:** `images/unit-cost-report-mock.png`
 - **Size:** 1600×1000
 - **Shows:** the one artifact that makes a cost conversation with a business owner possible, and the
-  reason I build it before I build any routing.
+  reason it is built before any routing.
 - **Contains:** a single report page, clearly watermarked "Illustrative — synthetic figures". Header
   row with four tiles: "Spend this week", "Cost per completed task", "Escalation rate", "Cap
   breaches". Main table, one row per use case — "Benefit lookup", "Conversation summary", "Clinical
@@ -739,7 +739,7 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
 - **Type:** illustration
 - **Save as:** `images/pipeline-versus-agent.png`
 - **Size:** 1600×900
-- **Shows:** why almost all of the production value I have shipped came from constrained pipelines,
+- **Shows:** why almost all of the production value shipped came from constrained pipelines,
   and the narrow shape where an agent loop is the right answer instead.
 - **Contains:** two stacked panels on one canvas. Top panel, titled "What shipped": a left-to-right
   pipeline of five fixed stages — "Ingest: X12 + clinical note", "Constrained extraction (LLM)",
@@ -816,7 +816,7 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
 - **Type:** dashboard mock
 - **Save as:** `images/adr-decision-log-mock.png`
 - **Size:** 1600×1000
-- **Shows:** that the log is a working index rather than an archive — the thing I actually send
+- **Shows:** that the log is a working index rather than an archive — the thing to actually send
   someone instead of booking a meeting.
 - **Contains:** a table view, synthetic content only, clearly watermarked _illustrative — synthetic
   content_. Columns: _ADR_, _Decision_ (one line, phrased as a decision), _Domain_, _Scope_,
@@ -1581,7 +1581,7 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
   red on the first two panels and green on the third, no photorealism, no people, legible at 1600px
   wide, light background, no vendor logos.
 
-### Figure 1 — The framework landscape, positioned by domain and by my verdict
+### Figure 1 — The framework landscape, positioned by domain and by verdict
 
 - **Source:**
   [`07-StandardsAndTooling/dataops-mlops-frameworks.md`](../07-StandardsAndTooling/dataops-mlops-frameworks.md)
@@ -1612,7 +1612,7 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
   green for the Adopt row, small clear type, legible at 1600px wide, light background, no vendor
   logos.
 
-### Figure 1 — Where the BAA stops and my controls start
+### Figure 1 — Where the BAA stops and the controls start
 
 - **Source:**
   [`07-StandardsAndTooling/hipaa-hitech-tooling-landscape.md`](../07-StandardsAndTooling/hipaa-hitech-tooling-landscape.md)
@@ -1920,7 +1920,7 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
   chip (12wk → 3wk · 25+ use cases; 5d → 24h across 400K requests; FP −22%, recoveries $4M;
   onboarding 10wk → 2wk, quality 68% → 91%; standards across 3 clouds, design cycle −40%; run-rate
   −40% ≈ $400K; 1,200 engineers, throughput +45%, escapes −30%); and one line reading "What it
-  costs:" with the trade-off in a few words. A footer strip reads "Career outcomes from programs I
+  costs:" with the trade-off in a few words. A footer strip reads "Career outcomes from programs
   led. No client systems, no proprietary code, no PHI."
 - **Style:** clean editorial poster, flat vector, muted blue and grey tones with one accent colour
   on the metric chips, light background, strong typographic hierarchy, legible at 1600px wide, no
@@ -1998,4 +1998,4 @@ no PHI. Any figures shown must be synthetic and visibly labelled illustrative.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

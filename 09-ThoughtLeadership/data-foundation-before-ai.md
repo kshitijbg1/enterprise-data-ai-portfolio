@@ -2,12 +2,12 @@
 
 **The organizations that fixed data governance first went faster later. That is the argument. The
 complication is that "data foundation first" is also the single most effective way to stall an AI
-program for two years, and I have seen that outcome more often than the good one.**
+program for two years — the more common outcome of the two.**
 
 Both things are true, which is why this essay has to land on sequencing rather than on a slogan.
 
 When an AI program is slow, the diagnosis is usually offered in AI terms: model quality, prompt
-engineering, vector store choice, evaluation tooling. When I have gone looking, the constraint was
+engineering, vector store choice, evaluation tooling. On inspection, the constraint is
 almost always upstream. Nobody could say which of four member tables was authoritative. Access to
 the claims domain took nine weeks per team because permissions were granted by ticket, not by
 policy. Lineage existed in a diagram from 2021. The same HEDIS denominator was computed three ways
@@ -15,14 +15,13 @@ by three groups, and the AI use case needed a fourth.
 
 None of that is an AI problem. All of it stops AI.
 
-I have argued this from both chairs, which is the only reason I think I can argue it at all. In a
-prior role I built the Data Governance Office and its operating model across 12 domains — I designed
-the stewardship model, the data contracts and the HIPAA controls, and I ran the program. In my
-current role I own the AI portfolio that sits on top of that kind of foundation, so I am also the
-person whose delivery dates a foundation program can quietly consume. Having been on both sides is
-what moved me off the slogan and onto a sequencing position.
+This argument comes from both chairs. One prior role built the Data Governance Office and its
+operating model across 12 domains — the stewardship model, the data contracts and the HIPAA
+controls, and running the program. A current role owns the AI portfolio that sits on top of that
+kind of foundation, whose delivery dates a foundation program can quietly consume. Standing on both
+sides is what moved the position off the slogan and onto sequencing.
 
-> **Provenance.** These are career outcomes from programs I led in HIPAA-regulated payer and
+> **Provenance.** These are career outcomes from programs led in HIPAA-regulated payer and
 > provider environments. Nothing here reproduces client systems, proprietary code, or PHI.
 
 ## The sequence that worked
@@ -40,10 +39,10 @@ AI work that followed, and it ran through three specific things.
 
 ### Unity Catalog as the enforcement point, not the documentation point
 
-The decision that produced most of the leverage was mine and it was unpopular at the time: making
+The decision that produced most of the leverage was unpopular at the time: making
 the catalog the place where access is actually enforced rather than the place where data is
-described. The stewardship community wanted a catalog they could curate. I needed one the query
-engine consulted.
+described. The stewardship community wanted a catalog they could curate. The program needed one the
+query engine consulted.
 
 A catalog used for documentation is a wiki with better search. People consult it, trust it
 partially, and work around it when it is stale. A catalog used for enforcement cannot go stale,
@@ -51,7 +50,7 @@ because if the grant is not in the catalog the query does not run. Fine-grained 
 and column masking for PHI, and lineage all live at the same control point, and lineage becomes a
 byproduct of execution rather than an artifact somebody maintains.
 
-The consequence for AI was direct and larger than I expected. When a retrieval use case needs to
+The consequence for AI was direct and larger than expected. When a retrieval use case needs to
 read clinical notes and claims together, the question "is this service allowed to see this data, and
 can I prove what it saw" has a one-line answer instead of a project. Permission scoping for an AI
 workload becomes a policy change, not a negotiation. Every subsequent use case inherited that.
@@ -74,17 +73,19 @@ flowchart TD
 
 ### Data contracts made onboarding a repeatable engineering task
 
-Onboarding fell from 10 weeks to 2 because I made the work stop being discovery. A contract fixes
+Onboarding fell from 10 weeks to 2 because the work stopped being discovery. A contract fixes
 the schema, the semantics, the freshness SLA, the quality thresholds and the owner. New source, same
 shape. The AI relevance is that a use case built on a contracted domain has a defined blast radius
 when something upstream changes — the contract breaks, the pipeline fails loudly, and the model does
 not silently degrade on changed semantics.
 
-Silent semantic drift is the failure mode that kills production AI in healthcare data, and I have
-been caught by it. A payer changes how a place-of-service code is populated, or an EHR upgrade
+> **Pattern — Data contracts:** A contract that fixes schema, semantics, freshness and ownership gives an AI use case a defined blast radius when something upstream changes — the pipeline fails loudly instead of the model silently degrading.
+
+Silent semantic drift is the failure mode that kills production AI in healthcare data, and it has a
+scar here. A payer changes how a place-of-service code is populated, or an EHR upgrade
 changes which flowsheet rows land in the reporting layer, and something that has been correct for a
 year starts being wrong in a way no monitor catches, because the data is still well-formed.
-Contracts and quality thresholds are the only practical defense I know.
+Contracts and quality thresholds are the only practical defense.
 
 ### Latency turned analysis into a loop
 
@@ -98,8 +99,8 @@ explore, not by an AI team brainstorming.
 
 "Data foundation first" is the most respectable way to say no for two years.
 
-I have watched this happen to other people's programs and I have had to resist it inside my own,
-with my own program on the wrong side of the argument. The pattern is predictable. A data governance
+This happens to other people's programs and it has to be resisted inside one's own, even with that
+program on the wrong side of the argument. The pattern is predictable. A data governance
 program is approved on the promise of enabling AI. It has twelve domains, each with stewards to
 recruit, a quality baseline to establish, contracts to negotiate and a catalog to populate. Each of
 those is real work with real dependencies on people who have other jobs. Eighteen months in, the
@@ -128,20 +129,20 @@ true about this member over time" needs the foundation, because the answer is as
 systems and the assembly is the hard part. Anything that answers "what does this document say" does
 not.
 
-This is why I ran the enterprise assistant work — **6,000 active users and 25% ticket deflection** —
-on a different timeline from the prior authorization and risk adjustment work. They had different
+This is why the enterprise assistant work — **6,000 active users and 25% ticket deflection** —
+ran on a different timeline from the prior authorization and risk adjustment work. They had different
 data dependencies, so there was no reason to put them in the same queue, and sequencing them
 separately is what let the first group ship while the second group's domains were still being
 governed.
 
 ## The position: sequence by dependency, parallelise by default
 
-Here is what I actually do, and what I would defend to a CIO being sold either extreme. The shape,
+Here is the actual practice, defensible to a CIO being sold either extreme. The shape,
 illustratively:
 
 ```mermaid
 gantt
-    title Sequencing I use - illustrative shape only
+    title Sequencing by dependency - illustrative shape only
     dateFormat YYYY-MM-DD
     axisFormat %b %Y
     section Enforcement point
@@ -155,13 +156,13 @@ gantt
     Prior auth and HCC build              :d1, after b1, 180d
 ```
 
-**1. Do not run a data foundation program and an AI program as sequential phases.** I run them
+**1. Do not run a data foundation program and an AI program as sequential phases.** Run them
 concurrently, with the governance work pulled by named AI use cases rather than pushed by a domain
 inventory.
 
 **2. Govern the domains your committed use cases need, in that order.** Twelve domains eventually;
 two domains now, because two domains are what the first three committed use cases touch. That
-reordering is the single change I would make first in any program I inherited. Domain-by-domain
+reordering is the single change most worth making first in any inherited program. Domain-by-domain
 governance delivers value on a quarterly cadence and keeps the link to the business visible. A
 program that must be 80% complete before anything works will never be 80% complete.
 
@@ -194,17 +195,17 @@ slide, and it invites the question of why the other ten domains are not being do
 question about your roadmap rather than your principles.
 
 It also costs some rework. Use cases built before their domain was governed have to be moved onto
-the governed path later. I have paid that cost deliberately more than once and would again, as long
+the governed path later. That cost is worth paying deliberately, more than once, as long
 as the enforcement point was in place from the start — because retrofitting access control and
 lineage into a running production AI service is genuinely expensive, while retrofitting a better
 dimensional model is merely annoying.
 
-That is the whole trade, stated as plainly as I can. Build the enforcement point early and treat it
-as non-negotiable. Govern domains on demand from committed use cases. Let the use cases with shallow
-data dependencies go first. And be suspicious of anyone — including yourself — who answers a
+That is the whole trade, stated as plainly as possible. Build the enforcement point early and treat
+it as non-negotiable. Govern domains on demand from committed use cases. Let the use cases with
+shallow data dependencies go first. And be suspicious of anyone — including yourself — who answers a
 question about AI delivery with a two-year data roadmap.
 
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

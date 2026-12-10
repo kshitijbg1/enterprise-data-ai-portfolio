@@ -4,10 +4,10 @@
 know what the numbers mean, what you may reuse, and why there is no client code in here.**
 
 A portfolio repository has a credibility problem by default. It mixes outcomes the author cannot
-show you with artifacts the author can, and most do not tell you which is which. I wrote every page
-here myself, so I am the only person who can say which numbers came out of programs I led and which
-are illustrative — so I have labelled them rather than leave you guessing. These are the conventions
-I follow, so you can judge each page on the right terms;
+show you with artifacts the author can, and most do not tell you which is which. Every page here is
+single-authored, so only one person can say which numbers came out of programs that were led and
+which are illustrative — and they are labelled rather than left to guesswork. These are the
+conventions the repository follows, so each page can be judged on the right terms;
 [`../docs/data-provenance.md`](../docs/data-provenance.md) carries the full statement.
 
 ## How the repository is organised
@@ -40,8 +40,8 @@ Two kinds of content sit side by side, and they are labelled differently on purp
 | **Reference implementation** | Architecture, framework, pattern or code written from scratch for this repository.                                                        | Stated as independent work on synthetic data and public standards. No outcome claim attached.                                                       |
 | **Illustrative figure**      | A number used to make a model concrete — a cost model, a scoring weight, a tolerance threshold.                                           | Labelled illustrative at the point of use. Never presented as a measured result.                                                                    |
 
-A career outcome is evidence about me. A reference implementation is evidence about the work. Please
-do not read either as the other.
+A career outcome is evidence about the author. A reference implementation is evidence about the
+work. Please do not read either as the other.
 
 ## The rules this repository follows
 
@@ -50,9 +50,9 @@ do not read either as the other.
   [Synthea](https://synthetichealth.github.io/synthea/) for patient data. No PHI, anywhere.
 - **No client or employer is named.** Clients appear as anonymous descriptors: "a 3M-member
   healthcare payer", "a national health plan with a 2M+ member base", "an academic medical center".
-  Employers are "my current role" or "a prior role". I can describe the work without naming who paid
-  for it, and naming them is not mine to do.
-- **No proprietary code and no client architecture.** Nothing here is a copy of a system I built for
+  Employers are "the current role" or "a prior role". The work can be described without naming who
+  paid for it, and naming them is not the author's to do.
+- **No proprietary code and no client architecture.** Nothing here is a copy of a system built for
   someone else. The designs were written for this repository.
 - **Nothing here is clinically validated.** No page in this repository is validated for clinical
   decision support, and nothing in it touches a real patient record.
@@ -62,7 +62,7 @@ do not read either as the other.
 - **C4 for architecture.** Context and container levels almost always, component level only where
   the internals carry a reviewable decision, code level essentially never. Sequence diagrams where
   ordering is the control.
-- **ADRs for decisions.** I require an architecture decision record for every costly-to-reverse
+- **ADRs for decisions.** An architecture decision record is required for every costly-to-reverse
   decision, with the alternatives considered, the trade-off accepted, and a "revisit when"
   condition. Superseded decisions are marked superseded, not edited away.
 - **Mermaid for diagrams.** Diagrams are Mermaid code blocks so they render natively on GitHub, stay
@@ -79,15 +79,15 @@ welcome.
 
 ## FAQ
 
-**Are these real numbers?** Yes, and they are career outcomes from programs I led with teams, not
-results reproducible from this repository. I state them as deltas and ranges because that is how I
-measured and reported them. Every page citing one says so in a provenance blockquote.
+**Are these real numbers?** Yes, and they are career outcomes from programs led with teams, not
+results reproducible from this repository. They are stated as deltas and ranges because that is how
+they were measured and reported. Every page citing one says so in a provenance blockquote.
 
-**Can I reuse this?** Yes. Code under MIT, written material with attribution. Adapt the thresholds,
+**Can this be reused?** Yes. Code under MIT, written material with attribution. Adapt the thresholds,
 keep the structure: the maturity criteria, tolerance levels and SLA tiers reflect healthcare estates
 at a particular scale and should be re-set against your own context first.
 
-**Why is there no runnable code for the client work?** It is not mine to publish, and I think a
+**Why is there no runnable code for the client work?** It is not the author's to publish, and a
 sanitised copy of a client system is worse than an honest reference design. What is here instead is
 the architecture, the rationale and the trade-offs, plus independent builds on synthetic data.
 
@@ -99,5 +99,5 @@ against current vendor documentation first. That page is architectural guidance,
 
 ---
 
-_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards. My
-own perspectives and independent work, not those of any employer or client._
+_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards.
+Independent perspectives and work, not those of any employer or client._

@@ -3,29 +3,48 @@
 **Approval time is mostly waiting, not working. The intake instrument and the pattern library are
 what remove the waiting.**
 
-I owned the approval path this feeds, so when sponsors told me governance was slow I had to answer
-for it. I timed it instead of defending it. I pulled the last several approvals apart gate by gate
-and found that almost none of the twelve weeks was review effort. It was queue time waiting for a
-board that met monthly, rework because the team did not know what evidence would be asked for, and
-serial hand-offs where privacy would not start until architecture finished. The reviews themselves
-took a few days of real work spread over three months of calendar.
+**Challenge** — Twelve-week AI approvals were almost entirely queue time, rework, and serial
+hand-offs, not actual review effort.
 
-That diagnosis changed what I built. If the problem were reviewer capacity I would have asked for
-reviewers. The problem was **sequencing and ambiguity**, so I built a sharper intake, published a
-definition of done per tier, re-sequenced the reviews to run in parallel, chartered the board with
-an SLA, and wrote a pattern library that lets most use cases skip the board entirely. Those five
+**Industry problem** — governance intake and approval-cycle-time reduction without lowering the
+standard.
+
+**Approach** — A sharper 18-question intake, a published definition of done per tier, parallel
+reviews off one shared record, a board SLA with a default outcome, and a pre-approved pattern
+library that lets conforming use cases inherit approval.
+
+**Standard pattern** — shift-left governance, pre-approved patterns (reference architectures),
+parallel review, SLAs with default outcomes, risk tiering.
+
+**Outcome** — Approval time cut from roughly 12 weeks to 3 (career outcome).
+
+Ownership of the approval path this feeds meant answering for it when sponsors called governance
+slow. The response was to time it rather than defend it. Pulling the last several approvals apart
+gate by gate showed that almost none of the twelve weeks was review effort. It was queue time
+waiting for a board that met monthly, rework because the team did not know what evidence would be
+asked for, and serial hand-offs where privacy would not start until architecture finished. The
+reviews themselves took a few days of real work spread over three months of calendar.
+
+That diagnosis changed what got built. If the problem were reviewer capacity, the answer would have
+been more reviewers. The problem was **sequencing and ambiguity**, so the work was a sharper intake,
+a published definition of done per tier, reviews re-sequenced to run in parallel, a board chartered
+with an SLA, and a pattern library that lets most use cases skip the board entirely. Those five
 things, not a lighter standard, are where 12 weeks became 3. The intake form and the pattern library
-below are the two I wrote myself, question by question and pattern by pattern.
+below were written directly, question by question and pattern by pattern.
 
-> **Provenance.** These are career outcomes from my own roles. The template and process below are my
-> own independent write-up, with no client names, client systems, proprietary forms, or PHI.
+> **Provenance.** These are career outcomes from professional roles. The template and process below
+> are an independent write-up, with no client names, client systems, proprietary forms, or PHI.
 
 ---
 
 ## Where the time went, and what each fix bought
 
-This is the decomposition I took to the executive committee, because "governance is slow" is not a
+This is the decomposition taken to the executive committee, because "governance is slow" is not a
 problem you can get funded and "board queue time is the largest single block" is.
+
+> **Pattern — Shift-left governance:** Moving the evidence requirements to intake, so teams build
+> them during development instead of after, is what converts approval time from waiting into work
+> the delivery team controls.
 
 | Cause of delay                  | What was actually happening                                                                                          | Fix                                        | Mechanism                                                                                                                                                                   |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,6 +54,7 @@ problem you can get funded and "board queue time is the largest single block" is
 | Re-litigating settled questions | Every team argued its own encryption model, its own logging model, its own grounding approach.                       | Pre-approved pattern library               | The pattern already answers them. You inherit the answer and the evidence.                                                                                                  |
 | No clock on anyone              | Nobody was late because nothing was due.                                                                             | SLA per gate, with a default outcome       | A gate that misses its SLA escalates, and for Tier 3 a missed SLA auto-approves against the pattern. That last part is uncomfortable and it is also what made the SLA real. |
 
+<!--
 > 🖼 **Figure 1 — Where the twelve weeks went, and where the three weeks go.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -57,24 +77,29 @@ problem you can get funded and "board queue time is the largest single block" is
 >   the axis "elapsed calendar weeks" so it cannot be read as effort.
 > - **File:** `images/approval-time-decomposition.png`
 > - **Size:** 1600×900
+-->
 
 When an image in this file exists, replace its spec block with:
 `<p align="center"><img src="images/approval-time-decomposition.png" alt="Where the twelve weeks went" width="900"></p>`
 
-The uncomfortable one is worth dwelling on, because it was my decision and I had to live with it. A
-default-approve on a missed SLA for Tier 3 only works because Tier 3 is defined narrowly and the
-pattern carries the controls. It is a forcing function on the governance function I ran, not a
-loophole for the delivery teams. If you are not willing to put a default outcome on your own gates,
-your SLA is a wish.
+The uncomfortable one is worth dwelling on, because it was a deliberate decision that had to be
+lived with. A default-approve on a missed SLA for Tier 3 only works because Tier 3 is defined
+narrowly and the pattern carries the controls. It is a forcing function on the governance function
+itself, not a loophole for the delivery teams. If you are not willing to put a default outcome on
+your own gates, your SLA is a wish.
+
+> **Pattern — SLA with a default outcome:** A gate that auto-approves a conforming Tier 3 case on a
+> missed SLA binds the governance function to its own clock, which is what makes the service-level
+> commitment real rather than aspirational.
 
 ---
 
 ## The intake instrument
 
-These are the eighteen questions I ask, in four blocks, with the reason each one is on the form.
-Take the question set as it is; the reasons are there so you can tell which ones you need. It should
-take a sponsor and an architect an hour, not a week. If your intake form takes longer than the
-review it feeds, you have built a gate that looks like a form — which is what my first version was.
+These are the eighteen questions, in four blocks, with the reason each one is on the form. Take the
+question set as it is; the reasons are there so you can tell which ones you need. It should take a
+sponsor and an architect an hour, not a week. If your intake form takes longer than the review it
+feeds, you have built a gate that looks like a form — which is what the first version was.
 
 ### Block A — What and who
 
@@ -87,7 +112,7 @@ accuracy and efficiency." That is a benefit, not a function. You cannot test it,
 what is out of scope.
 
 **A2. Who is accountable, by name, for this system in production?** _Why:_ One name, with budget and
-the authority to turn it off. Not a team, not a committee. Most governance failures I have seen were
+the authority to turn it off. Not a team, not a committee. Most governance failures observed were
 ownership failures wearing a technical costume. _Good:_ A named director with the use case in their
 objectives. _Bad:_ "The AI platform team." That is who operates it, not who owns the decision it
 makes.
@@ -100,20 +125,20 @@ suggestion list changes the order of review, not the determination." _Bad:_ "Rep
 effort."
 
 **A4. Who is harmed if it is wrong, and how would they find out?** _Why:_ Of the eighteen, this is
-the one I would keep if I could only keep one. It drives decision impact scoring, and the second
-half — how would they find out — exposes silent harms that no other question surfaces: the member
-never called, the provider quietly deprioritized. I added the second clause after an outreach use
-case cleared review cleanly and I realised nobody in the room could say who would complain if it was
-wrong. If the answer is "they would not find out", I treat that as a reason for tighter monitoring,
-not lighter. _Good:_ "A member with an open care gap is not contacted and does not know they were
-ranked low." _Bad:_ "Nobody, there's a human in the loop." See B4.
+the one to keep if only one could be kept. It drives decision impact scoring, and the second half —
+how would they find out — exposes silent harms that no other question surfaces: the member never
+called, the provider quietly deprioritized. The second clause was added after an outreach use case
+cleared review cleanly and nobody in the room could say who would complain if it was wrong. If the
+answer is "they would not find out", that is a reason for tighter monitoring, not lighter. _Good:_
+"A member with an open care gap is not contacted and does not know they were ranked low." _Bad:_
+"Nobody, there's a human in the loop." See B4.
 
 ### Block B — Risk and oversight
 
 **B1. Decision impact, data sensitivity, autonomy: score each 1 to 4 with a rationale sentence.**
-_Why:_ This is the [tiering rubric](risk-tiering-rubric.md). I made the sponsor score it and kept
-the challenge for myself. Self-scoring was a design choice I nearly did not make, on the assumption
-that sponsors would score themselves down. It forces them to read the levels, and the argument that
+_Why:_ This is the [tiering rubric](risk-tiering-rubric.md). The sponsor scores it; the challenge
+stays with governance. Self-scoring was a design choice nearly not made, on the assumption that
+sponsors would score themselves down. It forces them to read the levels, and the argument that
 follows is where the real design constraints surface.
 
 **B2. What data does it read, at what identifiability, and what is the permitted purpose?** _Why:_
@@ -121,9 +146,9 @@ Feeds G2. Under HIPAA this is minimum necessary and permitted-purpose analysis, 
 limited data set or de-identified you need to say which standard you met and how. _Good:_ "Reads 7
 named fields from the member eligibility table plus the plan benefit documents. Health care
 operations. De-identification not applicable; identifiable PHI at inference, no training on PHI."
-_Bad:_ "The claims lakehouse." A whole platform is not a data scope. In my experience this answer is
-the single most common cause of a bounced G2, so I started asking for the field list at intake
-rather than at the privacy review, which moved a two-week loop to a ten-minute one.
+_Bad:_ "The claims lakehouse." A whole platform is not a data scope. This answer is the single most
+common cause of a bounced G2, so the field list is now requested at intake rather than at the
+privacy review, which moved a two-week loop to a ten-minute one.
 
 **B3. Does it train, fine-tune, or otherwise persist on this data?** _Why:_ Reading PHI at inference
 and training on PHI are different risk postures and different contractual questions. It also flags
@@ -131,8 +156,8 @@ vendor terms: a model endpoint that retains prompts for provider-side training i
 conversation entirely.
 
 **B4. Describe the human oversight: what does the reviewer see, who are they, how long do they have,
-and what happens when they disagree?** _Why:_ "Human in the loop" on its own is worthless, and I now
-treat it as an unanswered question. Four specifics or it does not count as oversight at autonomy
+and what happens when they disagree?** _Why:_ "Human in the loop" on its own is worthless, and it is
+treated as an unanswered question. Four specifics or it does not count as oversight at autonomy
 level 2. _Good:_ "A licensed clinical reviewer sees the recommendation, the cited policy criteria,
 the specific chart evidence, and a confidence band. Median review budget is X minutes against the
 existing UM queue standard. Disagree is one click with a structured reason code that is logged and
@@ -151,20 +176,20 @@ This is the fairness trigger. It is a better trigger than "is this a protected-c
 because it catches the quiet allocation cases like outreach targeting and investigation worklists
 where nobody files a complaint.
 
-**B7. What are the known failure modes you expect, before testing?** _Why:_ My rule of thumb,
-learned from reviews that went badly: a team that cannot name three plausible failure modes has not
-thought about the system hard enough. The pre-registered list is what I test against at G4.
-Requiring it before any results exist also stops the post-hoc rationalisation of whatever the evals
-happen to show. I also use this question to get at the label — if the label is a decision somebody
-made rather than an outcome, the real failure mode is already baked in. See
+**B7. What are the known failure modes you expect, before testing?** _Why:_ A rule of thumb, learned
+from reviews that went badly: a team that cannot name three plausible failure modes has not thought
+about the system hard enough. The pre-registered list is what G4 tests against. Requiring it before
+any results exist also stops the post-hoc rationalisation of whatever the evals happen to show. This
+question also gets at the label — if the label is a decision somebody made rather than an outcome,
+the real failure mode is already baked in. See
 [`bias-and-fairness-testing.md`](bias-and-fairness-testing.md).
 
 ### Block C — Build and evidence
 
 **C1. Which pre-approved pattern does this match, and where does it deviate?** _Why:_ This is the
-question on my form that saves the most time, and it did not exist for the first year. A clean match
-collapses most of the remaining review. A deviation is fine, it just has to be named, because I can
-then scope the review to the deviation rather than to the whole system.
+question on the form that saves the most time, and it did not exist for the first year. A clean
+match collapses most of the remaining review. A deviation is fine, it just has to be named, because
+the review can then be scoped to the deviation rather than to the whole system.
 
 **C2. What is the evaluation set, where did it come from, and who labelled it?** _Why:_ No eval set,
 no gate. Provenance matters because a golden set built by the same engineer who tuned the prompts
@@ -174,11 +199,11 @@ measures agreement with that engineer, not quality.
 set after you see the results are not thresholds. See [`evaluation-gates.md`](evaluation-gates.md)
 for how to set them defensibly.
 
-**C4. What does it cost to run at expected volume, per unit of work?** _Why:_ I added this question
-because I also ran AI FinOps for the same platform and watched cost pressure drive model downgrades
-and autonomy increases on systems that had been approved on different evidence. Cost is a governance
-concern, not just a finance one. Capturing per-use-case unit cost at intake is what let me say no to
-those changes later with a number rather than an opinion.
+**C4. What does it cost to run at expected volume, per unit of work?** _Why:_ This question was added
+because the same platform's AI FinOps function showed cost pressure driving model downgrades and
+autonomy increases on systems that had been approved on different evidence. Cost is a governance
+concern, not just a finance one. Capturing per-use-case unit cost at intake is what made it possible
+to refuse those changes later with a number rather than an opinion.
 
 **C5. What is the monitoring plan, and is it instrumented before launch?** _Why:_ G6 does not open
 after go-live. Monitoring that is "coming in the next sprint" never arrives, because the next sprint
@@ -202,17 +227,16 @@ phrasings." _Bad:_ "Not intended for clinical use." Says so where, to whom, enfo
 A model validated on commercial claims is not validated on Medicaid, and a grounding corpus of
 current-year plan documents does not answer questions about last plan year.
 
-**D3. What would make you turn this off?** _Why:_ I learned to ask this early. At intake you get a
-thoughtful answer. During an incident you get a negotiation. I turn the answer into the alert
-threshold, which means the team has already agreed to the condition that will take their system
-offline.
+**D3. What would make you turn this off?** _Why:_ A question worth asking early. At intake you get a
+thoughtful answer. During an incident you get a negotiation. The answer becomes the alert threshold,
+which means the team has already agreed to the condition that will take their system offline.
 
 ---
 
 ## The triage process
 
-This is the flow I ran, with the SLAs I committed to. The SLAs are the part that bound me rather
-than the delivery teams, and that asymmetry was intentional.
+This is the flow that ran, with the committed SLAs. The SLAs are the part that bound the governance
+function rather than the delivery teams, and that asymmetry was intentional.
 
 ```mermaid
 flowchart LR
@@ -241,40 +265,44 @@ flowchart LR
     BOARD --> LIVE
 ```
 
-Three details carry most of the weight, and all three were changes I made to a process that already
+Three details carry most of the weight, and all three were changes to a process that already
 existed:
 
-- **Returned same day, with specifics.** An incomplete intake that sits for a week is a week lost. I
-  made same-day return with named gaps a commitment on my side — "A2 has no name and B2 names a
+- **Returned same day, with specifics.** An incomplete intake that sits for a week is a week lost.
+  Same-day return with named gaps was a governance-side commitment — "A2 has no name and B2 names a
   platform instead of a field set" — and it is the cheapest acceleration available.
-- **One record, four reviewers.** I collapsed four sequential reviews into one. Privacy, data
+- **One record, four reviewers.** Four sequential reviews were collapsed into one. Privacy, data
   ownership, security, and architecture read the same intake record concurrently and comment in
-  place. The hand-off was the delay, not the reading, which took me longer to see than it should
-  have because every individual reviewer was fast.
-- **The evidence build is the team's clock, not governance's.** Once I published the definition of
-  done, how fast G4 closes is up to the delivery team. That is the right incentive, and it moved the
-  conversation I was having with sponsors from "governance is slow" to "we need another week on
-  evals". That is a much healthier argument, and one where I was on the same side of the table.
+  place. The hand-off was the delay, not the reading, which took longer to see than it should have
+  because every individual reviewer was fast.
+- **The evidence build is the team's clock, not governance's.** Once the definition of done was
+  published, how fast G4 closes is up to the delivery team. That is the right incentive, and it
+  moved the conversation with sponsors from "governance is slow" to "we need another week on evals".
+  That is a much healthier argument, and one where governance was on the same side of the table.
 
 ---
 
 ## The pre-approved pattern library
 
 This is the mechanism. Everything else is process hygiene; the pattern library is the structural
-change, and it is the piece I am most confident about and most annoyed with myself for building
-second.
+change, and it is the piece that inspires the most confidence — and the most regret for having built
+it second.
 
-I defined a **pattern** as a pre-approved combination of five things: a data class, a model and
-serving pattern, an oversight design, an evaluation suite, and a monitoring baseline. I took each
-pattern to the board once, with its full evidence package, and chaired its approval. After that, a
-use case that conforms to the pattern **inherits the approval and the evidence** and only has to
-show conformance plus its own eval run.
+A **pattern** is defined as a pre-approved combination of five things: a data class, a model and
+serving pattern, an oversight design, an evaluation suite, and a monitoring baseline. Each pattern
+went to the board once, with its full evidence package, for approval. After that, a use case that
+conforms to the pattern **inherits the approval and the evidence** and only has to show conformance
+plus its own eval run.
 
-What I eventually saw is that the expensive part of a review is not the use case. It is the
+The eventual insight was that the expensive part of a review is not the use case. It is the
 architecture underneath it, and that architecture is the same for the tenth grounded Q&A system as
-for the first. I had been reviewing it ten times, which is waste. Reviewing it once and attesting
-nine times is not a shortcut, it is the correct factoring of the problem, and it is also the same
-instinct I apply to reference architectures on the data side.
+for the first. Reviewing it ten times is waste. Reviewing it once and attesting nine times is not a
+shortcut, it is the correct factoring of the problem, and it is the same instinct applied to
+reference architectures on the data side.
+
+> **Pattern — Pre-approved patterns (reference architectures):** Reviewing an architecture once and
+> attesting conformance thereafter is the same reuse principle as a reference architecture — the
+> expensive review is amortised across every use case that rides the pattern.
 
 ```mermaid
 flowchart LR
@@ -308,7 +336,7 @@ flowchart LR
 The dotted arrow is the part that keeps it honest. A pattern is not a one-time blessing; changing it
 re-opens the pattern's own approval and forces every rider's evals to re-run in CI.
 
-These are the five patterns I wrote and got approved. They covered the large majority of what came
+These are the five patterns written and approved. They covered the large majority of what came
 through intake, which is the test of whether a pattern library is worth having.
 
 | Pattern                                            | What it covers                                                                                                                                                 | Tier ceiling                       | What it pre-approves                                                                                                                                                                            | What you still must do                                                                                                                                                                               |
@@ -319,34 +347,33 @@ through intake, which is the test of whether a pattern library is worth having.
 | **P4 — Internal scoring and worklist ranking**     | Classical ML or gradient-boosted scoring over internal data, producing a ranked worklist that a human adjudicates. FWA, retention, prioritization.             | Tier 2                             | Feature store and lineage, training-serving skew checks, drift detection on inputs and scores, adjudication logging, calibration monitoring                                                     | Fairness testing on the allocation axes. Calibration-within-group. Threshold rationale tied to adjudication capacity.                                                                                |
 | **P5 — Agentic coding assistant in a secure SDLC** | Code generation and agentic workflows on internal repositories, inside existing code review and CI controls.                                                   | Tier 3                             | Repository scoping and PHI-schema exclusions, secrets scanning on agent-authored diffs, provenance labelling, vendor terms including no-training-on-inputs, mandatory human review before merge | Confirm your repositories are in scope. Keep merge rights human. Report agent-authored defect escape rate separately.                                                                                |
 
-**How I governed a pattern.** Every pattern has an owner, a version, an eval suite held in the
-platform repository, and a review date. Changing a pattern re-opens approval for the pattern, not
-for every use case riding it, but every rider is notified and a material pattern change forces a
-re-run of the rider's evals in CI. I retired patterns that nothing rode on, because an unused
-pattern that still looks approved is a trap, and I had one sitting there for two quarters before I
-noticed.
+**Governing a pattern.** Every pattern has an owner, a version, an eval suite held in the platform
+repository, and a review date. Changing a pattern re-opens approval for the pattern, not for every
+use case riding it, but every rider is notified and a material pattern change forces a re-run of the
+rider's evals in CI. Patterns that nothing rode on were retired, because an unused pattern that
+still looks approved is a trap, and one sat there for two quarters before it was caught.
 
 **When not to use a pattern.** If the deviation is in the oversight design or the data class, do not
-stretch the pattern. Those are the two dimensions the pattern's evidence actually rests on. I was
-asked for a "P1 but with a bit of PHI" attestation and refused it, because that is precisely how you
-end up with an unreviewed Tier 1 system. The design rule I settled on: patterns should be easy to
-match and hard to bend.
+stretch the pattern. Those are the two dimensions the pattern's evidence actually rests on. A
+request for a "P1 but with a bit of PHI" attestation was refused, because that is precisely how you
+end up with an unreviewed Tier 1 system. The design rule: patterns should be easy to match and hard
+to bend.
 
 ---
 
-## What I would change
+## Lessons learned
 
 - **The intake form was too long for two revisions.** It started at over forty questions. Every one
   of them was defensible and the whole thing was unusable. Cutting to eighteen improved the answers,
   because people read all eighteen.
-- **I should have built the pattern library first.** I built the tiering rubric and the gates first
-  and the pattern library in the second year. The pattern library delivered more of the time saving
+- **The pattern library should have come first.** The tiering rubric and the gates came first and
+  the pattern library in the second year. The pattern library delivered more of the time saving
   than the rubric did. The rubric tells you how much review to do; the pattern library removes the
   review. If you are starting now, write two patterns before you write the policy.
-- **Self-scoring was a better idea than I expected.** I assumed sponsors would game their scores
-  down. Mostly they over-scored themselves, because the levels read as a description of seriousness
-  and nobody wants their project to look trivial. Either way the argument that follows is where the
-  value is.
+- **Self-scoring was a better idea than expected.** The assumption was that sponsors would game
+  their scores down. Mostly they over-scored themselves, because the levels read as a description of
+  seriousness and nobody wants their project to look trivial. Either way the argument that follows
+  is where the value is.
 
 Next: [`evaluation-gates.md`](evaluation-gates.md) for the definition of done that intake points at,
 and [`model-card-template.md`](model-card-template.md) for where the intake answers end up.
@@ -354,4 +381,4 @@ and [`model-card-template.md`](model-card-template.md) for where the intake answ
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

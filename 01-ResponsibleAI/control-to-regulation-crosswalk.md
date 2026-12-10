@@ -4,23 +4,39 @@
 card, the same eval run, and the same access grant can be the evidence for four different auditors
 if you design them that way once.**
 
-Before I built the crosswalk, every audit and assessment was a fresh evidence-gathering project.
+**Challenge** — Every audit, assessment, and client due-diligence request re-gathered the same AI
+governance evidence by hand, as a separate project each time.
+
+**Industry problem** — regulatory compliance mapping and audit evidence reuse across overlapping,
+non-identical standards.
+
+**Approach** — Define each control once so it emits evidence as a by-product of running, then map
+that evidence to every standard that wants it, marking approximate mappings explicitly.
+
+**Standard pattern** — control-to-regulation crosswalk, policy-as-code, shift-left governance,
+evidence reuse, ISO/IEC 42001, NIST AI RMF.
+
+**Outcome** — One control catalog answering NIST AI RMF, ISO/IEC 42001, HTI-1/FAVES, HIPAA, NAIC and
+CMS MA inquiries from shared artifacts (reference design).
+
+Before the crosswalk existed, every audit and assessment was a fresh evidence-gathering project.
 Security asked for access logs, the privacy office asked for data use records, an external
-assessment asked for AI governance documentation, and a client asked how we aligned to NIST AI RMF.
-Four requests, four spreadsheets, same underlying facts, all assembled by hand at the end.
+assessment asked for AI governance documentation, and a client asked how the portfolio aligned to
+NIST AI RMF. Four requests, four spreadsheets, same underlying facts, all assembled by hand at the
+end.
 
-So I inverted it. Define the control once, implement it so it emits evidence as a by-product of
-running, and map that evidence to every standard that wants it. The control catalog below is mine, I
-wrote and maintained the mappings, and I used this document as the backing evidence when I reported
-quarterly to the executive committee and to a client governance board on AI risk posture.
+So it was inverted. Define the control once, implement it so it emits evidence as a by-product of
+running, and map that evidence to every standard that wants it. The control catalog below was
+authored and maintained directly, and this document served as the backing evidence for quarterly
+reporting to the executive committee and to a client governance board on AI risk posture.
 
-It is also the artifact that got the most external use, which I did not expect. I built it as
-internal plumbing for my own gate design. It turned out to be the interface: it let risk, audit,
-legal, and client due-diligence teams answer questions about our AI portfolio without calling me,
-which was worth more to me than anything it did for compliance.
+It is also the artifact that got the most external use, which was unexpected. Built as internal
+plumbing for the gate design, it turned out to be the interface: it let risk, audit, legal, and
+client due-diligence teams answer questions about the AI portfolio without escalating, which was
+worth more than anything it did for compliance.
 
-> **Provenance.** These are career outcomes and my own independent write-up. The control catalog is
-> mine; the standards are public. No client control libraries, audit findings, or PHI.
+> **Provenance.** These are career outcomes and an independent write-up. The control catalog is
+> original; the standards are public. No client control libraries, audit findings, or PHI.
 
 The inversion, in one picture:
 
@@ -54,20 +70,24 @@ flowchart LR
 Same underlying facts in both halves. The difference is whether the evidence is a by-product of
 running or a project at the end.
 
+> **Pattern — Control-to-regulation crosswalk:** One control catalog, mapped outward to every
+> standard that wants it, is the canonical way to make a single artifact satisfy overlapping
+> regulatory regimes at once instead of rebuilding evidence per audit.
+
 ---
 
 ## What each standard actually is, and who it binds
 
 Being precise about scope matters, because teams waste effort complying with things that do not
-apply to them and miss the things that do. I wrote this table for myself first, after spending a
-quarter implementing NIST AI RMF subcategories before checking which obligations actually bound us.
-The right-hand column is the one that changed how I prioritised.
+apply to them and miss the things that do. This table came first as a personal reference, after a
+quarter spent implementing NIST AI RMF subcategories before checking which obligations actually
+bound the organization. The right-hand column is the one that changed the prioritisation.
 
 | Standard                                                                        | What it is                                                                                                                                                                                                                                                                                                                                                                                                   | Does it bind a US health plan?                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **NIST AI RMF 1.0** (Jan 2023)                                                  | A voluntary risk management framework. Four functions — GOVERN, MAP, MEASURE, MANAGE — each with categories and subcategories, plus a companion Playbook of suggested actions. Supplemented by NIST AI 600-1, the Generative AI Profile (July 2024).                                                                                                                                                         | Not binding. It is the common vocabulary, increasingly named in customer contracts and RFPs. Treat it as the organizing framework, not as a compliance obligation.                                                                                                                                                                                                                                   |
 | **ISO/IEC 42001:2023**                                                          | A certifiable management system standard for AI (an AIMS). Clauses 4–10 are the management system requirements; Annex A holds 38 controls across nine themes, A.2 to A.10.                                                                                                                                                                                                                                   | Not binding, but certifiable — which makes it the one that produces an external attestation you can hand to a client. The management system clauses are where most organizations underestimate the work.                                                                                                                                                                                             |
-| **HTI-1** (ONC final rule, published 9 Jan 2024)                                | Certification Program updates including the Decision Support Interventions criterion at 45 CFR 170.315(b)(11). For **Predictive DSIs** it requires 31 source attributes across nine categories to be available to users, plus Intervention Risk Management practices (risk analysis, risk mitigation, governance) with summary information published via a public hyperlink under 45 CFR 170.523(f)(1)(xxi). | **It binds developers of certified health IT, not payers.** A health plan is generally not in scope. I adopted the source attribute list voluntarily anyway, for two reasons: provider partners and clients are being held to it and ask whether you align, and it is the best-specified transparency checklist in US healthcare AI. Using it costs little and answers a question you will be asked. |
+| **HTI-1** (ONC final rule, published 9 Jan 2024)                                | Certification Program updates including the Decision Support Interventions criterion at 45 CFR 170.315(b)(11). For **Predictive DSIs** it requires 31 source attributes across nine categories to be available to users, plus Intervention Risk Management practices (risk analysis, risk mitigation, governance) with summary information published via a public hyperlink under 45 CFR 170.523(f)(1)(xxi). | **It binds developers of certified health IT, not payers.** A health plan is generally not in scope. The source attribute list was adopted voluntarily anyway, for two reasons: provider partners and clients are being held to it and ask whether you align, and it is the best-specified transparency checklist in US healthcare AI. Using it costs little and answers a question you will be asked. |
 | **FAVES**                                                                       | The principle set ONC and HHS use for trustworthy health AI: **F**air, **A**ppropriate, **V**alid, **E**ffective, **S**afe. Also the basis of the voluntary commitments a number of health systems and vendors signed.                                                                                                                                                                                       | A principle set, not a control framework. Useful as the language executives and clinical leaders actually engage with. Map controls to it for communication, not for assurance.                                                                                                                                                                                                                      |
 | **HIPAA Security Rule** (45 CFR Part 164 Subpart C)                             | Administrative, physical, and technical safeguards for electronic PHI. Risk analysis, access control, audit controls, integrity, transmission security, contingency planning.                                                                                                                                                                                                                                | **Binding**, directly, for a covered entity or business associate. AI systems are information systems. There is no AI exemption.                                                                                                                                                                                                                                                                     |
 | **HIPAA Privacy Rule** (45 CFR Part 164 Subpart E)                              | Permitted uses and disclosures, minimum necessary, de-identification standard, individual rights.                                                                                                                                                                                                                                                                                                            | **Binding.** This is where most AI use cases in a payer actually get decided, and the question is almost always "is this health care operations, and is this the minimum necessary".                                                                                                                                                                                                                 |
@@ -80,10 +100,10 @@ The right-hand column is the one that changed how I prioritised.
 
 ## The control catalog
 
-Twenty-two numbered controls plus three that sit across the framework. I wrote this catalog by
-working backwards from what my gates already produced, not forwards from a standard. Each control is
-implemented somewhere in this folder, each one emits an artifact, and each one maps onto the gates
-in [`README.md`](README.md). If a control did not emit something, I cut it.
+Twenty-two numbered controls plus three that sit across the framework. This catalog was written by
+working backwards from what the gates already produced, not forwards from a standard. Each control
+is implemented somewhere in this folder, each one emits an artifact, and each one maps onto the
+gates in [`README.md`](README.md). A control that did not emit something was cut.
 
 | ID     | Control                                                                                                     | Gate       | Evidence it emits                                    |
 | ------ | ----------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------- |
@@ -120,10 +140,11 @@ mappings below.
 ## The crosswalk
 
 Subcategory and control identifiers are cited from NIST AI RMF 1.0 and ISO/IEC 42001:2023 as
-published. Where a mapping is interpretive rather than a literal requirement, I marked it
-**(approx.)** and explained it in the notes section. Marking my own approximations is what made this
+published. Where a mapping is interpretive rather than a literal requirement, it is marked
+**(approx.)** and explained in the notes section. Marking the approximations is what made this
 usable to the risk colleagues who had to stand behind it.
 
+<!--
 > 🖼 **Figure 1 — Crosswalk coverage heatmap.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -150,6 +171,7 @@ usable to the risk colleagues who had to stand behind it.
 
 When the image exists, replace the block above with:
 `<p align="center"><img src="images/crosswalk-coverage-heatmap.png" alt="Crosswalk coverage heatmap" width="900"></p>`
+-->
 
 ### Governance and accountability
 
@@ -179,10 +201,11 @@ train a model is not automatically prohibited, and health care operations can co
 quality-improvement and operational uses. But the minimum necessary analysis is genuinely harder for
 training than for inference, because a model's weights are not a field list, de-identification for a
 training corpus is a different determination than for a report, and the business associate
-agreements in the chain may say something specific. In practice I pushed hard toward de-identified
-or limited data sets for training and identifiable PHI only at inference, because that posture is
-simpler to defend, simpler to explain to a client, and avoids the memorization question entirely.
-Where that was not possible, it went to the board and to counsel, not to the architecture review.
+agreements in the chain may say something specific. In practice the posture pushed hard toward
+de-identified or limited data sets for training and identifiable PHI only at inference, because that
+posture is simpler to defend, simpler to explain to a client, and avoids the memorization question
+entirely. Where that was not possible, it went to the board and to counsel, not to the architecture
+review.
 
 ### Development, validation, and fairness
 
@@ -208,20 +231,20 @@ Where that was not possible, it went to the board and to counsel, not to the arc
 
 ---
 
-## Where I am approximating
+## Where the mapping is approximate
 
-I published this section with the crosswalk rather than keeping it in my own notes, which was a
-decision I thought about. Honesty about the seams is what makes the rest of the map usable. If every
-cell looks like a clean match, nobody believes any of it, and the audiences for this document read
-enough over-claimed compliance mappings to spot one.
+This section is published with the crosswalk rather than kept in private notes, which was a
+deliberate decision. Honesty about the seams is what makes the rest of the map usable. If every cell
+looks like a clean match, nobody believes any of it, and the audiences for this document read enough
+over-claimed compliance mappings to spot one.
 
 1. **HTI-1 does not apply to a health plan.** Everything mapped to HTI-1 above is voluntary adoption
-   of its transparency structure. I used it because the nine source attribute categories are the
-   best-specified disclosure checklist available and because provider partners ask. Do not represent
-   HTI-1 alignment as HTI-1 compliance; the rule's obligations attach to certified health IT
-   developers and to the ONC-ACB reporting path.
+   of its transparency structure. It is used here because the nine source attribute categories are
+   the best-specified disclosure checklist available and because provider partners ask. Do not
+   represent HTI-1 alignment as HTI-1 compliance; the rule's obligations attach to certified health
+   IT developers and to the ONC-ACB reporting path.
 2. **FAVES is a principle set, not a control framework.** Mapping a control to "Fair" or "Safe" is a
-   communication device. It is not assurance and it will not satisfy an assessor. I kept the column
+   communication device. It is not assurance and it will not satisfy an assessor. The column is kept
    because it is the vocabulary clinical and executive stakeholders use, and translating into their
    language is part of the job.
 3. **NIST AI RMF subcategory numbering.** The function and category structure is stable; subcategory
@@ -232,21 +255,21 @@ enough over-claimed compliance mappings to spot one.
    management system requirements — context, leadership, planning, support, operation, performance
    evaluation, improvement — are where certification effort actually goes, and no amount of good
    per-use-case control implementation substitutes for an internal audit programme and a management
-   review. I have mapped controls to clauses where the link is direct and not pretended otherwise.
+   review. Controls are mapped to clauses where the link is direct, and not pretended otherwise.
 5. **ISO 42001 impact assessment is not a HIPAA privacy analysis.** They overlap on data, and they
    ask different questions. An AI system impact assessment under Clause 6.1.4 asks about effects on
    individuals, groups, and society. A minimum necessary analysis asks whether this use of this
    field is permitted. Doing one does not produce the other.
-6. **Cost governance has no regulatory home.** I mapped RAI-25 to NIST MANAGE 2.1 and ISO A.4, and
-   it is a stretch both times. I include the control anyway, because cost pressure is a real driver
-   of unsafe change — a quiet model downgrade for budget reasons alters the failure modes of a
-   system that was approved on different evidence. If your framework has no cost control, that
+6. **Cost governance has no regulatory home.** RAI-25 is mapped to NIST MANAGE 2.1 and ISO A.4, and
+   it is a stretch both times. The control is included anyway, because cost pressure is a real
+   driver of unsafe change — a quiet model downgrade for budget reasons alters the failure modes of
+   a system that was approved on different evidence. If your framework has no cost control, that
    change arrives as a FinOps decision and never reaches governance.
 7. **"Human in the loop" has no standard definition anywhere.** NIST GOVERN 3.2 and MAP 3.5 ask you
    to document human oversight. ISO A.9.2 asks for responsible use processes. Neither tells you what
-   adequate oversight is. The four-element specification in RAI-12 is my own, and it is the control
-   I would most strongly recommend copying, because the gap between "a human reviews it" and a
-   reviewer who can realistically disagree is where real incidents live.
+   adequate oversight is. The four-element specification in RAI-12 is original to this framework,
+   and it is the control most strongly recommended for copying, because the gap between "a human
+   reviews it" and a reviewer who can realistically disagree is where real incidents live.
 8. **Autonomy caps for coverage decisions come from CMS, not from this framework.** For Medicare
    Advantage, 42 CFR 422.101(c) and CMS's 2024 guidance mean an AI output cannot be the sole basis
    for a medical necessity denial. No amount of governance maturity buys you a higher autonomy level
@@ -256,10 +279,12 @@ enough over-claimed compliance mappings to spot one.
 
 ## Evidence reuse: the actual payoff
 
-This is the table I used to get the framework funded. It is what I put in front of a finance
-audience, because "a governance framework" is a cost line and "one artifact answers eight audits" is
-a business case. Read it as: build the thing in the left column once, answer the questions on the
-right forever.
+This is the table that got the framework funded. It is what a finance audience saw, because "a
+governance framework" is a cost line and "one artifact answers eight audits" is a business case.
+Read it as: build the thing in the left column once, answer the questions on the right forever.
+
+> **Pattern — Policy-as-code / shift-left governance:** Because controls emit evidence as they run
+> in CI, assurance moves left into the build rather than being reconstructed by hand at audit time.
 
 | Artifact, produced once                 | Satisfies                                                                                                                                                                                                                                                                |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -280,11 +305,11 @@ leadership changes when a document-based framework would not have.
 
 ---
 
-## How I would build the crosswalk if I were starting again
+## Lessons learned
 
-- **Start from your controls, not from the standards.** I made the opposite mistake first: I took
-  NIST AI RMF and tried to implement every subcategory. That produced a long list of things nobody
-  owned. Starting from "what do we actually do, and what does it emit" and then mapping outward gave
+- **Start from your controls, not from the standards.** The opposite mistake came first: taking
+  NIST AI RMF and trying to implement every subcategory produced a long list of things nobody
+  owned. Starting from "what do you actually do, and what does it emit" and then mapping outward gave
   a shorter, truer, more defensible map.
 - **Pick one certifiable standard and aim at it.** ISO/IEC 42001 was the right choice because it
   produces an attestation a client can read. NIST AI RMF is the better thinking tool and the worse
@@ -300,4 +325,4 @@ leadership changes when a document-based framework would not have.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

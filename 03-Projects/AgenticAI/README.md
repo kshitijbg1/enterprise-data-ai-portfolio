@@ -1,14 +1,14 @@
-# Ten Patterns That Cover Almost Every Agent I Have Needed
+# Ten Patterns That Cover Almost Every Agent Worth Building
 
-**Agent design is not open-ended. Nearly every workflow I have built decomposes into a small set of
+**Agent design is not open-ended. Nearly every workflow built here decomposes into a small set of
 repeatable patterns, and the skill is picking the simplest one that holds, not stacking all of
 them.**
 
 Teams reach for "an agent" when what they need is structured output with a retry, or retrieval with
 real citations. The cost of that mistake is not just tokens. It is a system you cannot test, cannot
 explain to a reviewer, and cannot debug at 2am, because the failure is a model decision rather than
-a code path. So I keep the pattern list short and the escalation deliberate: start at the base, add
-a layer only when a specific failure forces you to.
+a code path. So the pattern list stays short and the escalation deliberate: start at the base, add
+a layer only when a specific failure forces it.
 
 The ten below are ordered by how much freedom you hand the model. The first two hand over almost
 none. The last two hand over a lot and cost accordingly.
@@ -17,11 +17,11 @@ none. The last two hand over a lot and cost accordingly.
 > environments, rewritten here as independent reference builds on synthetic data and public
 > standards. No client systems, proprietary code, or PHI.
 
-This list is not a survey. I built all ten, most of them as small sketches on synthetic data,
-because I sit on the approval side of the table: I chair the design reviews where teams bring
-agentic proposals, and I did not want to judge a pattern I had only read about. Nine I would approve
-for production with conditions. One — multi-agent debate — I built, measured and rejected, and the
-write-up says so rather than hiding it.
+This list is not a survey. All ten were built, most as small sketches on synthetic data, from the
+approval side of the table: chairing the design reviews where teams bring agentic proposals is hard
+to do honestly while judging a pattern known only from reading. Nine are approvable for production
+with conditions. One — multi-agent debate — was built, measured and rejected, and the write-up says
+so rather than hiding it.
 
 ## How the patterns compose
 
@@ -52,7 +52,7 @@ flowchart BT
 
   subgraph top["Quality layer — spend tokens to buy correctness"]
     REFLECT["10 · Self-Reflection<br/>+ auto-evaluation"]
-    DEBATE["9 · Multi-Agent Debate<br/>built it, rejected it"]
+    DEBATE["9 · Multi-Agent Debate<br/>built, then rejected"]
   end
 
   SO --> RAG
@@ -86,6 +86,7 @@ rather than on top because approval gates and spend caps wrap whatever is undern
 numbers match the table below, so a pattern can be read in both directions: where it sits, and what
 it is for.
 
+<!--
 > 🖼 **Figure 1 — The agent pattern stack.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -107,6 +108,7 @@ it is for.
 >   background, no vendor logos.
 > - **File:** `images/agent-pattern-stack.png`
 > - **Size:** 1600×1000
+-->
 
 ## The ten patterns
 
@@ -123,11 +125,11 @@ it is for.
 | 9   | [Multi-Agent Debate System](advanced-patterns.md#3-multi-agent-debate-system)                                   | Single-pass answers that are confidently wrong             | Genuinely contested questions where the cost of error dwarfs 5-10x tokens | Almost always. Try self-reflection first.                                                     |
 | 10  | [Self-Reflective Agent with Auto-Evaluation](advanced-patterns.md#4-self-reflective-agent-with-auto-evaluation) | No signal on whether the output was good                   | You have a rubric or a checkable property and a bounded retry budget      | The critic shares the generator's blind spot — then reflection just adds confidence           |
 
-The last two columns are my verdict, not a survey of opinion. Where I landed after building them:
-patterns 1 and 2 produced almost all of the production value I have shipped, and they get the least
-attention. Pattern 6 decides whether anything ships at all in a regulated estate, and it is the one
-most proposals arrive without. Pattern 3 I have turned down more often than I have approved, because
-the team could draw the flowchart. Pattern 9 I would not approve today.
+The last two columns are a considered verdict, not a survey of opinion. The conclusion after
+building them: patterns 1 and 2 produced almost all of the production value shipped, and they get
+the least attention. Pattern 6 decides whether anything ships at all in a regulated estate, and it
+is the one most proposals arrive without. Pattern 3 gets turned down more often than approved,
+because the team could draw the flowchart. Pattern 9 would not get approved today.
 
 ## Files in this folder
 
@@ -136,7 +138,7 @@ the team could draw the flowchart. Pattern 9 I would not approve today.
 - **[advanced-patterns.md](advanced-patterns.md)** — patterns 7-10 in depth, including the routing
   logic behind a 40% AI platform cost reduction and an honest account of when debate is waste.
 
-## Three things I would tell a team starting here
+## Three things worth telling a team starting here
 
 **Build the base layer first and make it boring.** Schema-constrained output and typed tool results
 are not the interesting part, and they are where the reliability comes from. An agent that gets the
@@ -153,4 +155,4 @@ wrong, the output tells you nothing. The decision trace tells you everything.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../../00-Overview/README.md). Built on synthetic data and
-public standards. My own perspectives and independent work, not those of any employer or client._
+public standards. Independent perspectives and work, not those of any employer or client._

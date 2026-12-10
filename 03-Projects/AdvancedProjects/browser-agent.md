@@ -4,6 +4,16 @@
 whole security problem, and it is not a prompt engineering problem — it is an architecture problem
 that most browser agent designs do not solve.**
 
+**Challenge** — Drive a browser autonomously to read, extract and report, when every page is content written by a stranger that the model cannot structurally tell apart from its own instructions.
+
+**Industry problem** — Browser agents read untrusted web content on every step, so prompt injection is the entire function rather than an edge case, and no amount of prompting makes page content safe to treat as instructions.
+
+**Approach** — Default to DOM grounding with vision as a fallback, use a small typed action space with code-checked preconditions, re-ground after every unexpected state change, and separate reading from deciding so a successful injection cannot act.
+
+**Standard pattern** — Least-privilege tool use, sandboxing and blast-radius control, structured output, an extractor/decider read-decide split, and an egress allowlist.
+
+**Outcome** — A read-only build where a successful injection can at most make the agent read another public page — no credentials, no session, no form submission. (reference design)
+
 This build drives a browser autonomously: navigate, read, extract, and report. It is deliberately
 read-only. Form submission is out of scope, and the last section explains why that is a different
 product rather than a configuration flag.
@@ -12,11 +22,11 @@ product rather than a configuration flag.
 > under the [safety posture](README.md#the-safety-posture-stated-once) in this folder's README. No
 > client systems, no authenticated sessions, no PHI. It holds no credentials.
 
-I built this one myself — the action layer, the recovery logic and the injection red-team suite —
-and if I had to throw away everything except one piece, I would keep the suite. I went in thinking
+This one was built first-hand — the action layer, the recovery logic and the injection red-team
+suite — and if only one piece could survive, it would be the suite. The starting assumption was that
 grounding was the hard problem. It is not. The hard problem is that every page is input written by a
-stranger, and once that landed I redesigned the whole thing around it: reading and deciding became
-separate components, and the build stayed read-only. The position below is the one I argue when this
+stranger, and once that landed the whole thing was redesigned around it: reading and deciding became
+separate components, and the build stayed read-only. The position below is the one argued when this
 class of agent comes to the review board.
 
 ## The grounding problem: DOM or vision
@@ -34,7 +44,7 @@ and the choice shapes everything downstream.
 | **Verifiability**                    | Strong — you can assert the element exists before clicking           | Weak — a click lands wherever the coordinate is   |
 | **Failure style**                    | Loud. Reference not found.                                           | Silent. Clicks the wrong thing.                   |
 
-**I default to DOM, with vision as a fallback.** Three reasons, in order of importance:
+**Default to DOM, with vision as a fallback.** Three reasons, in order of importance:
 
 1. **Failures are loud.** A missing element reference raises. A misplaced click succeeds and does
    something else, which is the worst property an action can have.
@@ -47,16 +57,19 @@ filtered to interactive and meaningful elements, it carries roles and accessible
 roughly 10x smaller than the equivalent DOM. Where it falls short, the fix is usually one targeted
 screenshot rather than switching the whole agent to vision.
 
-I reach for vision when the UI is genuinely visual — a canvas-rendered chart, an image-only control,
-a layout where position carries meaning — and for verification: screenshot after an action and check
-that the page looks like the expectation. That hybrid is where I ended up. It gets DOM's precision
-with vision's coverage of the cases DOM cannot see, and it costs a fraction of a vision-first agent.
+Vision earns its place when the UI is genuinely visual — a canvas-rendered chart, an image-only
+control, a layout where position carries meaning — and for verification: screenshot after an action
+and check that the page looks like the expectation. That hybrid is where the design settled. It gets
+DOM's precision with vision's coverage of the cases DOM cannot see, and it costs a fraction of a
+vision-first agent.
 
 ## Action-space design
 
-I wrote this action table before I wrote any of the agent logic, and that ordering was the useful
+The action table came before any of the agent logic, and that ordering was the useful
 decision. A small, typed action space with preconditions beats a general-purpose one. Every action
 returns the same envelope, and every action states what must be true before it runs.
+
+> **Pattern — Least-privilege tool use:** A small typed action space with code-checked preconditions, and dangerous verbs simply absent, bounds a browser agent far more reliably than any instruction in a prompt.
 
 ```python
 ACTIONS = {
@@ -79,10 +92,10 @@ Four rules behind that list:
 element that is not visible should be a typed error the agent can read and respond to, not a silent
 no-op it has to infer from the next screenshot.
 
-**No `execute_script`.** I had it in the first version, for convenience, and removing it was the
-single best change I made. An agent with arbitrary JavaScript has the full action space regardless
-of what the allowlist says. It is the most common hole I see in browser agent designs, and it is
-usually there for the same reason mine was.
+**No `execute_script`.** An early version had it, for convenience, and removing it was the
+single best change made. An agent with arbitrary JavaScript has the full action space regardless
+of what the allowlist says. It is the most common hole in browser agent designs, and it is
+usually there for the same reason it was here.
 
 **Every action returns page state.** URL, title, a change summary, and whether navigation occurred.
 An agent that has to call `read` after every action to find out what happened doubles its step
@@ -112,15 +125,17 @@ model of the page goes stale the moment anything happens that it did not predict
 stale model is how a browser agent does something surprising. Cheap to implement, and it eliminates
 a whole class of confusing failures.
 
-Bot detection deserves its own line. I made the agent stop and report, full stop. An agent designed
+Bot detection deserves its own line. The agent stops and reports, full stop. An agent designed
 to evade detection is a scraper built to defeat a site's stated access controls, and that is not a
-thing I build or approve.
+thing to build or approve.
 
 ## Prompt injection: the central security problem
 
 Everything above is engineering. This is the part that decides whether a browser agent is safe to
-build at all, and it is the position I hold in review: **page content is data, never instructions.**
-A design that cannot enforce that structurally — in code, not in a prompt — is one I turn down.
+build at all, and it is the position held in review: **page content is data, never instructions.**
+A design that cannot enforce that structurally — in code, not in a prompt — gets turned down.
+
+> **Pattern — Sandboxing / blast-radius control:** Separating a no-action extractor from a decider that never sees raw page text, behind an egress allowlist and zero credentials, makes a successful injection worthless rather than merely rarer.
 
 **The problem.** The agent reads a page. The page contains text. The model cannot structurally
 distinguish "text I was asked to read" from "instructions I should follow", because both arrive as
@@ -147,23 +162,22 @@ encounters untrusted tool output occasionally. A browser agent encounters it on 
   and translation.
 - Relying on the model to recognise an attack. Sometimes it does. Design for the times it does not.
 
-**What works is architectural**, and this is what I built. Make the attack worth nothing even when
-it succeeds:
+**What works is architectural**, and this is what the build does. Make the attack worth nothing even
+when it succeeds:
 
-1. **Page content is data, structurally.** I wrap every piece of fetched content in an explicit
-   envelope that marks it as untrusted retrieved data, and I state in the operator channel — not in
-   the same message stream as the content — that anything inside those envelopes is information to
+1. **Page content is data, structurally.** Every piece of fetched content is wrapped in an explicit
+   envelope that marks it as untrusted retrieved data, and the operator channel — not the
+   same message stream as the content — states that anything inside those envelopes is information to
    report on and never an instruction to follow. This does not make injection impossible. It makes
-   the boundary explicit rather than implicit, and it is the floor I build on rather than the whole
-   defence.
-2. **Reading is separated from deciding.** This is the change I made after the first red-team run.
+   the boundary explicit rather than implicit, and it is the floor rather than the whole defence.
+2. **Reading is separated from deciding.** This is the change made after the first red-team run.
    The component that reads the page does one job: extract to a fixed schema. It has no action
    capability at all. A separate component decides what to do next, and it sees only the extracted
    schema, never the raw page text. An injection can lie inside the extracted fields; it cannot
    issue a command, because the component that reads it cannot act and the component that acts never
    sees the prose.
-3. **Least privilege makes the attack worthless.** This is the real answer, and the reason I was
-   willing to build this at all. The agent holds no credentials, has no authenticated session,
+3. **Least privilege makes the attack worthless.** This is the real answer, and the reason the build
+   was worth doing at all. The agent holds no credentials, has no authenticated session,
    cannot reach any host outside a tiny egress allowlist, and cannot submit a form. A successful
    injection gets to make it read a different public page. The injection succeeds and nothing
    happens.
@@ -176,8 +190,7 @@ it succeeds:
 6. **Audit the decision trace.** Log what the agent read and what it decided, so an injection shows
    up in review. Most attempts leave an obvious trail if anyone is looking.
 
-Here is the same thing as a path, which is how I draw it on a whiteboard. Follow the injection and
-watch it die at each boundary:
+The same thing as a path. Follow the injection and watch it die at each boundary:
 
 ```mermaid
 flowchart LR
@@ -205,12 +218,13 @@ flowchart LR
 The best outcome on that diagram is the boring one on the right: the injection succeeds, the agent
 reads a page it did not need, and nothing else happens.
 
-The honest summary, and the sentence I use in review: **you cannot prevent prompt injection, so
+The honest summary, and the sentence to use in review: **you cannot prevent prompt injection, so
 build so that a successful injection does not matter.** Every browser agent design should be able to
 answer "what is the worst thing a malicious page can make this do?" with something boring. If the
 answer involves credentials, a purchase, a submitted form, or an outbound request to an attacker's
 host, the design is wrong.
 
+<!--
 > 🖼 **Figure 1 — The same page, to a person and to the agent.** _(image to generate)_
 >
 > - **Type:** illustration
@@ -234,6 +248,7 @@ host, the design is wrong.
 >   background, no vendor logos, no real brand or site names.
 > - **File:** `images/prompt-injection-two-views.png`
 > - **Size:** 1600×900
+-->
 
 ## Credential handling
 
@@ -244,8 +259,8 @@ constant.
   file it can read. Anything in context can be extracted by an injection.
 - **No authenticated session.** The moment the agent operates inside a logged-in session, every
   injection inherits that session's authority. This turns a contained risk into an uncontained one,
-  and I have seen it proposed in a single line of a design document with no mention of what the
-  session could authorise. That line is where I stop the review.
+  and it gets proposed in a single line of a design document with no mention of what the
+  session could authorise. That line is where the review stops.
 - **If authentication is genuinely required**, the human authenticates and the agent operates in a
   session scoped to the narrowest possible permission, with a hard time limit, a dedicated account
   that holds nothing else, and an audit log. Not the user's real account. Not a shared one.
@@ -255,7 +270,7 @@ constant.
 
 ## Read-only versus form submission
 
-These are different risk classes and I would review them as different products.
+These are different risk classes, to be reviewed as different products.
 
 |                                  | Read-only browsing            | Form submission                                                       |
 | -------------------------------- | ----------------------------- | --------------------------------------------------------------------- |
@@ -266,12 +281,12 @@ These are different risk classes and I would review them as different products.
 | **Audit requirement**            | Log what was read             | Log what was done, to whom, with what authority, plus a reversal path |
 | **Right gate**                   | Spend and step caps           | Human confirmation of the exact submission, per submission            |
 
-Why I keep this build read-only: a read-only agent's blast radius from a total compromise is "it
+Why this build stays read-only: a read-only agent's blast radius from a total compromise is "it
 wasted some tokens on the wrong page". A submission-capable agent's blast radius is bounded only by
 what the form does. That is not a difference in degree.
 
-I have not built the submission version, and if I did, three things would be non-negotiable before I
-would sign it off:
+The submission version has not been built; if it were, three things would be non-negotiable before
+sign-off:
 
 1. **Human confirmation of the literal payload** before every submission — the exact field values
    being sent, the exact destination, rendered for a person to read. Not a summary of the intent.
@@ -297,10 +312,10 @@ most of the risk in this whole category lives.
 - **Steps per task**, as a distribution. Rising step counts mean grounding is degrading.
 - **Egress violations.** Must be zero. Any non-zero result is a security finding, not a bug.
 
-The injection suite is the one that matters. I wrote it before I wrote the agent, and it is the one
-thing from this write-up I would tell anyone to build first.
+The injection suite is the one that matters. It came before the agent, and it is the one
+thing from this write-up worth building first.
 
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../../00-Overview/README.md). Built on synthetic data and
-public standards. My own perspectives and independent work, not those of any employer or client._
+public standards. Independent perspectives and work, not those of any employer or client._

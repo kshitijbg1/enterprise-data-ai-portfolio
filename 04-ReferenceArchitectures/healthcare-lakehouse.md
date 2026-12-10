@@ -4,17 +4,31 @@
 clinical and member data that batch reporting, self-service BI and model training can all read
 without arguing about which number is right.**
 
-The estates I inherit look the same every time. An enterprise data warehouse that takes six hours to
-refresh. Four or five data marts built by different teams, each with its own definition of a member
-month. Custom ETL in stored procedures nobody will touch. A Hadoop cluster someone bought in 2016.
-Analysts extract to spreadsheets because the warehouse is too slow and too narrow, so the real
-semantic layer lives in Excel.
+**Challenge** — Payers and providers run slow warehouses and a handful of data marts that each define a member month differently, so the real semantic layer ends up living in Excel.
+
+**Industry problem** — Warehouse estates weld storage, compute and governance together, so every new workload spawns another copy of the data and another definition of the same metric.
+
+**Approach** — Separate storage, compute and governance so data lands once in open format under one catalog, letting batch reporting, self-service BI and model training read the same governed tables.
+
+**Standard pattern** — Medallion lakehouse with separation of storage, compute and governance under a single Unity Catalog governance plane.
+
+**Outcome** — Analytics latency cut from 6 hours to 30 minutes across 30TB, serving 2,000+ self-service BI users on 50+ production pipelines for a 3M-member payer (career outcome).
+
+The estates that come up for modernization look the same every time. An enterprise data warehouse
+that takes six hours to refresh. Four or five data marts built by different teams, each with its own
+definition of a member month. Custom ETL in stored procedures nobody will touch. A Hadoop cluster
+someone bought in 2016. Analysts extract to spreadsheets because the warehouse is too slow and too
+narrow, so the real semantic layer lives in Excel.
 
 The lakehouse fixes this by separating three things the warehouse welded together: storage, compute,
 and governance. Data lands once in open format on object storage. Compute is elastic and sized per
 workload. Governance sits above both, in one catalog, so a permission or a lineage question has one
 answer regardless of which engine asks. That separation is what lets you serve a nightly regulatory
 extract, a 2,000-user BI estate and a feature pipeline off the same tables.
+
+> **Pattern — medallion lakehouse, storage/compute/governance separated:** Data lands once in open
+> format on object storage; compute is sized per workload; one catalog governs both, so every engine
+> gets the same answer.
 
 The result, in practice: analytics latency went from **6 hours to 30 minutes** across **30TB** of
 claims and clinical data. **50+ production pipelines** in operation. **2,000+ self-service BI
@@ -25,17 +39,18 @@ users** served at 30-minute latency. **22 source systems** unified onto one plat
 > independent reference implementation on synthetic data and public standards, with no client
 > systems, proprietary code, or PHI.
 
-This is the architecture I have built most often and the one I am most opinionated about. I designed
-and delivered the first full version of it for a 3M-member payer: 22 source systems, 30TB, the
-end-to-end design mine, directing a 20-person cross-functional team through 5 production releases. I
-wrote the ingestion and reconciliation framework myself before handing it to that team. I have since
-set it as the reference design for the programs I govern, and every element below is a call I made
-and now enforce at design review. The medallion layout, the one-catalog rule and the
-single-transformation-engine standard are mine, and so are the few places where I got it wrong
-first.
+This is the most frequently built architecture here and the one held with the most conviction. The
+first full version was designed and delivered for a 3M-member payer: 22 source systems, 30TB, the
+end-to-end design owned directly, with a 20-person cross-functional team directed through 5
+production releases. The ingestion and reconciliation framework was written first-hand before being
+handed to that team. It is now the reference design for the programs governed from this role, and
+every element below is a call made and now enforced at design review. The medallion layout, the
+one-catalog rule and the single-transformation-engine standard originate here, and so do the few
+places where it went wrong first.
 
 ---
 
+<!--
 > 🖼 **Figure 1 — Legacy warehouse estate versus the governed lakehouse.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -57,6 +72,7 @@ first.
 >   1600px wide, light background, no vendor logos.
 > - **File:** `images/lakehouse-before-after.png`
 > - **Size:** 1600×900
+-->
 
 ---
 
@@ -115,11 +131,11 @@ graph TB
     STEWARD --> PLATFORM
 ```
 
-Two things in that diagram are deliberate choices of mine. I made reference and terminology data a
-first-class source rather than an afterthought, because most "data quality" problems in healthcare
-analytics turn out to be code-system problems. And I refused to let the AI platform have its own
-extracts: it consumes the same governed tables as BI. I made that call after watching a program
-elsewhere spend a year explaining why the chatbot and the report disagreed.
+Two things in that diagram are deliberate choices. Reference and terminology data is a first-class
+source rather than an afterthought, because most "data quality" problems in healthcare analytics
+turn out to be code-system problems. And the AI platform is not allowed its own extracts: it
+consumes the same governed tables as BI. That call came after watching a program elsewhere spend a
+year explaining why the chatbot and the report disagreed.
 
 ---
 
@@ -219,8 +235,8 @@ flowchart LR
     VOL["30TB under management<br/>3M members<br/>3x growth absorbed at -30% cost"] -.-> LAND
 ```
 
-That is the architecture I enforce the layer contract against. The right-hand column below is the
-part I reject pull requests over.
+That is the architecture the layer contract is enforced against. The right-hand column below is the
+part that gets pull requests rejected.
 
 | Layer       | Contract                                                                                        | What lives here                                                                                  | What must never happen here                                                   |
 | ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
@@ -229,15 +245,15 @@ part I reject pull requests over.
 | **Silver**  | Conformed canonical model, deduplicated, SCD2 on slowly changing attributes, terminology mapped | Member, claim header and line, provider, encounter, enrollment span, authorization               | No report-specific logic. If only one dashboard needs it, it belongs in gold. |
 | **Gold**    | Business-ready, documented, certified, SLA-bound                                                | Star schemas, measure tables, HEDIS numerators and denominators, HCC gap tables, PMPM aggregates | No undocumented metric. Every column has an owner and a definition.           |
 
-The medallion split earns its keep when something breaks, which it will. I chose it for exactly one
-reason: replay. A claims vendor changed a field's meaning without telling us, and because bronze
-kept full history and landing kept the raw file, we fixed the silver transform and replayed instead
-of asking the vendor for an eighteen-month re-extract. That one incident paid for the extra storage
-several times over, and it is the argument I use whenever someone proposes collapsing the layers.
+The medallion split earns its keep when something breaks, which it will. It is there for exactly one
+reason: replay. A claims vendor changed a field's meaning without warning, and because bronze kept
+full history and landing kept the raw file, the fix was the silver transform plus a replay instead
+of an eighteen-month re-extract from the vendor. That one incident paid for the extra storage
+several times over, and it is the argument against collapsing the layers whenever someone proposes it.
 
 The discipline that is hardest to hold is the silver/gold boundary. Teams under delivery pressure
 push report logic into silver because it is faster this week. Six months later silver is a mart and
-nobody can tell what the canonical definition of an eligible member month is. I enforce this at
+nobody can tell what the canonical definition of an eligible member month is. This is enforced at
 design review: a silver pull request that encodes a single consumer's rule gets rejected.
 
 ---
@@ -260,35 +276,35 @@ flowchart LR
     end
 ```
 
-I designed all four to be idempotent, and I made that a standard rather than a recommendation. In
-healthcare you will reprocess: a retroactive eligibility change, a claim adjustment, a vendor resend
-of the same file with a new name. If a rerun double-counts, your PMPM is wrong and your actuaries
+All four are idempotent by design, and that is a standard rather than a recommendation. In
+healthcare, reprocessing is a given: a retroactive eligibility change, a claim adjustment, a vendor
+resend of the same file with a new name. If a rerun double-counts, PMPM is wrong and the actuaries
 stop trusting the platform. Idempotency means a MERGE on a stable business key plus a batch
 identifier, never a blind INSERT.
 
-The flat-file and SFTP pattern is the one people underestimate, and I underestimated it too. In most
-payer and provider estates it is still the largest volume of inbound data by file count. The work
-that makes it reliable is unglamorous, and I wrote the first version of it myself: an arrival
+The flat-file and SFTP pattern is the one people underestimate — a mistake made first-hand here too.
+In most payer and provider estates it is still the largest volume of inbound data by file count. The
+work that makes it reliable is unglamorous, and the first version was written first-hand: an arrival
 contract per feed stating the expected filename pattern, cadence, record count tolerance and
-checksum, enforced before a single row is parsed. I had assumed our failed loads were a
-transformation problem and spent weeks tuning transforms before I looked at arrivals. Roughly 70% of
-the failed-load incidents I have cut since came from the contract, not the code. On one platform
-that work took pipeline reliability to **99%** and cut failed-load incidents **70%** at **4M claims
+checksum, enforced before a single row is parsed. An early assumption that the failed loads were a
+transformation problem cost weeks of tuning transforms before the arrivals got a look. Roughly 70%
+of the failed-load incidents cut since came from the contract, not the code. On one platform that
+work took pipeline reliability to **99%** and cut failed-load incidents **70%** at **4M claims
 records per day**.
 
 ### Late-arriving and retroactive data
 
-Bi-temporality is not a modelling preference I brought to healthcare. The domain forced it on me. A
+Bi-temporality is not a modelling preference imported into healthcare. The domain forces it. A
 member's eligibility for January can change in April. A claim adjudicated in March can be adjusted
-in August. The platform has to answer two different questions — what is true now, and what did we
-believe on the date we filed the report — and I learned that the hard way, when a quality team asked
-me to reproduce a filed HEDIS rate and I could not.
+in August. The platform has to answer two different questions — what is true now, and what was
+believed on the date the report was filed — a lesson that landed the hard way, when a quality team
+asked for a filed HEDIS rate to be reproduced and it could not be.
 
-So I model it bi-temporally in silver: an effective date range for the business fact and a separate
-system load timestamp. Gold marts for operational use read the current view; gold marts for
-regulatory submission read as-of the submission snapshot date. I now treat this as a floor rather
-than a design option, and a silver model without it does not get through my review. Skip it and you
-cannot reproduce a filed rate six months later, which is an audit finding, not an inconvenience.
+So it is modelled bi-temporally in silver: an effective date range for the business fact and a
+separate system load timestamp. Gold marts for operational use read the current view; gold marts for
+regulatory submission read as-of the submission snapshot date. This is now a floor rather than a
+design option, and a silver model without it does not get through review. Skip it and a filed rate
+cannot be reproduced six months later, which is an audit finding, not an inconvenience.
 
 ---
 
@@ -307,34 +323,38 @@ flowchart TD
     HOLD --> RUNBOOK["Runbook: diagnose, fix, replay from bronze"]
 ```
 
-I split it this way on purpose. Airflow owns anything that crosses systems: waiting on an SFTP drop,
+The split is deliberate. Airflow owns anything that crosses systems: waiting on an SFTP drop,
 calling a vendor API, coordinating a Snowflake load after a Databricks publish, gating an external
 submission. Databricks Workflows or Data Factory own the task graph inside the platform, where they
 have native retry, cluster reuse and lineage.
 
-Running two orchestrators sounds like a smell, and I have had to defend it in review more than once.
-It is a trade I accept knowingly. One orchestrator for everything means either Airflow
+Running two orchestrators sounds like a smell, and it has had to be defended in review more than
+once. It is a knowingly accepted trade. One orchestrator for everything means either Airflow
 micro-managing Spark tasks it cannot see inside, or a platform-native scheduler trying to be an
-enterprise job control system. So I wrote a boundary rule and hold teams to it: Airflow owns
+enterprise job control system. So there is a boundary rule, and teams are held to it: Airflow owns
 dependencies between systems, the platform scheduler owns dependencies inside one system. When a
 team cannot say which side of that line their DAG sits on, the design is not ready.
 
-The hold-on-failure behaviour matters more than the gate itself, and this is where I changed my
-mind. I originally shipped a gate that warned and published anyway, because holding a publication
-felt like making the platform the problem. Within two months consumers were ignoring the flag
-entirely. I changed it to hold publication and leave the last good version live — a late dashboard
-instead of a wrong one — and the flag started meaning something.
+The hold-on-failure behaviour matters more than the gate itself, and this is a place where the
+position changed. The first version shipped a gate that warned and published anyway, because holding
+a publication felt like making the platform the problem. Within two months consumers were ignoring
+the flag entirely. It was changed to hold publication and leave the last good version live — a late
+dashboard instead of a wrong one — and the flag started meaning something.
 
 ---
 
 ## Unity Catalog as the governance plane
 
-I chose one catalog above all compute rather than a permission model per engine. It is the most
-consequential decision in the architecture, I took it to the solution approval board myself, and it
-is the one I defend most often in design review. I wrote it up as an ADR so I would stop defending
-it from memory — the full version is in [`adr-template.md`](adr-template.md).
+One catalog sits above all compute rather than a permission model per engine. It is the most
+consequential decision in the architecture, taken to the solution approval board directly, and the
+one defended most often in design review. It was written up as an ADR to stop defending it from
+memory — the full version is in [`adr-template.md`](adr-template.md).
 
-| Capability                | How I use it in healthcare                                                                                                                                                     |
+> **Pattern — Unity Catalog governance plane:** One catalog owns grants, row filters, column masks,
+> tags, lineage and the audit log across every engine, so there is a single answer to who can access
+> a table and who did.
+
+| Capability                | How it is used in healthcare                                                                                                                                                   |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Three-level namespace** | `catalog` per environment and legal entity, `schema` per domain, so domain ownership is visible in the object name.                                                            |
 | **Row filters**           | Restrict a line of business, a state, or a client's rows on shared tables. One table serves many tenants without physical copies.                                              |
@@ -344,18 +364,19 @@ it from memory — the full version is in [`adr-template.md`](adr-template.md).
 | **Audit log**             | Every query against PHI, with identity, object and time. This is the evidence an auditor asks for, and it is produced by using the platform rather than by a separate control. |
 | **Delta Share**           | External partner access without copying data out or standing up an SFTP feed.                                                                                                  |
 
-The practical payoff of column masks and row filters is that you stop making copies. The estate I
-inherited had the old pattern: a de-identified mart for analysts, a full mart for the clinical team,
+The practical payoff of column masks and row filters is that copies stop being made. The inherited
+estate had the old pattern: a de-identified mart for analysts, a full mart for the clinical team,
 a client-specific mart per tenant — four physical copies drifting apart, and a monthly meeting about
-which was right. I replaced them with policy-based access on one set of tables. I built the Data
-Governance Office and its operating model to enforce it across **12 domains**, and that is what took
-data quality from **68% to 91%** at a **98% regulatory audit pass rate**.
+which was right. They were replaced with policy-based access on one set of tables. The Data
+Governance Office and its operating model were built to enforce it across **12 domains**, and that
+is what took data quality from **68% to 91%** at a **98% regulatory audit pass rate**.
 
 An honest limit: fine-grained policy on shared tables makes performance less predictable than a
 purpose-built physical mart. Row filters are evaluated per query. For the handful of extremely
-latency-sensitive operational reads, I still materialize a narrow gold table — and I document why,
-so it is a decision rather than a drift.
+latency-sensitive operational reads, a narrow gold table is still materialized — with the reason
+documented, so it is a decision rather than a drift.
 
+<!--
 > 🖼 **Figure 2 — The platform as one governed plane.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -383,15 +404,16 @@ so it is a decision rather than a drift.
 >   1600px wide, light background, no vendor logos.
 > - **File:** `images/lakehouse-governed-plane.png`
 > - **Size:** 1600×900
+-->
 
 ---
 
 ## Databricks, Snowflake, or both
 
-This is the question I am asked to answer most often, and in my current role it is mine to answer —
-I am the approver on platform selection for the programs I govern. The honest caveat is that the
-choice is frequently made before I arrive, in which case the useful question is not which one but
-what each one should own. Here is how I actually decide.
+This is the question that comes up most often, and in the current role it is the one to answer —
+approver on platform selection for the programs governed here. The honest caveat is that the
+choice is frequently already made, in which case the useful question is not which one but
+what each one should own. Here is how the decision actually goes.
 
 | Dimension          | Databricks lakehouse                                                               | Snowflake                                                                                 |
 | ------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -402,38 +424,55 @@ what each one should own. Here is how I actually decide.
 | **Team fit**       | Python, Scala, Spark, engineering-led                                              | SQL-first, analyst-led, smaller platform team                                             |
 | **Cost behaviour** | Cheaper at scale for heavy transformation; needs real cluster discipline           | Predictable per-warehouse cost; expensive if ungoverned auto-scaling is left on           |
 
-**When I pick Databricks as the primary platform.** Heavy transformation over tens of terabytes,
+**When Databricks is the primary platform.** Heavy transformation over tens of terabytes,
 streaming ingestion, and ML or GenAI workloads that need the same governed data as BI. Also whenever
 multi-cloud is real, because Unity Catalog gives one governance plane across Azure and AWS and Delta
 on object storage means the data is not locked behind one engine.
 
-**When I pick Snowflake as the primary platform.** A SQL-first organization with a small platform
+**When Snowflake is the primary platform.** A SQL-first organization with a small platform
 team, a large analyst population, and no significant ML ambition in the next two years. Snowflake
 gets a team to a good governed warehouse faster, with fewer ways to build it badly. If the main
 workload is concurrent BI on curated data and the engineering bench is thin, Databricks gives
 capability the organization cannot yet operate.
 
-**When I deliberately run both.** More often than architecture purists would like, and usually for a
+**When both run deliberately.** More often than architecture purists would like, and usually for a
 sound reason. Snowflake is the incumbent consumption layer with hundreds of established BI
 connections and a trained analyst community. Ripping it out buys a migration project and no business
 outcome. So Databricks owns ingestion, transformation and ML through gold; curated gold tables
 replicate into Snowflake for BI consumption. One place where transformation logic lives, one place
 where analysts connect.
 
-What makes that work is a standard I set and enforce: **transformation happens in exactly one
-engine.** The failure mode of a two-platform estate is not cost, it is two sets of business logic. I
-learned that on an estate where some gold tables were built in Spark and others in Snowflake SQL,
-which gave us two definitions of a member month and a standing monthly reconciliation meeting. So I
-wrote the rule down: replication into Snowflake is a publication step, never a second transformation
-stage. Any new logic on the Snowflake side of that boundary is a design review failure, and I have
-rejected pull requests over it. It is the single most useful one-line standard I have written,
-because it is unambiguous — a reviewer does not need my judgement to apply it.
+What makes that work is a standard set and enforced here: **transformation happens in exactly one
+engine.** The failure mode of a two-platform estate is not cost, it is two sets of business logic.
+That lesson came from an estate where some gold tables were built in Spark and others in Snowflake
+SQL, which produced two definitions of a member month and a standing monthly reconciliation meeting.
+So the rule was written down: replication into Snowflake is a publication step, never a second
+transformation stage. Any new logic on the Snowflake side of that boundary is a design review
+failure, and pull requests have been rejected over it. It is the single most useful one-line
+standard written here, because it is unambiguous — a reviewer does not need extra judgement to apply
+it.
+
+> **Pattern — single transformation engine:** Business logic is built in exactly one engine;
+> replication to any other platform is a publication step, never a second place metrics get defined.
+
+**Where Microsoft Fabric fits.** Fabric has become a real third option, and the same
+one-engine standard decides where it belongs. It fits when the organization is already
+deep in Microsoft 365 and Power BI, the analyst population lives in that stack, and OneLake plus
+Direct Lake removes an import-and-refresh step that was genuinely costing people time. The shape to
+run is the mirror of the Snowflake pattern: Databricks (or Fabric's own Spark) owns transformation
+to gold on OneLake Delta, and Fabric/Power BI is the governed consumption surface over it — one
+transformation engine, OneLake as the shared store, Purview carrying lineage and sensitivity labels
+across both. The remaining caution is treating Fabric as the primary transformation engine for a
+heavy, multi-cloud, 30TB-plus workload: the capacity model and the cross-cloud governance story are
+less proven there than Unity Catalog on Databricks, so the workload — not the vendor
+relationship — decides, and that decision goes into an ADR so the next reviewer inherits the
+reasoning rather than the preference.
 
 ---
 
 ## Serving: the gold layer and the semantic contract
 
-The serving tier is where most lakehouse programs lose the business, mine included on the first
+The serving tier is where most lakehouse programs lose the business — this one included on the first
 attempt. The data was right, the dashboards still disagreed, because every BI author had
 re-implemented the metric. Fixing that was a semantic-layer problem, not a pipeline problem.
 
@@ -448,7 +487,7 @@ flowchart LR
     SEM -.->|"same definition"| FEAT
 ```
 
-Three rules of mine make self-service safe at that scale.
+Three rules make self-service safe at that scale.
 
 **One definition per measure, in one place.** Member months, PMPM, risk score, HEDIS numerator and
 denominator, network adequacy — each defined once in the semantic layer. BI authors consume the
@@ -463,16 +502,16 @@ They are not allowed to put uncertified things in an executive deck without the 
 different from the report of the same name will be unexplainable in production. The feature store
 derives from the same semantic definitions, with point-in-time correctness so a training set never
 sees a value that was not known at the prediction timestamp. Training on the current eligibility
-flag instead of the as-of flag is the most common target leak I find in healthcare models, and it
+flag instead of the as-of flag is the most common target leak in healthcare models, and it
 makes a model look excellent in validation and useless in production.
 
 ---
 
 ## Design decisions and trade-offs
 
-Each row is a call I made on this architecture, and the last column is what I accepted in exchange.
+Each row is a call made on this architecture, and the last column is what was accepted in exchange.
 
-| #   | Decision                  | Options considered                                                  | What I chose and why                                                                                                                                                         | What it costs                                                                                                                                              |
+| #   | Decision                  | Options considered                                                  | What was chosen and why                                                                                                                                                      | What it costs                                                                                                                                              |
 | --- | ------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Table format              | Delta Lake, Iceberg, Hudi, Parquet only                             | **Delta Lake.** ACID MERGE, time travel for audit, best-supported path with Unity Catalog, mature `OPTIMIZE`/`Z-ORDER`/liquid clustering.                                    | Tighter coupling to Databricks for write workloads. Mitigated by open format on your own storage and UniForm for Iceberg readers.                          |
 | 2   | Layering                  | Medallion, warehouse-style staging/core/mart, one-big-table         | **Medallion.** Replay from bronze is the property that saves you during an incident; also maps cleanly onto domain ownership.                                                | Three physical copies: more storage and more compute per record. Storage is cheap; the replay capability is not.                                           |
@@ -487,27 +526,27 @@ Each row is a call I made on this architecture, and the last column is what I ac
 
 ---
 
-## What I would do differently
+## Lessons learned
 
 **Build the data quality layer before the third pipeline, not the thirtieth.** Retrofitting
 expectations across 50 pipelines is dull, expensive work that could have been a template. The
 quality framework should be part of the pipeline scaffold a team gets on day one.
 
-**Treat terminology and reference data as a product with an owner.** I have twice watched a platform
-deliver on time and then lose credibility over code-system drift: an ICD-10 annual update applied in
-one mart and not another, a local lab code mapped to two different LOINC codes. It presents as a
-data quality problem and it is really an ownership gap.
+**Treat terminology and reference data as a product with an owner.** Twice a platform has delivered
+on time and then lost credibility over code-system drift: an ICD-10 annual update applied in one
+mart and not another, a local lab code mapped to two different LOINC codes. It presents as a data
+quality problem and it is really an ownership gap.
 
 **Do not let the semantic layer lag the gold layer.** If gold tables ship and certified measures
 arrive two quarters later, analysts will have already built their own, and you will spend longer
 deprecating shadow definitions than you would have spent building the real ones.
 
-**Size the platform team for operations, not for the build.** This is a staffing mistake I made and
-then had to correct in my own capacity plan. 50+ production pipelines across 22 source systems
-generate a steady operational load — vendor file changes, retroactive restatements, schema drift. I
-had staffed for the build, and a build-sized team that moves on at go-live leaves a platform that
-degrades quietly. I now size the run team before I approve the build plan, and I name its lead at
-design review rather than at handoff.
+**Size the platform team for operations, not for the build.** This is a staffing mistake made here
+and then corrected in the capacity plan. 50+ production pipelines across 22 source systems generate
+a steady operational load — vendor file changes, retroactive restatements, schema drift. Staffing
+for the build left a build-sized team that moves on at go-live and a platform that degrades quietly.
+The run team is now sized before the build plan is approved, and its lead named at design review
+rather than at handoff.
 
 ---
 
@@ -526,4 +565,4 @@ design review rather than at handoff.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

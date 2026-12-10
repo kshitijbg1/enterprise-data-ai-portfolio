@@ -3,16 +3,16 @@
 **A diagram shows what you built. An ADR shows why, what you rejected, and what it will cost you
 later. Six months on, the second one is the document people actually need.**
 
-The failure I set out to fix was repetition in my own review board. The same questions came back
-every quarter — canonical model or FHIR-native, one catalog or per-engine permissions, Terraform or
-Bicep — and each time the discussion started from zero, because the previous answer lived in
-somebody's memory and a slide deck. Often that somebody was me, which is not a governance model.
-Worse, when a decision turned out to be wrong, nobody could tell whether it was wrong from the start
-or whether the conditions had changed.
+The failure this format set out to fix was repetition in the review board. The same questions came
+back every quarter — canonical model or FHIR-native, one catalog or per-engine permissions, Terraform
+or Bicep — and each time the discussion started from zero, because the previous answer lived in
+somebody's memory and a slide deck. Often that somebody was the architect, which is not a governance
+model. Worse, when a decision turned out to be wrong, nobody could tell whether it was wrong from the
+start or whether the conditions had changed.
 
 ADRs fix that cheaply. One page per decision, written at the time, with the options that were
 genuinely considered and the consequences accepted. They are the cheapest architecture artifact per
-unit of value I know of, and they are the one most often skipped because writing down a rejected
+unit of value available, and they are the one most often skipped because writing down a rejected
 option feels like admitting uncertainty. It is the opposite: a decision with no recorded
 alternatives reads like a preference, and a preference does not survive its author leaving.
 
@@ -20,12 +20,12 @@ alternatives reads like a preference, and a preference does not survive its auth
 > independent reference implementation on synthetic data and public standards, with no client
 > systems, proprietary code, or PHI.
 
-I standardised this template and I use it every week. I introduced ADRs on a program where the same
-five questions kept coming back to my review board, wrote the format, attached the pre-read rule to
-it, and then enforced that rule until it stuck. The template below is yours to take. The two worked
-examples after it are not illustrations — they are decisions I made, written up the way I wrote them
-at the time, with the consequences that actually followed. Both are still the enterprise standards I
-govern to.
+This template is standardised here and used every week. ADRs were introduced on a program where the
+same five questions kept coming back to the review board: the format written, the pre-read rule
+attached to it, and that rule enforced until it stuck. The template below is yours to take. The two
+worked examples after it are not illustrations — they are real decisions, written up the way they
+were written at the time, with the consequences that actually followed. Both are still the
+enterprise standards governed to here.
 
 ---
 
@@ -51,27 +51,26 @@ flowchart TD
     LATER -->|yes| SUPER["New ADR.<br/>Old one: Superseded by X.<br/>Never edited, never deleted."]
 ```
 
-**I made the ADR the pre-read, and that is the change that made my design reviews useful.** Before,
-reviews opened with twenty minutes of context-setting and ended with the architect's recommendation
-being accepted because nobody had time to form a view — including me, and I was chairing. Now the
-ADR circulates 48 hours ahead with the options already laid out, and the hour goes on the actual
-trade-off. A review without a pre-read ADR gets rescheduled. That sounds harsh, I had to do it to a
-few people early on, and it became normal within a month.
+**Making the ADR the pre-read is the change that made design reviews useful.** Before, reviews opened
+with twenty minutes of context-setting and ended with the architect's recommendation being accepted
+because nobody had time to form a view — the chair included. Now the ADR circulates 48 hours ahead
+with the options already laid out, and the hour goes on the actual trade-off. A review without a
+pre-read ADR gets rescheduled. That sounds harsh, and it was applied to a few people early on, but
+it became normal within a month.
 
-**Not every decision needs one.** The test I use: is this costly to reverse, does it cross a team or
+**Not every decision needs one.** The test: is this costly to reverse, does it cross a team or
 system boundary, or does it set a precedent others will follow? If none of those, build it and move
-on. I over-corrected at first and asked for too many, and ADR inflation kills the practice faster
-than ADR absence — a log of two hundred records with no hierarchy is a log nobody reads, mine
-included.
+on. An early over-correction asked for too many, and ADR inflation kills the practice faster than
+ADR absence — a log of two hundred records with no hierarchy is a log nobody reads.
 
-**An ADR is immutable once accepted, and I will revert an edit to one.** You do not edit an accepted
-ADR to reflect a new decision; you write a new one and mark the old one superseded. The history of
-how thinking changed is as valuable as the current state, especially when the conditions that
-justified the original choice come back — which they do, usually with a new sponsor.
+**An ADR is immutable once accepted, and an edit to one gets reverted.** An accepted ADR is not
+edited to reflect a new decision; a new one is written and the old one marked superseded. The
+history of how thinking changed is as valuable as the current state, especially when the conditions
+that justified the original choice come back — which they do, usually with a new sponsor.
 
 **The decision log is indexed and searchable.** One table of all ADRs with status, date, domain and
-one-line summary. When a new program asks me "why do we use one catalog across clouds", I send a
-link rather than booking a meeting. That exchange is most of what the practice bought me.
+one-line summary. When a new program asks why one catalog is used across clouds, the answer is a
+link rather than a booked meeting. That exchange is most of what the practice bought.
 
 ### Status lifecycle
 
@@ -110,10 +109,11 @@ sitting usually means nobody read the pre-read.
 
 ## The template
 
-This is the format I standardised. Take it as it is. The only fields I added beyond the common ADR
+This is the standardised format. Take it as it is. The only fields added beyond the common ADR
 shape are **Consulted** — including the people who disagreed, because an options section written
-without them is a monologue — and **Revisit when**, which is the field I argue hardest for.
+without them is a monologue — and **Revisit when**, the field argued hardest for.
 
+<!--
 > 🖼 **Figure 1 — Anatomy of a one-page ADR.** _(image to generate)_
 >
 > - **Type:** illustration
@@ -137,6 +137,7 @@ without them is a monologue — and **Revisit when**, which is the field I argue
 >   wide, light background, no vendor logos, no real names.
 > - **File:** `images/adr-anatomy.png`
 > - **Size:** 1600×1100
+-->
 
 ```markdown
 # ADR-NNN: <decision stated as a decision, not a topic>
@@ -209,9 +210,9 @@ Other ADRs, reference architectures, and the design review this came from.
 
 ## Worked example: ADR-014
 
-This is my decision, anonymised and otherwise unchanged. I wrote it, I took it to design review, and
-I took it to the solution approval board because it was an enterprise standard. It is the one I have
-had to defend most often since.
+This is a real decision, anonymised and otherwise unchanged. Authored here, taken to design review,
+and taken to the solution approval board because it was an enterprise standard. It is the one
+defended most often since.
 
 # ADR-014: Unity Catalog as the single governance plane across clouds
 
@@ -230,18 +231,18 @@ The estate spans Azure and AWS, with a payer modernization program running on GC
 ADLS Gen2 and S3, is transformed on Databricks, and is consumed from Power BI, Snowflake and Python
 notebooks, plus a growing set of AI workloads.
 
-Before this decision, access control was implemented per engine — and I had let that happen, one
-program at a time. Storage-level IAM on the object stores, Databricks table ACLs in the legacy
+Before this decision, access control was implemented per engine — and that had been allowed to
+happen, one program at a time. Storage-level IAM on the object stores, Databricks table ACLs in the legacy
 workspace model, separate Snowflake RBAC, and Power BI row-level security defined in each dataset.
 Four permission models with no common identity mapping beyond the enterprise identity provider
 groups.
 
 Three forcing factors arrived together. A client contract gave an external security team audit
-rights over access to their data, and I could not produce a single coherent answer to "who can read
-this table" — I spent a week assembling one by hand and it was still not defensible. The data mesh
-program I was running needed domains to grant access to their own products self-service, which four
-permission models made impossible. And the first AI use cases needed retrieval to honour the same
-access rules as BI, which meant the rules had to be readable by something other than a BI tool.
+rights over access to their data, and no single coherent answer to "who can read this table" was
+available — a week spent assembling one by hand produced something still not defensible. The data
+mesh program then under way needed domains to grant access to their own products self-service, which
+four permission models made impossible. And the first AI use cases needed retrieval to honour the
+same access rules as BI, which meant the rules had to be readable by something other than a BI tool.
 
 Fixed constraints: HIPAA-regulated PHI across the estate; existing client contracts requiring data
 isolation and auditability; the GCP program's data cannot leave GCP; the Snowflake estate has
@@ -315,7 +316,7 @@ for a SQL-first consumer base.
 
 **Cons.** Governance scoped to data inside Snowflake, so the lakehouse layers where transformation
 and ML happen would be ungoverned or separately governed. Moving all data into Snowflake to be
-governed is a cost and architecture change we had rejected elsewhere, and it does not serve the GCP
+governed is a cost and architecture change rejected elsewhere, and it does not serve the GCP
 program or the ML workloads. This option was the incumbent-friendly one and it did not survive the
 multi-cloud driver.
 
@@ -328,15 +329,15 @@ layer where it is established; gold tables replicate into it as a publication st
 Snowflake-side access model is kept consistent with the catalog grant model by construction rather
 than by a sync process.
 
-Drivers 1, 2, 3 and 6 decided it for me. No other option gave one auditable grant model with
+Drivers 1, 2, 3 and 6 decided it. No other option gave one auditable grant model with
 fine-grained control and automatic lineage, readable by every consumer type. Option B was closest on
-paper and I rejected it on enforcement uniformity — a governance plane that is believed to be
-authoritative and is not is worse than an honestly fragmented one, and I would rather defend a known
-gap than an assumed guarantee.
+paper and was rejected on enforcement uniformity — a governance plane that is believed to be
+authoritative and is not is worse than an honestly fragmented one, and a known gap is easier to
+defend than an assumed guarantee.
 
 This was not a close decision on the lakehouse scope. It was close on whether to also bring the
-Snowflake-native estate and operational sources under it, and I decided not to. That remains a real
-gap and it is mine, recorded below rather than smoothed over.
+Snowflake-native estate and operational sources under it, and the call was not to. That remains a
+real gap, owned here and recorded below rather than smoothed over.
 
 ## Consequences
 
@@ -355,13 +356,13 @@ gap and it is mine, recorded below rather than smoothed over.
 
 **Negative.**
 
-- Governance is coupled to one data platform vendor. I accepted that deliberately and said so at the
-  approval board: the alternative was a governance plane per engine, which is the worse outcome.
-  Partially mitigated by open table format on our own storage, so the data itself is not captive.
+- Governance is coupled to one data platform vendor. That was accepted deliberately and stated at
+  the approval board: the alternative was a governance plane per engine, which is the worse outcome.
+  Partially mitigated by open table format on self-owned storage, so the data itself is not captive.
 - Sources outside the lakehouse are not governed by this plane. The Snowflake-native estate and
   operational systems remain separately governed and are a known gap.
 - Row filter evaluation per query makes performance less predictable. For a small set of
-  latency-critical operational reads I still approve a materialized narrow table, each one with a
+  latency-critical operational reads, a materialized narrow table is still approved, each one with a
   recorded exception.
 - A one-time migration of every existing grant from the legacy workspace model. Non-trivial and
   dull.
@@ -388,7 +389,7 @@ container directly readable by a user principal fails the build.
   across engines. This is the condition that would make Option B viable, and it is moving.
 - The Snowflake-native estate grows to a size where leaving it outside the plane is the dominant
   audit gap rather than a known exception.
-- A client contract requires a governance plane we do not control.
+- A client contract requires a governance plane the enterprise does not control.
 
 ## Related
 
@@ -404,10 +405,10 @@ container directly readable by a user principal fails the build.
 
 ## Worked example: ADR-015
 
-Also mine. This is the one where a capable team on my program had argued for FHIR-native and I
-decided against them. I listed them in **Consulted** on purpose: an ADR that does not name the
-dissent reads like a preference, and this decision needed to survive my disagreeing with people who
-knew FHIR better than I did.
+Also a real decision. This is the one where a capable team on the program argued for FHIR-native and
+the call went against them. They are listed in **Consulted** on purpose: an ADR that does not name
+the dissent reads like a preference, and this decision needed to survive a disagreement with people
+who knew FHIR better.
 
 # ADR-015: Canonical relational model, not FHIR-native, as the analytical store
 
@@ -468,7 +469,7 @@ flattened copy — and the moment you maintain the flattened copy, you have a ca
 pretending otherwise. FHIR has no native bi-temporality, which regulatory reproducibility requires.
 Material information from X12 does not map cleanly: adjustment reason code pairs, coordination of
 benefits detail, trading-partner specifics. And writing analytical SQL against FHIR resources
-requires FHIR expertise from every analyst, which is a staffing constraint we would be choosing.
+requires FHIR expertise from every analyst, which is a staffing constraint that would be self-imposed.
 
 ### Option B: Canonical relational model, FHIR as a projection
 
@@ -484,8 +485,8 @@ interface shape rather than a second store.
 **Cons.** A mapping layer to build and maintain in both directions, with its own tests and its own
 versioning. FHIR projection at request time is slower than reading a native FHIR store, so a serving
 cache becomes part of the design. Mapping to the Da Vinci implementation guides, particularly PAS,
-is real and ongoing work. And the canonical model is ours — it does not come with an externally
-validated specification, so its correctness is on us.
+is real and ongoing work. And the canonical model is bespoke — it does not come with an externally
+validated specification, so its correctness is self-owned.
 
 ### Option C: Both — FHIR store plus analytical warehouse
 
@@ -508,8 +509,8 @@ cache.
 
 **Cons.** Staleness is visible to external consumers, and Patient Access expectations are
 near-real-time. Materializing all resources for 3M members is substantial recurring compute for data
-that is mostly never requested. I kept this pattern for bulk export, where it is exactly right, and
-rejected it for interactive reads.
+that is mostly never requested. This pattern is kept for bulk export, where it is exactly right, and
+rejected for interactive reads.
 
 ## Decision
 
@@ -521,15 +522,15 @@ Raw inbound files and messages are retained immutably in bronze, so any mapping 
 replayed.
 
 Drivers 1, 2 and 3 decided it. Option A fails on all three and the failures are structural, not
-tooling problems — that was the argument I had to make to the team that wanted it, and it is the
+tooling problems — that was the argument made to the team that wanted it, and it is the
 argument that convinced them. Driver 4 is satisfied by the facade, which is engineering work rather
 than an architectural compromise.
 
 The part that was genuinely close: whether to run a real FHIR server for the prior authorization
 workflow specifically, since Da Vinci PAS is more write-heavy and more transactional than the other
-mandates. I chose the facade for consistency and accepted that if PAS volume and write patterns grow
+mandates. The facade was chosen for consistency, accepting that if PAS volume and write patterns grow
 materially, that specific workload may need a transactional FHIR server in front of the canonical
-model. That is the most likely revisit trigger, and I would not treat reopening it as a reversal.
+model. That is the most likely revisit trigger, and reopening it would not be a reversal.
 
 ## Consequences
 
@@ -547,12 +548,12 @@ model. That is the most likely revisit trigger, and I would not treat reopening 
 **Negative.**
 
 - A bidirectional mapping layer to own: canonical to FHIR, canonical to X12, and inbound both ways.
-  I staffed it as permanent work rather than project work, because that is what it is. It is
+  Staffed as permanent work rather than project work, because that is what it is. It is
   versioned and tested against a synthetic corpus.
 - Interactive FHIR read latency is higher than a native store. Mitigated by the serving cache, and
   the cache is now a component with its own invalidation correctness requirement.
-- The canonical model's correctness is mine. There is no external specification to validate against,
-  so I made model review a standing agenda item on my review board rather than a one-time sign-off.
+- The canonical model's correctness is owned here. There is no external specification to validate
+  against, so model review is a standing agenda item on the review board rather than a one-time sign-off.
 - A genuinely write-heavy FHIR workload would not be well served. Accepted knowingly.
 
 **Neutral.**
@@ -595,8 +596,8 @@ regulatory numbers.
 
 ## Keeping the practice alive
 
-Four things that determined whether ADRs survived past the first quarter, on every program where I
-have introduced them:
+Four things that determined whether ADRs survived past the first quarter, on every program where
+they have been introduced:
 
 **The pre-read rule, enforced.** No ADR, no review slot. This is the whole practice. Everything else
 is detail.
@@ -608,6 +609,7 @@ get reviewed in pull requests, which means they get read by people who disagree,
 how a new architect gets up to speed in a day instead of a month, and it is how you stop
 relitigating settled questions.
 
+<!--
 > 🖼 **Figure 2 — The decision log.** _(image to generate)_
 >
 > - **Type:** dashboard mock
@@ -631,16 +633,17 @@ relitigating settled questions.
 >   logos, no real names.
 > - **File:** `images/adr-decision-log-mock.png`
 > - **Size:** 1600×1000
+-->
 
 **"Revisit when" is mandatory.** This is the field that stops ADRs calcifying into dogma. A decision
 with stated revisit conditions is a decision somebody can reopen responsibly. A decision without
 them becomes "the way we do things", and that is how an estate ends up defending a 2019 choice
 in 2026.
 
-The honest cost: an ADR takes two to four hours to write properly, and the first half-dozen took my
-teams longer because they were learning what a real options section looks like — I rewrote a few of
-them myself to show what I meant. The return showed up the first time a decision was questioned by
-someone with authority and my answer was a link rather than a meeting.
+The honest cost: an ADR takes two to four hours to write properly, and the first half-dozen took the
+teams longer because they were learning what a real options section looks like — a few were
+rewritten directly to show the standard. The return showed up the first time a decision was
+questioned by someone with authority and the answer was a link rather than a meeting.
 
 ---
 
@@ -657,4 +660,4 @@ someone with authority and my answer was a link rather than a meeting.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

@@ -3,11 +3,27 @@
 **An HCC suggestion without evidence attached is a compliance liability wearing a revenue costume.
 The whole design question in risk adjustment AI is which direction the system points a coder.**
 
+**Challenge** — In risk adjustment the revenue incentive and the compliance obligation pull in
+opposite directions, so a system built to "find more HCCs" quietly manufactures audit risk.
+
+**Industry problem** — Risk adjustment coding: the revenue incentive to document more HCCs runs
+opposite to the RADV compliance obligation, so a capture-maximizing system manufactures extrapolated
+audit liability.
+
+**Approach** — Suggest nothing without a pointer to the supporting clinical text, surface codes to
+delete as readily as codes to add, submit nothing; a certified coder confirms every suggestion.
+
+**Standard pattern** — Evidence-first extraction with citation grounding, abstention on thin
+records, two-way (add and delete) review, and human-in-the-loop (HITL) with no auto-submit.
+
+**Outcome** — Evidence-linked suggestions with no auto-submit, raising coder throughput without
+raising RADV exposure (career outcome).
+
 Risk adjustment is where payer AI gets ethically interesting, because the financial incentive runs
 in one direction and the compliance obligation runs in both. More documented conditions means a
 higher risk score and more revenue. So a system built to "find more HCCs" will find them, including
 ones the record does not support, and the organization will not discover the problem until a Risk
-Adjustment Data Validation audit does. The system I designed suggests nothing without a pointer to
+Adjustment Data Validation audit does. The system designed here suggests nothing without a pointer to
 the clinical text that supports it, surfaces codes that should be deleted as readily as codes that
 should be added, and never submits anything. A certified coder confirms every suggestion.
 
@@ -15,13 +31,13 @@ should be added, and never submits anything. A certified coder confirms every su
 > design. No client systems, proprietary code, or PHI appear in this repository. Anything runnable
 > here uses synthetic data and public standards.
 
-This use case reached my intake queue as a revenue programme with an AI attachment, and I ran it as
-a compliance programme with a revenue consequence. I set the four design principles below, wrote the
-first version of the evidence-packet schema myself, and directed delivery with the plan's coding
-leadership and its compliance officer as joint reviewers rather than as sign-off at the end. I was
-asked more than once for a code-capture target and declined every time. It took the full board
-review path at the Responsible AI board I chair, and I report its add-to-delete ratio to governance
-every quarter.
+This use case reached the intake queue as a revenue programme with an AI attachment, and was run as
+a compliance programme with a revenue consequence. The four design principles below were set here,
+the first version of the evidence-packet schema was written hands-on, and delivery was directed with
+the plan's coding leadership and its compliance officer as joint reviewers rather than as sign-off
+at the end. Requests for a code-capture target came more than once and were declined every time. It
+took the full board review path at the Responsible AI board chaired here, and its add-to-delete
+ratio is reported to governance every quarter.
 
 ## The problem
 
@@ -58,31 +74,43 @@ opportunity, it is an extrapolated liability.
 
 Four principles, and they are ordered by how much they constrain the build.
 
-**1. Evidence first. The code is a consequence.** I made the unit of output an evidence packet, not
-an HCC: the clinical text spans that mention or describe a condition, the encounter they came from,
-the rendering provider, the date of service, whether the encounter type is acceptable for risk
+**1. Evidence first. The code is a consequence.** The unit of output is an evidence packet, not an
+HCC: the clinical text spans that mention or describe a condition, the encounter they came from, the
+rendering provider, the date of service, whether the encounter type is acceptable for risk
 adjustment, and only then the candidate ICD-10-CM code and the HCC it maps to under the model
 version in force. If the evidence is weak, the packet is still produced, labelled as a documentation
 gap, and the code suggestion is withheld.
 
+> **Pattern — Citation grounding with abstention:** The unit of output is an evidence packet with
+> resolvable citations; weak evidence yields a documentation-gap label, not a code, so the system
+> abstains rather than nudges.
+
 **2. MEAT and TAMPER are scored explicitly, per criterion.** Coders assess documentation against
 MEAT (Monitored, Evaluated, Assessed or Addressed, Treated) or TAMPER depending on the plan's coding
-policy. I had the system score each element separately with its own citation rather than emit one
+policy. The system scores each element separately with its own citation rather than emit one
 overall confidence number. A condition with a treatment plan and a medication adjustment documented
 in the assessment is very different from a condition that appears only in a historical problem list,
 and collapsing those into one score destroys the information a coder needs.
 
 **3. Two-way review, as a design requirement.** The system flags submitted codes that the record
-does not support, with the same rigour it applies to additions. I made this a condition of the
-build, not a feature added later to look responsible. One-directional review is a known enforcement
+does not support, with the same rigour it applies to additions. This was a condition of the build,
+not a feature added later to look responsible. One-directional review is a known enforcement
 concern: a programme that only ever adds codes is, in effect, a revenue-maximizing instrument.
 Deletes also protect against RADV extrapolation, which makes the compliance argument and the
 financial argument point the same way.
 
-**4. Never auto-submit.** I built it with no path from model output to an encounter data submission.
-A certified coder reviews every suggestion, confirms or rejects with a reason, and the coder's
-decision is the submission. Enforced structurally, not by policy, because policies get relaxed under
-quarter-end pressure and code does not.
+> **Pattern — Two-way review:** Flag unsupported submitted codes with the same rigour as additions,
+> so the system lowers RADV extrapolation exposure instead of becoming a one-directional
+> revenue-maximizing instrument.
+
+**4. Never auto-submit.** It was built with no path from model output to an encounter data
+submission. A certified coder reviews every suggestion, confirms or rejects with a reason, and the
+coder's decision is the submission. Enforced structurally, not by policy, because policies get
+relaxed under quarter-end pressure and code does not.
+
+> **Pattern — Human-in-the-loop (HITL):** No path runs from model output to an encounter submission;
+> a certified coder confirms or rejects every suggestion with a reason, and that decision is the
+> submission.
 
 ### Where the system sits in the workflow
 
@@ -97,8 +125,8 @@ The prospective path is the one to be most careful with. A pre-visit summary tha
 of codes to capture is pressure on a clinician's documentation. One that reads like "this member had
 a CKD stage 3 diagnosis last year and current labs are consistent; if this remains an active
 condition, please assess and document" is clinical support. The difference is wording, and the
-wording is a compliance control. I took that template to compliance, not just to product, and put it
-under change control.
+wording is a compliance control. That template went to compliance, not just to product, and under
+change control.
 
 ## Architecture
 
@@ -166,6 +194,7 @@ flowchart TB
     class CA,CD,CDI,DEC human
 ```
 
+<!--
 > 🖼 **Figure 1 — The evidence packet as a certified coder sees it.** _(image to generate)_
 >
 > - **Type:** screenshot (UI mock, synthetic data only)
@@ -190,40 +219,41 @@ flowchart TB
 >   real member or provider names, watermark "illustrative mock, synthetic data".
 > - **File:** `images/hcc-evidence-packet.png`
 > - **Size:** 1600×900
+-->
 
 <!-- When the image exists, replace the spec block above with:
      <p align="center"><img src="images/hcc-evidence-packet.png" alt="Evidence packet as a certified coder sees it" width="900"></p> -->
 
 Two implementation points. The HCC model version is pinned per payment year, because V24 and V28
 differ in which ICD-10-CM codes map to an HCC at all and in the coefficients applied; reasoning
-against the wrong version produces confidently wrong RAF arithmetic. And I had Unity Catalog govern
+against the wrong version produces confidently wrong RAF arithmetic. And Unity Catalog governs
 access to the clinical document store, so coder access, model service access and eval access are
 three distinct grants with three distinct audit trails rather than one shared service principal.
 
 ## The compliance line, stated plainly
 
-These are the lines I drew, including the two I was asked to move. This is the part I would put in
-front of a compliance officer first, because it is the part that decides whether the programme is
-defensible.
+These are the lines drawn here, including the two that requests tried to move. This is the part to
+put in front of a compliance officer first, because it is the part that decides whether the
+programme is defensible.
 
 - **No code suggestion without a resolvable citation to clinical text in an eligible encounter.**
   Not a probability, not an inference from a medication alone. A medication without a documented
   diagnosis is a documentation gap, and it is labelled as one.
 - **No targets, no incentives, no ranked leaderboards on codes captured.** The moment a coder or a
-  care team is measured on HCC capture volume, the system's suggestions become pressure. I was asked
-  for a capture target more than once and declined every time. We measured coder accuracy and review
-  throughput, never codes added.
-- **Deletes are first-class and reported alongside adds.** I made the add-to-delete ratio trend the
-  programme's integrity metric, and I report it to governance every quarter.
+  care team is measured on HCC capture volume, the system's suggestions become pressure. Requests
+  for a capture target came more than once and were declined every time. The measures were coder
+  accuracy and review throughput, never codes added.
+- **Deletes are first-class and reported alongside adds.** The add-to-delete ratio trend is the
+  programme's integrity metric, reported to governance every quarter.
 - **The prospective output never names a diagnosis to make.** It presents evidence and prior history
   and asks the clinician to assess. The template wording is a controlled artifact under change
   control.
-- **RADV-style self-audit, continuously.** I funded our own extrapolation-style sampling against
-  submitted codes, using the same standard of evidence CMS applies, and treated the unsupported-code
-  rate as a production SLO rather than an audit-season exercise. Finding our own problems is cheaper
-  than CMS finding them.
-- **Model outputs are retained with their evidence.** If a code is challenged years later, we can
-  reconstruct what the record said and what the coder saw.
+- **RADV-style self-audit, continuously.** Own extrapolation-style sampling runs against submitted
+  codes, using the same standard of evidence CMS applies, with the unsupported-code rate treated as
+  a production SLO rather than an audit-season exercise. Finding problems internally is cheaper than
+  CMS finding them.
+- **Model outputs are retained with their evidence.** If a code is challenged years later, the
+  record and what the coder saw can be reconstructed.
 - **High-risk tier, full board review.** Decision impact is financial and regulatory, data
   sensitivity is PHI, and the autonomy is deliberately low. It got the full review path in
   [`../01-ResponsibleAI/`](../01-ResponsibleAI/).
@@ -238,7 +268,7 @@ ceiling on any agreement metric and should temper anyone quoting 95%-plus accura
 | Metric                              | What it measures                                                           | Why it matters                                                                                                          |
 | ----------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Evidence citation accuracy          | Share of citations that resolve to text genuinely supporting the condition | The hard gate. A bad citation is worse than no suggestion, because it manufactures false confidence in a coder.         |
-| Precision on supportable adds       | Of codes the system marks supportable, share a coder confirms              | The compliance metric. I tuned for this at the explicit cost of recall.                                                 |
+| Precision on supportable adds       | Of codes the system marks supportable, share a coder confirms              | The compliance metric. Tuned for at the explicit cost of recall.                                                        |
 | Recall on coder-confirmed codes     | Of codes a coder found in the chart, share the system surfaced             | Reported, but never optimized ahead of precision.                                                                       |
 | MEAT element agreement              | Per-element agreement with coder assessment                                | Catches the common failure where the condition is right and the documentation support is overstated.                    |
 | Specificity-of-code agreement       | Whether the suggested ICD-10-CM specificity matches the documentation      | Over-specific coding is a RADV finding even when the condition is real.                                                 |
@@ -250,9 +280,9 @@ ceiling on any agreement metric and should temper anyone quoting 95%-plus accura
 
 ## Outcome, framed honestly
 
-Here is what I will and will not claim.
+Here is what the case study will and will not claim.
 
-**What I will claim.** Coders spent their time reading evidence instead of hunting for it. The
+**What the case study will claim.** Coders spent their time reading evidence instead of hunting for it. The
 chart-pull prioritization raised the hit rate of retrospective review, so the same coder capacity
 covered a materially larger member population. The documentation-gap channel created a provider
 education feedback loop that did not previously exist, which is the only fix that compounds. And the
@@ -260,18 +290,18 @@ delete channel found unsupported submitted codes that nobody was looking for, wh
 extrapolated audit exposure. This capability was part of the **25+ GenAI capabilities** taken to
 production under the Responsible AI approval path that cut time-to-approval from 12 weeks to 3.
 
-**What I will not claim.** I am not going to quote a RAF lift or a revenue figure for this one. I
-could compute one, and in a risk adjustment programme it would be the most misleading number
+**What the case study will not claim.** No RAF lift or revenue figure is quoted for this one. One
+could be computed, and in a risk adjustment programme it would be the most misleading number
 available. RAF moves for many reasons: population mix, model version changes between V24 and V28,
 enrolment, provider documentation behaviour, and the completeness of the prior year's baseline.
-Attributing a risk score change to an AI system is not something I can defend, and in a programme
-where the incentive runs toward revenue, a revenue metric is precisely the wrong thing to put on a
-scoreboard. The metrics I was willing to be judged on are precision on supportable adds, the
-self-audit unsupported-code rate, and the add-to-delete ratio.
+Attributing a risk score change to an AI system is not defensible, and in a programme where the
+incentive runs toward revenue, a revenue metric is precisely the wrong thing to put on a scoreboard.
+The metrics worth being judged on are precision on supportable adds, the self-audit unsupported-code
+rate, and the add-to-delete ratio.
 
 That restraint is the point of the case study, not a caveat on it.
 
-## What I learned
+## Lessons learned
 
 **Direction of pressure is the design.** Every meaningful choice in this system was about which way
 it leans. Evidence-first output, no capture targets, two-way review, a prospective template that
@@ -280,21 +310,21 @@ them wrong and the better the technology performs, the worse the outcome.
 
 **The most valuable output was not a code.** It was the documentation gap. Codes are one payment
 year. Teaching a provider group to document an assessed and treated chronic condition properly fixes
-every year after. That reframing came from coders, not from us.
+every year after. That reframing came from coders, not from the delivery team.
 
 **Pin the model version or produce nonsense.** V24 and V28 differ enough that unpinned reasoning
 produces plausible, wrong RAF arithmetic. The same discipline as policy versioning in
 [prior authorization](prior-authorization.md).
 
-**Coder disagreement is a real ceiling.** Measuring inter-coder agreement on our own gold set was
+**Coder disagreement is a real ceiling.** Measuring inter-coder agreement on the gold set was
 uncomfortable and necessary. It stopped the programme from chasing an accuracy target that no human
 panel could hit, and it reframed the goal as consistency and evidence quality rather than
 correctness against a standard that is itself fuzzy.
 
-**I had to defend this design upward, not only downward.** The business case I was handed valued the
-programme in RAF points. I took that metric out and replaced it with precision on supportable adds,
-the self-audit unsupported-code rate and the add-to-delete ratio, which meant explaining to a
-sponsor why I was removing the number that made the case look good. That conversation was the
+**This design had to be defended upward, not only downward.** The business case handed over valued
+the programme in RAF points. That metric was taken out and replaced with precision on supportable
+adds, the self-audit unsupported-code rate and the add-to-delete ratio, which meant explaining to a
+sponsor why the number that made the case look good was being removed. That conversation was the
 hardest part of the programme and the one that decided whether the rest of it was honest.
 
 **Compliance should write part of the prompt.** The prospective template wording was reviewed by
@@ -313,4 +343,4 @@ excessive until you consider that it is the text that influences what a clinicia
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

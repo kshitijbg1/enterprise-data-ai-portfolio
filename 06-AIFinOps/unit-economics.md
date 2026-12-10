@@ -3,29 +3,49 @@
 **"Our AI platform costs $85K a month" starts an argument nobody can win. "Prior authorization
 review costs $0.38 per request and saves 47 minutes of nurse time" ends it.**
 
-I reported monthly spend for two quarters before I understood why it kept losing arguments. Monthly
+**Challenge** — Reporting AI spend per month starts an argument nobody can win, because the total
+mixes unrelated use cases, rises with volume, and has no denominator to compare against value.
+
+**Industry problem** — A monthly AI total gives an executive only two moves, approve it or cut it,
+and what gets cut is the capability whose value is least visible rather than the one that is
+genuinely expensive.
+
+**Approach** — Pick a unit of value for every use case, build the fully loaded cost to produce
+one unit, and report it weekly beside quality.
+
+**Standard pattern** — FinOps unit economics: cost per unit of value, fully loaded and reported
+beside quality.
+
+**Outcome** — Per-use-case unit-cost reporting was one of the four levers behind AI platform
+run-rate cost down 40%, roughly $400K annually (career outcome).
+
+Monthly spend was reported for two quarters before the reason it kept losing arguments became clear. Monthly
 spend mixes use cases that have nothing in common, so no single team can act on it. It rises with
 volume, so success looks like a problem. And it has no denominator, so it cannot be compared to the
-value produced. A monthly AI total gives an executive exactly two options: approve it or cut it. I
-watched that choice get made, and what got cut was not the expensive capability. It was the one
+value produced. A monthly AI total gives an executive exactly two options: approve it or cut it. That
+choice got made, and what got cut was not the expensive capability. It was the one
 whose value was least visible.
 
-So I changed the unit. I picked a unit of value for every use case, built the fully loaded cost to
-produce one unit, and put it next to the value of that unit. That reframe is the single change that
+So the unit changed. A unit of value for every use case, the fully loaded cost to
+produce one unit, set next to the value of that unit. That reframe is the single change that
 moved the executive conversation off "AI is expensive" and onto a return question: what does this
-capability give back per dollar it consumes, and should we fund more of it. Every conversation after
+capability give back per dollar it consumes, and should it be funded more. Every conversation after
 that was about a specific number a specific team could move, and the use cases that were not worth
 their cost became visible without endangering the ones that were.
 
-I own the unit-cost model for an enterprise AI portfolio. I defined the units with the business
-owners, designed the allocation method, wrote the first version of the weekly report myself as a
-scheduled job over gateway telemetry, and I take the portfolio view to an executive committee and a
-client governance board every quarter. FinOps cost accountability across compute, storage and
-orchestration sits with me, against a $12M annual budget, so when a number in this report is wrong,
-it is my number.
+> **Pattern — FinOps unit economics:** Cost is reported per unit of value — per authorization
+> reviewed, per chart abstracted — fully loaded and beside quality, so a growing platform is judged
+> on return rather than on absolute spend.
 
-The result, in practice: **per-use-case unit-cost reporting** was one of the four levers I used to
-take **AI platform run-rate cost down 40%, roughly $400K annually**. Its contribution was not direct
+The unit-cost model for an enterprise AI portfolio is owned work. The units were defined with the business
+owners, the allocation method designed, the first version of the weekly report written as a
+scheduled job over gateway telemetry, and the portfolio view taken to an executive committee and a
+client governance board every quarter. FinOps cost accountability across compute, storage and
+orchestration sits with this role, against a $12M annual budget, so when a number in this report is wrong,
+it is an owned number.
+
+The result, in practice: **per-use-case unit-cost reporting** was one of the four levers behind
+**AI platform run-rate cost down 40%, roughly $400K annually**. Its contribution was not direct
 savings — it was making the other three levers targetable, and making the case for the use cases
 that deserved more investment.
 
@@ -36,7 +56,7 @@ that deserved more investment.
 
 The unit has to be something the business already counts. If you have to invent a metric to measure
 your AI system, you have picked the wrong unit, and the business will not accept the number. The
-right-hand column below is not hypothetical. Cost per API call is what I reported first, and nobody
+right-hand column below is not hypothetical. Cost per API call was the first thing reported, and nobody
 in utilization management could do anything with it.
 
 | Use case                             | Unit of value                                                  | Not this                 |
@@ -50,7 +70,7 @@ in utilization management could do anything with it.
 | Data pipelines                       | Cost per 1,000 pipeline runs, and cost per TB processed        | Cost per cluster         |
 | Self-service analytics               | Cost per active user per month, and cost per 1,000 queries     | Warehouse spend          |
 
-Three rules I settled on, two of them after getting it wrong.
+Three settled rules, two of them learned after getting it wrong.
 
 **Pick the unit the business budgets in.** Utilization management already tracks cases per month.
 Quality already tracks charts abstracted. Use their denominator and the number lands immediately in
@@ -66,12 +86,12 @@ in the workflow, it is in the unit cost. This is the number that stops bad optim
 
 ## What goes into the cost
 
-Fully loaded or it is not credible. I learned that the direct way. An early version of my report
+Fully loaded or it is not credible, a lesson learned the direct way. An early version of the report
 showed inference cost only, a finance partner asked where the GPU warm floor and the reviewer time
-were, and I spent the next quarter earning back credibility I should not have spent. Partial numbers
+were, and the next quarter went to earning back credibility that should not have been spent. Partial numbers
 get discovered in the first serious review, and after that nothing you report is trusted.
 
-This is the cost stack I settled on. Every line is in the number, including the two that teams
+This is the settled cost stack. Every line is in the number, including the two that teams
 prefer to leave out.
 
 ```mermaid
@@ -104,17 +124,17 @@ trustworthy.
 dominates everything else, which is exactly why it must be in the number.
 
 **Amortised build cost.** Engineering and SME effort to build and validate the use case, spread over
-a defined period. I use 24 months. It stops a cheap-to-run use case that took a year to build from
+a defined period — 24 months here. It stops a cheap-to-run use case that took a year to build from
 looking free.
 
 ## Attributing shared platform cost fairly
 
 This is where unit economics usually dies. The shared platform is a real cost, the allocation method
-is always arguable, and a bad method gets the whole report dismissed. My first method was arguable.
-I tried to allocate the platform engineering cost by activity tracking, spent more effort
-maintaining the allocation than the allocation ever redirected, and dropped it after a quarter.
+is always arguable, and a bad method gets the whole report dismissed. The first method here was
+arguable: allocating the platform engineering cost by activity tracking took more effort to maintain
+than the allocation ever redirected, and it was dropped after a quarter.
 
-The rule I replaced it with, and the one that survived scrutiny: **allocate each cost pool by the
+The rule that replaced it, and the one that survived scrutiny: **allocate each cost pool by the
 driver that the use case actually controls.**
 
 | Cost pool                                 | Allocation driver                                                | Why                                                         |
@@ -129,7 +149,7 @@ driver that the use case actually controls.**
 | Platform engineering team                 | Even split across production use cases, with a new-use-case ramp | Deliberately crude. See below                               |
 | Evaluation harness and SME time           | Direct per use case where identifiable, else even split          | Golden-set work is mostly use-case specific                 |
 
-Four principles I hold to now, each one a correction to something I did first:
+Four principles that hold now, each one a correction to something done first:
 
 **Allocate by what the team can change.** A team charged for something they cannot influence will
 ignore the number and the whole report with it. Charging by request count and context size works
@@ -150,7 +170,7 @@ rather than a platform overhead nobody questioned.
 
 ## Building the per-use-case unit-cost report
 
-I built this report, and of everything on this page it is the artifact that actually changed
+This report, of everything on this page, is the artifact that actually changed
 behaviour. Five columns, weekly, generated from gateway telemetry rather than from the cloud bill.
 
 | Column            | Definition                                                                       |
@@ -161,13 +181,14 @@ behaviour. Five columns, weekly, generated from gateway telemetry rather than fr
 | Trend             | Unit cost versus the trailing 4-week average, and versus the target              |
 | Quality           | The use case's eval score and SLA status, next to the cost                       |
 
-The last column was not in my first version, and leaving it out was my error. A team hit the
-unit-cost target I had given them by cutting retrieval `k`, groundedness fell, and my report showed
-only the half of that trade I had asked them to optimise. I added the quality column the following
+The last column was not in the first version, and leaving it out was a mistake. A team hit the
+unit-cost target by cutting retrieval `k`, groundedness fell, and the report showed
+only the half of that trade it had asked them to optimise. The quality column went in the following
 week. Unit cost without quality beside it is an invitation to optimise a system into uselessness.
 Side by side, unit cost down 15% with groundedness down 4 points reads as the loss it is, and the
 report says so without anyone having to argue it.
 
+<!--
 > 🖼 **Figure 1 — The weekly per-use-case unit-cost report.** _(image to generate)_
 >
 > - **Type:** dashboard mock
@@ -188,6 +209,7 @@ report says so without anyone having to argue it.
 >   synthetic.
 > - **File:** `images/unit-cost-weekly-report-mock.png`
 > - **Size:** 1600×900
+-->
 
 Mechanics that matter:
 
@@ -198,9 +220,9 @@ Mechanics that matter:
   the actual bill monthly. Waiting for the bill makes the report too slow to act on.
 - **It goes to the engineering team that owns the use case, not only to finance.** Weekly. This is
   the single most important implementation detail on the page.
-- **It is published openly across teams.** This was the decision I was least sure about and it
+- **It is published openly across teams.** This was the least certain decision and it
   turned out to be the one that worked. Visible comparison between peer teams moved unit cost faster
-  than any mandate I could have issued.
+  than any mandate could have.
 
 ## A worked example
 
@@ -292,15 +314,15 @@ sensitivities to state alongside any number like this:
 - **Adoption is not 100%.** Reviewers who distrust the output ignore it and you pay platform cost
   for no benefit. Model partial adoption explicitly.
 - **Secondary benefits should be claimed conservatively or not at all.** Turnaround from 5 days to
-  24 hours plausibly improves member experience, reduces appeals, and helps quality measures. I
-  leave those out of the primary ROI and list them as unquantified upside. A business case built on
+  24 hours plausibly improves member experience, reduces appeals, and helps quality measures. Those
+  are left out of the primary ROI and listed as unquantified upside. A business case built on
   soft benefits does not survive its first review.
 
 ## How this changes the conversation
 
-Before I changed the unit, the conversation I was having with executives every quarter was: _AI is
-expensive, how much more do you need, and when does it stop growing?_ I could not win it, because I
-was answering with a total and they were asking about return.
+Before the unit changed, the quarterly conversation with executives was: _AI is
+expensive, how much more do you need, and when does it stop growing?_ It could not be won, because
+the answer was a total and the question was about return.
 
 After, it became three different conversations, each with an owner:
 
@@ -319,6 +341,7 @@ of these conversations rather than from any central initiative.
 27%." That is a healthy platform, and the unit-cost denominator is the only thing that lets you say
 so credibly. Without it, growth looks identical to waste.
 
+<!--
 > 🖼 **Figure 2 — Spend up, unit cost down.** _(image to generate)_
 >
 > - **Type:** diagram (chart mock)
@@ -334,6 +357,7 @@ so credibly. Without it, growth looks identical to waste.
 >   values visibly synthetic.
 > - **File:** `images/unit-cost-vs-spend-trend.png`
 > - **Size:** 1600×900
+-->
 
 ## Where this connects
 
@@ -349,4 +373,4 @@ so credibly. Without it, growth looks identical to waste.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

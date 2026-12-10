@@ -3,24 +3,44 @@
 **Governance adopted as policy fails. Governance enforced in the platform works. Everything in this
 document follows from that one sentence.**
 
-I built the Data Governance Office and its operating model across 12 domains for payer and provider
-organizations. I wrote the charter, negotiated the domain boundaries, asked for and got twelve named
-stewards with committed time, chaired the council, and led the platform and governance engineering
-team that turned each policy into a control. I also reported the quality scorecard upward every
-month, which is why the numbers in this document are honest ones.
+**Challenge** — Governance adopted as policy documents gets ignored, because the compliant path is
+longer than the one around it.
+
+**Industry problem** — Charters, standards and stewardship models circulate as guidance, and an
+engineer under delivery pressure takes the shorter path around them, so compliance decays.
+
+**Approach** — Move each policy into a platform control — ownership required to promote, access
+through groups, quality rules that can fail a load, lineage captured automatically — with a logged,
+expiring exception path.
+
+**Standard pattern** — Policy-as-platform-control over a federated governance operating model, with
+data contracts as the enforced interface between a producing domain and its consumers.
+
+**Outcome** — The Data Governance Office built across 12 domains raised data quality from 68% to
+91% at a 98% regulatory audit pass rate (career outcome).
+
+Built the Data Governance Office and its operating model across 12 domains for payer and provider
+organizations: wrote the charter, negotiated the domain boundaries, secured twelve named stewards
+with committed time, chaired the council, and led the platform and governance engineering team that
+turned each policy into a control. Reporting the quality scorecard upward every month is why the
+numbers in this document are honest ones.
 
 The first version was a council, a charter, a stewardship model and a set of standards. All of it
-well written, all of it agreed, and about 20% of it followed. That was my design and it did not
-work. Documents do not change behaviour when the engineer's shortest path goes around them.
+well written, all of it agreed, and about 20% of it followed. That design did not work. Documents do
+not change behaviour when the engineer's shortest path goes around them.
 
-The version that worked was the same operating model with the controls moved into the platform,
-which is the decision I would point to if asked what changed the outcome: ownership recorded in
-Unity Catalog and required before a table could be promoted, access granted only through groups
-bound to catalog-level grants, quality rules executing in-pipeline with the authority to fail a
-load, and lineage captured automatically rather than reconstructed for an auditor. The council still
-met. But the council's decisions became platform configuration, not circulated guidance.
+The version that worked was the same operating model with the controls moved into the platform —
+the one decision that changed the outcome: ownership recorded in Unity Catalog and required before a
+table could be promoted, access granted only through groups bound to catalog-level grants, quality
+rules executing in-pipeline with the authority to fail a load, and lineage captured automatically
+rather than reconstructed for an auditor. The council still met. But the council's decisions became
+platform configuration, not circulated guidance.
 
-> **Provenance.** These are career outcomes. The Data Governance Office and operating model I
+> **Pattern — policy-as-platform-control:** every governance policy becomes a default enforced at the
+> point of work — a CI gate, a pipeline rule, a catalog grant — rather than guidance circulated for
+> voluntary compliance.
+
+> **Provenance.** These are career outcomes. The Data Governance Office and operating model
 > established across **12 domains** raised enterprise data quality from **68% to 91%** and achieved
 > a **98% regulatory audit pass rate**, with HIPAA controls, fine-grained access control and
 > end-to-end lineage enforced through Unity Catalog. No client policies, data, or audit material are
@@ -47,6 +67,10 @@ flowchart TD
 The one edge that matters most is the dashed one. An exception path that is available, logged and
 expiring is what keeps the rest of the arrows real.
 
+> **Pattern — federated governance:** the council sets enterprise policy centrally while domains own
+> definitions, access accountability and quality for their data, so standards stay consistent without
+> a central team becoming the bottleneck for every decision.
+
 ### Data Governance Council
 
 **Decides:** enterprise data policy, classification scheme, quality dimensions and thresholds,
@@ -60,15 +84,15 @@ lead.
 **Cadence:** monthly, 90 minutes, with a standing agenda: quality scorecard, open audit findings,
 exception requests, remediation progress, and one domain deep-dive.
 
-**What makes it real, and it is the mechanism I am proudest of here:** the council owns an
+**What makes it real, and the mechanism that matters most here:** the council owns an
 _exception register_ and _exceptions expire_. A team that needs to ship a table without a declared
 owner can get a 30-day exception, logged, with a named approver and an expiry date. At expiry the
 platform blocks promotion. That one mechanism moved compliance further than the entire first-version
 charter did, because it made the policy path the path of least resistance.
 
-**What kills it:** minutes that record discussion and no decisions. I use a simple test on my own
-council — if three consecutive meetings produce no decision that changes platform configuration, it
-has become a status meeting and I restructure it.
+**What kills it:** minutes that record discussion and no decisions. A simple test settles it — if
+three consecutive meetings produce no decision that changes platform configuration, the council has
+become a status meeting and needs restructuring.
 
 ### Domain data stewards
 
@@ -84,7 +108,7 @@ definitions — those escalate to the council.
 
 The steward is a business role, not a technical one, and it needs to be part of someone's actual job
 with time allocated. Stewardship added to a full workload as a title is the most common reason
-governance programs stall. I ask for a named steward with 20% of their time committed, in writing,
+governance programs stall. Require a named steward with 20% of their time committed, in writing,
 before a domain enters the model.
 
 ### Platform / governance engineering team
@@ -137,8 +161,8 @@ what makes the access review defensible to an auditor.
 
 ### Dimensions
 
-I use six dimensions, each with a measurable definition. I kept the list short on purpose — I have
-inherited frameworks with twelve dimensions and no scores, because nobody could operationalize them.
+Six dimensions, each with a measurable definition. The list stays short on purpose — inherited
+frameworks with twelve dimensions and no scores are common, because nobody could operationalize them.
 
 | Dimension        | Definition                                                | Example measure in a payer estate                                                  |
 | ---------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -161,7 +185,7 @@ and an owner.
 | **Warning**    | Load proceeds, record is flagged, a quality event is written, product owner notified                                |
 | **Monitoring** | Score recorded only; feeds the trend, no alert                                                                      |
 
-The scoring I settled on, deliberately simple so it survives contact with a steering committee:
+The scoring is deliberately simple, so it survives contact with a steering committee:
 
 - Each rule yields a pass rate for the cycle.
 - Rules are weighted by severity — blocking 3, warning 2, monitoring 1 — and by whether the column
@@ -169,7 +193,7 @@ The scoring I settled on, deliberately simple so it survives contact with a stee
 - A domain score is the weighted mean of its rule pass rates.
 - The enterprise score is the mean of domain scores, unweighted, published monthly.
 
-Two things I insist on. **Publish the coverage alongside the score.** A 95% quality score over 40
+Two non-negotiables. **Publish the coverage alongside the score.** A 95% quality score over 40
 rules on a 900-table estate is not a quality score, it is a sample. Coverage — the share of critical
 data elements with at least one rule — is the more honest number early on. And **never let the score
 be computed by the team that owns the data.** Platform engineering computes it; the domain owns
@@ -192,10 +216,11 @@ flowchart LR
   DF --> V
 ```
 
-Service levels I hold on triage, because an untriaged quality backlog is the normal failure mode:
+Triage service levels, because an untriaged quality backlog is the normal failure mode:
 blocking breaches triaged same day, warnings within three business days, and a standing weekly
 review of anything older than two weeks.
 
+<!--
 > 🖼 **Figure 1 — Policy-enforced versus platform-enforced governance.** _(image to generate)_
 >
 > - **Type:** diagram (before/after comparison with decision rights)
@@ -219,22 +244,23 @@ review of anything older than two weeks.
 >   background, no vendor logos, no client names.
 > - **File:** `images/governance-policy-vs-platform.png`
 > - **Size:** 1600×900
+-->
 
 ### How 68% became 91% — the mechanism
 
-The number is the outcome. The mechanism was five things I did, in this order, and the order
-mattered more than any individual step.
+The number is the outcome. The mechanism was five moves, in this order, and the order mattered more
+than any individual step.
 
-**1. Measure before fixing, and publish it.** The 68% was not a known figure before we built the
-rules — it was the first honest measurement. Publishing a bad number per domain, with names against
+**1. Measure before fixing, and publish it.** The 68% was not a known figure before the rules
+existed — it was the first honest measurement. Publishing a bad number per domain, with names against
 it, created the pressure that funded everything after. Roughly the first 8 points came simply from
 things that got fixed once someone could see them.
 
-**2. Concentrate on critical data elements.** We did not try to cover 900 tables. We identified the
+**2. Concentrate on critical data elements.** Covering 900 tables was never the goal. Identifying the
 critical data elements per domain — the fields that feed payment, regulatory submissions, quality
-measures and risk adjustment — and got rule coverage to near 100% on those first. About 140 elements
-across 12 domains. Quality score movement tracks rule coverage on the things that matter, not total
-rule count.
+measures and risk adjustment — and getting rule coverage to near 100% on those came first. About 140
+elements across 12 domains. Quality score movement tracks rule coverage on the things that matter,
+not total rule count.
 
 **3. Move rules in-pipeline with blocking authority.** This was the step change. When a rule could
 fail a load, bad data stopped propagating into gold and the fix had to happen at the point of entry.
@@ -243,7 +269,7 @@ here.
 
 **4. Fix upstream, not in the pipeline.** Every defect got a root cause. Where the cause was a
 source system — a free-text field used for a coded value, a missing validation at data entry, a
-partner feed without control totals — we took it to the source system owner with the evidence.
+partner feed without control totals — the fix went to the source system owner with the evidence.
 Pipeline-level patches fix the symptom and make the next change harder. This is slow, political work
 and it is where durable improvement comes from.
 
@@ -251,9 +277,9 @@ and it is where durable improvement comes from.
 leaders' quarterly reviews, alongside delivery metrics. That is not a technical control and it was
 not optional. Quality that nobody is measured on returns to its previous level within two quarters.
 
-What did not work, honestly, and it was my idea: a central data quality team owning remediation for
-all domains. It became a queue, it had no authority over source systems, and domains stopped caring
-because someone else was accountable. I reversed it. The central team owns the framework and the
+What did not work, honestly: a central data quality team owning remediation for all domains. It
+became a queue, it had no authority over source systems, and domains stopped caring because someone
+else was accountable. Reversing it fixed it. The central team owns the framework and the
 measurement; the domains own their score.
 
 ---
@@ -262,6 +288,10 @@ measurement; the domains own their score.
 
 A data contract is the interface between a producing domain and its consumers. It is a published,
 versioned artifact that sits in the repository next to the pipeline code and is checked in CI.
+
+> **Pattern — data contracts:** a producer's schema, semantics, quality guarantees and change policy
+> are a versioned, CI-checked artifact, so a breaking change fails a build instead of a downstream
+> consumer's dashboard.
 
 What each contract specifies:
 
@@ -285,7 +315,7 @@ Delivery SLA structure that has held up:
 | Tier 2 | Quality measures, risk adjustment, network | Daily by 06:00                    | 99%          | 60 days                |
 | Tier 3 | Exploratory, analytical extracts           | Best effort, published            | 95%          | 30 days                |
 
-Two rules I added after the first version of the contract template became paperwork. **Breaking
+Two rules were added after the first version of the contract template became paperwork. **Breaking
 changes fail CI** — a schema change against a published contract without a version bump and a notice
 record does not merge. And **consumer registration is mandatory** — you cannot consume a tier 1
 product without registering, because without the consumer list the notice period is meaningless.
@@ -322,9 +352,9 @@ What that means in practice:
 ## Master data management
 
 Full MDM programs in healthcare have a poor record — long, expensive, and often overtaken by events.
-I have scoped one the wide way and watched it get overtaken. The approach I take now is narrower and
-ships sooner: master the entities where conflicting records cause measurable harm, and leave the
-rest conformed but unmastered.
+Scoping one the wide way tends to end that way. The narrower approach ships sooner: master the
+entities where conflicting records cause measurable harm, and leave the rest conformed but
+unmastered.
 
 In a payer estate that means three entities: **member**, **provider**, and
 **organization/facility**.
@@ -332,7 +362,7 @@ In a payer estate that means three entities: **member**, **provider**, and
 | Decision                  | What to settle                                                                                                                                                                                                                   |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Scope**                 | Which entities get mastered. Resist expansion; each entity is a real program.                                                                                                                                                    |
-| **Style**                 | Registry (golden ID, source records stay in place) vs consolidation (golden record materialized). I default to registry for member and provider — it is far less invasive and sufficient for analytics and most operational use. |
+| **Style**                 | Registry (golden ID, source records stay in place) vs consolidation (golden record materialized). Registry is the default for member and provider — far less invasive and sufficient for analytics and most operational use. |
 | **Matching**              | Deterministic rules first (identifiers: member ID, NPI, tax ID), then probabilistic on demographics. Publish the match rules; do not treat them as a black box.                                                                  |
 | **Survivorship**          | Per attribute, by source precedence and recency. Provider specialty from credentialing, address from the directory feed, and so on. Stewards decide this, not engineers.                                                         |
 | **Stewardship queue**     | Human review for matches in the uncertain band. Size the queue before you go live — an unstaffed match queue stops the whole thing.                                                                                              |
@@ -340,18 +370,17 @@ In a payer estate that means three entities: **member**, **provider**, and
 | **Feedback to source**    | Where possible, push confirmed corrections back to the source system. Otherwise the same duplicates return next cycle.                                                                                                           |
 
 The honest position: match rates in healthcare provider data are hard. NPIs are reused across
-locations, specialties conflict between sources, and directory data is stale by nature. I now set
-expectations on match rate and manual-review volume at the start, from my own profiling rather than
-a vendor benchmark, because I have once sized a stewardship queue from a benchmark and understaffed
-it.
+locations, specialties conflict between sources, and directory data is stale by nature. Set
+expectations on match rate and manual-review volume at the start, from direct profiling rather than
+a vendor benchmark — a stewardship queue sized from a benchmark gets understaffed.
 
 ---
 
 ## Access management and HIPAA controls
 
-The principle I enforce: **access is granted to groups, bound to roles, derived from data
-classification, and reviewed on a schedule.** No standing individual grants in production. Ever, and
-I have revoked a senior person's direct grant to make that true.
+The enforced principle: **access is granted to groups, bound to roles, derived from data
+classification, and reviewed on a schedule.** No standing individual grants in production. Ever —
+making that true has meant revoking a senior person's direct grant.
 
 | Control                                | Implementation                                                                                                                                |
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -376,7 +405,7 @@ happening**, with an attestation and a date, not a policy saying it should.
 
 ## The audit evidence pack
 
-A **98% regulatory audit pass rate** came down to one structural decision I made: evidence is
+A **98% regulatory audit pass rate** came down to one structural decision: evidence is
 generated by the platform continuously, not assembled by people at audit time. Assembled evidence is
 always incomplete, always late, and always produces findings about the gaps in the assembly.
 
@@ -397,8 +426,8 @@ What the pack contains, all produced from platform metadata:
 | Council decision log                                             | Council minutes                      | Monthly    |
 | Measure certification records (HEDIS, Stars)                     | Certification workflow               | Per cycle  |
 
-I run a **mock audit twice a year** against my own pack, with someone who did not build it asking
-the questions. Every real finding I have taken was something the mock audit would have caught.
+A **mock audit runs twice a year** against the pack, with someone who did not build it asking
+the questions. Every real finding taken was something the mock audit would have caught.
 
 ---
 
@@ -439,4 +468,4 @@ documentation.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

@@ -4,30 +4,46 @@
 inventory, a lineage graph, a cost report, a change ticket. If two assessors cannot land on the same
 level from the same evidence, the rubric is broken.**
 
-I wrote this rubric, dimension by dimension, and then used it to score payer, provider and life
-sciences estates and to drive the investment conversations that followed. It feeds the assessments I
-run and the Data Governance Office I built across 12 domains. I also keep revising it. The
-observable criteria below are not the first version, and most of the edits came from an assessment
-where two of us scored the same evidence differently and the rubric was the thing at fault.
+**Challenge** — Most maturity models rate adjectives, so "fairly mature" means eleven different
+things and every assessment becomes a negotiation about vocabulary instead of a decision about
+investment.
 
-I built it because I kept having the same conversation. A client would tell me they were "fairly
-mature on data" and mean eleven different things across eleven teams. Without a shared scale, every
-assessment became a negotiation about vocabulary instead of a decision about investment. So I made
-the criteria observable. Level 3 on data governance is not "governance is taken seriously." It is
-"every production table has an accountable owner recorded in the catalog, and access is granted
-through a group, not a person." If two assessors cannot land in the same place from the same
-evidence, I treat that as my rubric failing, not their judgement.
+**Industry problem** — Self-assessed maturity claims are scored against an unstated scale, so the
+results are neither comparable across clients nor defensible to the executive asked to fund the gap.
 
-The second decision I made was to keep the eleven dimensions separate and refuse to average them.
-Healthcare estates are almost never evenly mature. I have scored payer platforms at Level 4 on cloud
+**Approach** — Score eleven dimensions on observable, evidence-backed criteria, keep them separate,
+and refuse to average them into one number.
+
+**Standard pattern** — A capability-based maturity model with evidence-based scoring, borrowing
+DCAM's scored-levels discipline over the DAMA-DMBOK capability map rather than adopting either whole.
+
+**Outcome** — The Data Governance Office this model fed raised data quality from 68% to 91% across 12
+domains (career outcome).
+
+This rubric was written dimension by dimension, then used to score payer, provider and life
+sciences estates and to drive the investment conversations that followed. It feeds the assessments
+run against it and the Data Governance Office built across 12 domains, and it keeps getting revised.
+The observable criteria below are not the first version; most of the edits came from an assessment
+where two assessors scored the same evidence differently and the rubric was the thing at fault.
+
+It exists because one conversation kept recurring. A client would claim to be "fairly mature on
+data" and mean eleven different things across eleven teams. Without a shared scale, every assessment
+became a negotiation about vocabulary instead of a decision about investment. So the criteria were
+made observable. Level 3 on data governance is not "governance is taken seriously." It is "every
+production table has an accountable owner recorded in the catalog, and access is granted through a
+group, not a person." When two assessors cannot land in the same place from the same evidence, the
+rubric has failed, not their judgement.
+
+The second design decision was to keep the eleven dimensions separate and refuse to average them.
+Healthcare estates are almost never evenly mature. Payer platforms have scored Level 4 on cloud
 foundation and Level 1 on Responsible AI governance — modern infrastructure, no model risk
-management. A blended score would have hidden the only finding that mattered, and hiding it is not
-what I was there to do.
+management. A blended score would have hidden the only finding that mattered, and hiding it defeats
+the purpose of the assessment.
 
-> **Provenance.** These are career outcomes and a career-developed framework. I used this model on
-> payer, provider and life sciences estates; the Data Governance Office it fed raised data quality
-> from **68% to 91%** across **12 domains** at a **98% regulatory audit pass rate**. Nothing here
-> reproduces a client system, assessment report, or scored result.
+> **Provenance.** These are career outcomes and a career-developed framework. The model was applied
+> across payer, provider and life sciences estates; the Data Governance Office it fed raised data
+> quality from **68% to 91%** across **12 domains** at a **98% regulatory audit pass rate**. Nothing
+> here reproduces a client system, assessment report, or scored result.
 
 ---
 
@@ -41,22 +57,27 @@ what I was there to do.
 | 4     | **Managed**    | The standard is measured and enforced in the platform, not in policy. Deviations are detected automatically.        | SLO dashboards, policy-as-code, CI gates, chargeback reports                             |
 | 5     | **Optimizing** | The platform improves itself. Changes are driven by measured outcomes, not opinion.                                 | Automated remediation, cost and quality feedback loops, retired capabilities             |
 
-Two rules I apply strictly, and both of them cost me arguments:
+Two rules applied strictly, and both of them cost arguments:
 
-- **You do not get a level you cannot evidence.** If the standard exists but nobody follows it, that
-  is Level 2 with good intentions, not Level 3.
-- **Level 5 is rare and often wrong to target.** I have awarded a Level 5 on maybe three dimensions
-  across every estate I have scored. Targeting it everywhere is how programs burn budget on
+- **A level you cannot evidence is a level you do not get.** If the standard exists but nobody
+  follows it, that is Level 2 with good intentions, not Level 3.
+- **Level 5 is rare and often wrong to target.** A Level 5 has been warranted on maybe three
+  dimensions across every estate scored. Targeting it everywhere is how programs burn budget on
   capabilities nobody asked for.
+
+> **Pattern — capability-based maturity model:** Five named levels with observable evidence per
+> level is the DCAM and CMMI shape, kept but re-cut so each level is defended with an artifact rather
+> than an adjective.
 
 ---
 
 ## The eleven dimensions
 
-These are my dimensions and my criteria. The rubrics address the assessor, because an assessor is
-who uses them — but each row is a line I have had to defend in a readout, and the wording is chosen
-so that it can be defended with an artifact rather than an opinion.
+These are the dimensions and their criteria. The rubrics address the assessor, because an assessor
+is who uses them — but each row is a line that has had to be defended in a readout, and the wording
+is chosen so that it can be defended with an artifact rather than an opinion.
 
+<!--
 > 🖼 **Figure 1 — The maturity heatmap.** _(image to generate)_
 >
 > - **Type:** diagram (heatmap grid)
@@ -78,6 +99,7 @@ so that it can be defended with an artifact rather than an opinion.
 >   background, no vendor logos, no client names.
 > - **File:** `images/maturity-heatmap.png`
 > - **Size:** 1600×900
+-->
 
 ### 1. Strategy and funding
 
@@ -202,8 +224,12 @@ See [`operating-model-and-org-design.md`](operating-model-and-org-design.md).
 
 ## How to score it
 
-This is the scoring discipline I hold myself and my architects to. Each dimension is scored
-independently, on evidence, against the criteria above.
+This is the scoring discipline the practice holds assessors and architects to. Each dimension is
+scored independently, on evidence, against the criteria above.
+
+> **Pattern — evidence-based scoring:** Every score cites one artifact and a blind re-score tests
+> inter-assessor agreement — the DCAM discipline that makes a maturity number defensible rather than
+> negotiable.
 
 ```mermaid
 flowchart LR
@@ -221,22 +247,22 @@ flowchart LR
    from interviews alone. Interviews tell you the intended state.
 2. **Score the estate, not the best team.** If three of eleven domains are at Level 4 and the rest
    are at Level 2, the dimension is Level 2 with a noted bright spot. Scoring the pilot is the most
-   common way an assessment gets inflated, and I have been shown the pilot and nothing else often
-   enough to ask for the weakest domain by name.
+   common way an assessment gets inflated; being shown the pilot and nothing else often enough is
+   reason to ask for the weakest domain by name.
 3. **Use half-levels only for the gap between "defined" and "followed".** 3.5 means the standard is
    real and roughly half the estate conforms. Avoid finer precision; it implies accuracy the method
    does not have.
 4. **Record one piece of evidence per score.** A table name, a dashboard, a ticket number, a policy
    ID. If you cannot name one, drop the score by a level.
-5. **Have someone else re-score two dimensions blind.** I do this on every engagement. If we
-   disagree by more than half a level, the criteria interpretation is drifting and I fix the rubric
-   before the report goes out — that is where version three of this model came from.
+5. **Have someone else re-score two dimensions blind.** Do this on every engagement. A disagreement
+   of more than half a level means the criteria interpretation is drifting, so fix the rubric before
+   the report goes out — that is where version three of this model came from.
 
 ### Weighting
 
 An unweighted average is almost always misleading, because the dimensions do not matter equally to
-the client's actual goal. I weight to the stated business objective and I show the weights on the
-page, so the judgement is visible and arguable rather than buried in the arithmetic.
+the client's actual goal. Weighting follows the stated business objective, with the weights shown on
+the page, so the judgement is visible and arguable rather than buried in the arithmetic.
 
 | If the goal is…                        | Weight heavily                                    | Weight lightly                     |
 | -------------------------------------- | ------------------------------------------------- | ---------------------------------- |
@@ -246,15 +272,15 @@ page, so the judgement is visible and arguable rather than buried in the arithme
 | Pass a regulatory audit                | Data governance, Responsible AI, cloud foundation | FinOps, analytics and BI           |
 | Scale the organization                 | Operating model, platform engineering, strategy   | Interoperability                   |
 
-The approach I use because it holds up in a steering committee: assign each dimension a weight of 1,
-2 or 3, publish the weights, compute the weighted mean. No invented decimals. The weights are my
-judgement call and I present them as one.
+The approach that holds up in a steering committee: assign each dimension a weight of 1, 2 or 3,
+publish the weights, compute the weighted mean. No invented decimals. The weights are a judgement
+call and are presented as one.
 
 ---
 
 ## How to present it to an executive
 
-The order I present in, built from readouts that went well and one that did not:
+The order to present in, built from readouts that went well and one that did not:
 
 1. **One slide, eleven bars.** Current level, target level, and the gap. No spider charts — they
    make small gaps look dramatic and large gaps look manageable.
@@ -263,40 +289,39 @@ The order I present in, built from readouts that went well and one that did not:
 3. **State the cost of staying put**, in the client's own numbers. "Each new client takes ten weeks
    to onboard" lands. "Interoperability is Level 2" does not.
 4. **Give a 90-day move per blocking dimension.** Executives buy sequenced action, not a score.
-5. **Show the evidence appendix.** The credibility of the whole assessment rests on it. I have had a
-   Level 2 score on governance accepted without a word of argument because the appendix listed the
+5. **Show the evidence appendix.** The credibility of the whole assessment rests on it. A Level 2
+   score on governance has been accepted without a word of argument because the appendix listed the
    eleven production tables with no recorded owner. The same score, asserted without the list, would
    have taken the meeting.
 
-What does not work, and I know because I did it: presenting the blended score as the headline. I led
-with a single number once and spent the meeting defending the arithmetic instead of discussing the
+What does not work, learned by doing it: presenting the blended score as the headline. Leading with
+a single number once meant spending the meeting defending the arithmetic instead of discussing the
 three findings that mattered.
 
 ---
 
 ## The honest caveat
 
-**Maturity level is not the goal. Business outcomes are.** I put this section in because I have
-watched my own model get misused, and I am partly responsible for that.
+**Maturity level is not the goal. Business outcomes are.** This section exists because the model has
+been watched getting misused, and the method bears part of the responsibility.
 
-Three ways I have seen it go wrong. First, **the score becomes the objective.** A programme adopted
-"get every dimension to Level 4" as its goal, which is how budget goes to capabilities nobody asked
-for; a Level 2 estate that onboards clients in two weeks and passes its audits is in better shape
-than a Level 4 estate that does neither. Second, **the score becomes a performance measure for a
-team.** Once a domain lead is appraised on their own maturity score, they stop giving you honest
-evidence, and the rubric's whole value is that it runs on evidence. Third, **the score travels
-without its appendix.** A number gets lifted into a steering deck, the evidence stays behind, and
-three months later nobody can reconstruct why governance was a 2 — so the finding is argued rather
-than fixed.
+Three ways it goes wrong. First, **the score becomes the objective.** A programme adopted "get every
+dimension to Level 4" as its goal, which is how budget goes to capabilities nobody asked for; a
+Level 2 estate that onboards clients in two weeks and passes its audits is in better shape than a
+Level 4 estate that does neither. Second, **the score becomes a performance measure for a team.**
+Once a domain lead is appraised on their own maturity score, the honest evidence dries up, and the
+rubric's whole value is that it runs on evidence. Third, **the score travels without its appendix.**
+A number gets lifted into a steering deck, the evidence stays behind, and three months later nobody
+can reconstruct why governance was a 2 — so the finding is argued rather than fixed.
 
-What I ask of it now is narrower: find the gap that is actually blocking the stated outcome, make
-assessments comparable across clients and across time, and make the investment conversation
-concrete. I will not target a level unless I can name the business outcome it unlocks, and I say so
-in the readout.
+What the model is asked to do now is narrower: find the gap that is actually blocking the stated
+outcome, make assessments comparable across clients and across time, and make the investment
+conversation concrete. A level is not a target unless the business outcome it unlocks can be named,
+and the readout says so.
 
 One more thing worth saying out loud: maturity decays. Standards stop being followed, owners leave,
-the catalog goes stale. I re-score annually against the same criteria, and the trend has been more
-useful to me than any absolute score.
+the catalog goes stale. Re-scoring annually against the same criteria, the trend has proven more
+useful than any absolute score.
 
 ---
 
@@ -312,4 +337,4 @@ useful to me than any absolute score.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

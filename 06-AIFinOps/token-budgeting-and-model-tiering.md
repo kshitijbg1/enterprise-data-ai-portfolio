@@ -4,24 +4,42 @@
 is the most capable one available, because that is what passed the first demo. That single decision
 is usually the largest controllable cost in the platform.**
 
-It is an understandable default, and I shipped it myself. You do not know the task distribution yet,
+**Challenge** — Routing every task, including the high-volume mechanical ones, to the most capable
+model is usually the largest controllable cost in an AI platform.
+
+**Industry problem** — The default for a new capability is one model for everything, and the most
+capable one, because that is what passed the first demo — so classification, extraction and "what is
+my deductible" all run on the frontier tier.
+
+**Approach** — Measure the real task distribution, define task classes with an evaluation bar
+each, and route every class to the cheapest model that clears its bar, escalating on low confidence
+and excluding clinical paths from downward routing by policy.
+
+**Standard pattern** — Model tiering and routing with per-class token budgets, confidence escalation
+and quality-gated downward routing.
+
+**Outcome** — Token budgeting, tiering and routing were the two largest contributors to AI platform
+run-rate cost down 40%, roughly $400K annually, with the 98% quality SLA held throughout (career
+outcome).
+
+It is an understandable default, and a commonly shipped one. You do not know the task distribution yet,
 the strongest model makes the prototype work, and nobody wants to be the person who routed a
 clinical question to a cheap model. So everything goes to the top tier, including classification,
 extraction, routing, formatting and the large share of questions that are "what is my deductible".
 
-What I did about it had three parts, and they only work together. I measured the real task
-distribution from production traffic rather than guessing at it. I defined task classes with an
-evaluation bar for each, with clinical and operational SMEs labelling the golden sets. Then I wrote
+The fix had three parts, and they only work together. Measure the real task
+distribution from production traffic rather than guessing at it. Define task classes with an
+evaluation bar for each, with clinical and operational SMEs labelling the golden sets. Then write
 the routing policy: each class goes to the cheapest model that clears its bar, and escalates when
-confidence is low. That third part carries the one rule I set and did not negotiate on: **I only
-route down when the eval gate still passes.** A cheaper system that is wrong more often has not
+confidence is low. That third part carries the one non-negotiable rule: **downward routing happens
+only when the eval gate still passes.** A cheaper system that is wrong more often has not
 saved money. It has moved the cost onto the clinician reviewing the output.
 
-I own this policy. I designed the task-class taxonomy, built the first classifier and its evaluation
-harness before handing it to the platform team, and I chair the design review where every routing
-change is approved. The judgement call I will defend hardest is the one that gives up savings:
+This policy is owned work. The task-class taxonomy was designed, the first classifier and its evaluation
+harness built before handing it to the platform team, and the design review where every routing
+change is approved was chaired directly. The judgement call most worth defending is the one that gives up savings:
 clinical paths are excluded from downward routing entirely, by policy rather than by configuration,
-so no cost pressure can reach them. That was my decision, and it is the reason the rest of the
+so no cost pressure can reach them. That decision is the reason the rest of the
 optimisation was allowed to be aggressive.
 
 The result, in practice: **token budgeting, model tiering and routing** were the two largest
@@ -33,9 +51,12 @@ quality SLA** held throughout.
 
 ## Token budgeting
 
-A budget is not a report. It has a number, an owner, and something that happens when you hit it. My
-first token budgets were reports. They changed nothing for a quarter, and they only started changing
-behaviour when I attached caps that actually fire.
+A budget is not a report. It has a number, an owner, and something that happens when you hit it. The
+first token budgets here were reports. They changed nothing for a quarter, and they only started changing
+behaviour once caps that actually fire were attached.
+
+> **Pattern — Token budgets:** Per use case, per tenant and per session, with soft caps that warn
+> and mitigate and a hard cap whose behaviour is a product decision made in advance.
 
 ### Three levels, three purposes
 
@@ -64,8 +85,8 @@ advance, not an engineering decision made at 2am.
 
 ### What happens at the hard cap
 
-Per use case, decided at design time by me and the use-case owner together, and written into the
-configuration rather than left to whoever is on call. The options I use:
+Per use case, decided at design time with the use-case owner, and written into the
+configuration rather than left to whoever is on call. The options:
 
 | Behaviour                     | Appropriate for                              | What the user sees                                        |
 | ----------------------------- | -------------------------------------------- | --------------------------------------------------------- |
@@ -75,7 +96,7 @@ configuration rather than left to whoever is on call. The options I use:
 | Refuse with an honest message | Exploratory and low-stakes tools             | "Budget exhausted for this period." Clear, not mysterious |
 | Breach the cap and alert      | A use case where stopping causes harm        | Nothing. The platform pays and the owner is paged         |
 
-Three rules I hold on this.
+Three rules apply here.
 
 **Never silently degrade quality on a clinical path.** A prior authorization recommendation produced
 by a lower tier because a budget ran out, with no indication, is a patient-safety issue, not a cost
@@ -94,7 +115,7 @@ models.
 
 ### The task classes
 
-This is the policy as I wrote it. Note where the volume sits and where the policy refuses to go.
+This is the policy as written here. Note where the volume sits and where the policy refuses to go.
 
 ```mermaid
 flowchart TB
@@ -115,6 +136,9 @@ flowchart TB
     T4 --> HUMAN
 ```
 
+> **Pattern — Model tiering / routing:** A near-free tier-0 classifier routes each task class to the
+> cheapest model that clears its eval bar, escalating up on low confidence.
+
 ### The tiering table
 
 | Task class                             | Examples                                                                                                                       | Tier | Model class                                                                | Cost posture                                                 | Eval bar                                                                                                                                          |
@@ -126,10 +150,11 @@ flowchart TB
 | **Class D — Clinical and high stakes** | Prior authorization recommendation, medical necessity reasoning, risk adjustment coding support, FWA determination support     | 3    | Frontier model, always. No downward routing permitted                      | Cost is not the constraint. Correctness and auditability are | Class C bar, plus mandatory human-in-the-loop, plus full audit trail, plus fairness testing on synthetic cohorts, plus Responsible AI tier review |
 
 The two most valuable rows are the cheapest ones. **Class 0 and Class A are where the volume is**,
-and when I first measured the traffic both were being served by a frontier model. The single largest
-saving in the programme was not a clever optimisation. It was discovering how much of our traffic
-was mechanical, which is a measurement I should have taken a year earlier than I did.
+and the first measurement of the traffic found both being served by a frontier model. The single largest
+saving in the programme was not a clever optimisation. It was discovering how much of the traffic
+was mechanical, a measurement that should have been taken a year earlier.
 
+<!--
 > 🖼 **Figure 1 — Tier mix before and after the routing policy.** _(image to generate)_
 >
 > - **Type:** diagram (chart mock)
@@ -147,20 +172,21 @@ was mechanical, which is a measurement I should have taken a year earlier than I
 >   figures visibly synthetic.
 > - **File:** `images/tier-mix-before-after.png`
 > - **Size:** 1600×900
+-->
 
-**Class D has no cost lever, and that is a decision I made rather than a limitation I found.** I
-prohibited downward routing on clinical paths by policy, not by configuration, so no cost pressure
-can reach it and no engineer can tune it down under budget pressure at the end of a month. I was
-asked to make it a tunable parameter with an approval step. I refused, because in a HIPAA-regulated
+**Class D has no cost lever, and that is a deliberate decision rather than a limitation.** Downward
+routing on clinical paths is prohibited by policy, not by configuration, so no cost pressure
+can reach it and no engineer can tune it down under budget pressure at the end of a month. A request
+to make it a tunable parameter with an approval step was refused, because in a HIPAA-regulated
 estate making clinical inference cost-optimisable is a governance failure waiting for an incident
 report, and the [Responsible AI](../00-Overview/ResponsibleAI.md) risk tiering is what classifies a
 use case into it.
 
 ### How the classes get defined
 
-Not from a whiteboard. From the traffic. I ran the first labelling exercise myself with two SMEs
+Not from a whiteboard. From the traffic. The first labelling exercise ran with two SMEs
 over a fortnight, and the distribution came back more mechanical than anyone on the team had
-predicted, including me.
+predicted.
 
 1. **Sample a month of production requests** and have SMEs label a stratified sample by what the
    task actually requires. The distribution is always more mechanical than the team expects.
@@ -181,21 +207,21 @@ Classify, then route to the cheapest model that passes the bar, then escalate on
 
 ### The classifier
 
-I built the first version of this myself, because it decides what everything else costs. Tier 0 runs
+The first version of this was built in role, because it decides what everything else costs. Tier 0 runs
 on every request, so it must be nearly free and fast: a small model or a fine-tuned classifier,
 under 100ms, with a cost per call that rounds to nothing against the request it is routing.
 
 Its most important property is **asymmetric error tolerance.** Misrouting a Class C request down to
 tier 2 produces a bad answer. Misrouting a Class A request up to tier 3 costs a fraction of a cent.
-So the classifier is tuned to be conservative: when uncertain, route up. I target a false-negative
-rate on the escalate decision under 1%, and accept a higher rate of unnecessary escalation as the
+So the classifier is tuned to be conservative: when uncertain, route up. The target is a false-negative
+rate on the escalate decision under 1%, accepting a higher rate of unnecessary escalation as the
 price. A classifier tuned for overall accuracy rather than asymmetric cost will quietly degrade
 quality on the cases that matter most.
 
 ### Escalation on low confidence
 
-Routing down is only safe with a reliable escalation path, so I built the escalation path before I
-turned the routing on. These are the signals I escalate on:
+Routing down is only safe with a reliable escalation path, so the escalation path was built before
+the routing was turned on. These are the signals to escalate on:
 
 - **Weak retrieval.** Low top-k relevance scores, or empty retrieval. If the grounding is thin, a
   bigger model will not fix it — escalate to a different retrieval strategy first, then to a higher
@@ -217,12 +243,12 @@ above 40% the class is misdefined — split it.
 
 ### Guardrails on routing
 
-- **I made routing rules versioned configuration in Git**, applied by CI, never edited live. A
+- **Routing rules are versioned configuration in Git**, applied by CI, never edited live. A
   routing change is a quality change, and treating it as an operational setting is how a cost
   decision becomes a silent quality decision. It travels as part of the system bundle described in
   [LLMOps and ModelOps](../05-AIPlatformEngineering/llmops-and-modelops.md).
-- **Every routing change goes through the eval gate** for every class it touches. I chair that
-  review and I have held changes that would have saved money. The gate is what makes cost work safe
+- **Every routing change goes through the eval gate** for every class it touches. That review,
+  chaired directly, has held changes that would have saved money. The gate is what makes cost work safe
   to do aggressively everywhere else.
 - **The tier that served each request is logged**, so quality can be analysed per tier. Without this
   you cannot tell whether a quality dip came from routing or from something else.
@@ -245,24 +271,24 @@ cached prefix tokens.
   last. A prompt that interleaves them defeats caching entirely, and this is the most common
   mistake.
 - **Keep the prefix genuinely stable.** A timestamp or a session ID in the system prompt invalidates
-  the cache on every request. I have seen a single injected variable eliminate the entire benefit.
+  the cache on every request. A single injected variable can eliminate the entire benefit.
 - **Measure the cache hit rate and alert on it dropping.** A prompt change that breaks caching looks
   like a cost spike with no volume change, which is exactly what anomaly detection should catch.
 
 Separately, **response caching** for repeated queries. Assistant traffic repeats heavily — the same
 twenty benefit questions are a large share of volume. Semantic caching with a tight similarity
 threshold extends the hit rate, but tighten it conservatively: a near-miss served from cache is a
-wrong answer, and in a benefits context a wrong answer about coverage has consequences. I set our
-threshold tighter than the hit rate justified after shadow testing surfaced a near-miss on a
-coverage question, and I would make that trade again. Cache keys are tenant-scoped, always, which I
-treat as a compliance control rather than an optimisation detail.
+wrong answer, and in a benefits context a wrong answer about coverage has consequences. The
+threshold here was set tighter than the hit rate justified after shadow testing surfaced a near-miss on a
+coverage question, a trade worth repeating. Cache keys are tenant-scoped, always, treated as a
+compliance control rather than an optimisation detail.
 
 ### Context pruning
 
 Context is the largest variable cost in a RAG system, and more context is not monotonically better.
 
 - **Tune retrieval `k` against the eval gate with a cost term in the objective.** Teams tune `k` for
-  maximum recall because recall has no cost term in their evaluation. I added one. Groundedness
+  maximum recall because recall has no cost term in their evaluation. Adding one changes that. Groundedness
   almost always plateaus well before the `k` that teams default to, and the tokens past the plateau
   are pure waste.
 - **Rerank then truncate.** Retrieve broadly, rerank with a cheap cross-encoder, send only the top
@@ -310,7 +336,7 @@ parameter teams never set.
 
 ## The quality guardrail, stated plainly
 
-Every lever on this page is subject to one rule I set and enforce: **the evaluation gate for the
+Every lever on this page is subject to one enforced rule: **the evaluation gate for the
 task class must still pass.** Not "mostly pass". Not "pass on average". Pass, on the versioned
 golden set, with no regression against the incumbent, measured by the gates in
 [LLMOps and ModelOps](../05-AIPlatformEngineering/llmops-and-modelops.md).
@@ -325,11 +351,12 @@ How that is enforced in practice:
   in the same row as the saving.
 - A quality regression triggers automatic rollback. Cost does not.
 
-I am rigid about this for a reason that is as much political as technical. The 40% reduction was
+This rigidity has a reason that is as much political as technical. The 40% reduction was
 defensible in front of an executive committee because the 98% quality SLA held through it. A cost
 programme that degrades quality gets reversed, and it takes the trust in the whole FinOps practice
-with it. I would rather bank a smaller saving I can defend.
+with it. Better to bank a smaller saving that can be defended.
 
+<!--
 > 🖼 **Figure 2 — One request, classified and routed, with the cost ticking.** _(image to generate)_
 >
 > - **Type:** animation (GIF/MP4)
@@ -350,10 +377,11 @@ with it. I would rather bank a smaller saving I can defend.
 >   background, no vendor logos, 3 beats, roughly 4 seconds each, loops.
 > - **File:** `images/request-routing-cost-animation.gif`
 > - **Size:** 1600×900
+-->
 
-## What I learned
+## Lessons learned
 
-**Measure the task distribution before designing the tiers.** Every team I have worked with
+**Measure the task distribution before designing the tiers.** Every team involved
 overestimated how hard their traffic is. The data is the argument.
 
 **The classifier is the highest-leverage and highest-risk component.** It runs on everything. Tune
@@ -365,8 +393,8 @@ prompt edit undoes it. Monitor the hit rate as a first-class metric.
 
 **Say no to downward routing somewhere, and say it early.** Carving out an explicit class where cost
 is not a consideration is what made aggressive optimisation everywhere else both politically and
-clinically acceptable. I did it before the first routing change shipped, not in response to a
-challenge, and that sequencing mattered. Without the carve-out, every optimisation conversation
+clinically acceptable. The carve-out came before the first routing change shipped, not in response to a
+challenge, and that sequencing mattered. Without it, every optimisation conversation
 turns into a safety argument.
 
 **Re-run the tiering matrix quarterly.** Capability at a price point moves fast. A tiering decision
@@ -384,4 +412,4 @@ until you re-measure.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

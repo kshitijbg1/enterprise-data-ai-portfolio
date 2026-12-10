@@ -3,22 +3,41 @@
 **Every assessment has two subjects: the architecture the client describes and the architecture that
 is actually running. The gap between them is the finding. Everything else is inventory.**
 
-This is my method. I wrote it, I have run it on payer, provider and life sciences estates, and I own
-the pre-sales cycle it sits inside — discovery, executive solution workshops, the target-state
-advisory and the statement of work that follows. It backed **$6M** of won pursuits, and it is also
-the front end of the delivery I then have to make good on, which is a useful discipline: an
-assessment I oversell becomes a roadmap I cannot deliver.
+**Challenge** — The architecture a client describes and the one actually running are never the same,
+and the gap between them is the finding.
+
+**Industry problem** — Assessments default to interviews and stale diagrams, so they document the
+estate a client believes it has rather than the one that is running, and recommend against the wrong
+picture.
+
+**Approach** — Evidence is front-loaded over interviews, the running estate is read directly, and
+every contradiction between the stated and the actual state is treated as the finding.
+
+**Standard pattern** — An evidence-over-interview assessment that reconciles as-is against to-be,
+scoring the gap from system output rather than from stated intent.
+
+**Outcome** — The method backed $6M of won pursuits and cut solution design and development cycle
+time 40% (career outcome).
+
+This is a working method, run on payer, provider and life sciences estates, and it sits inside a
+fully owned pre-sales cycle — discovery, executive solution workshops, the target-state advisory and
+the statement of work that follows. It backed **$6M** of won pursuits, and it is also the front end
+of the delivery it then has to make good on, which is a useful discipline: an oversold assessment
+becomes a roadmap that cannot be delivered.
 
 The structure barely changes between engagements. What changes is where the gap sits. In one
 engagement the documented nightly batch was real, but three domains had quietly added hand-run
-intraday extracts to work around it — which meant the latency problem I had been brought in for was
-not a platform problem, it was a trust problem. I did not find that in an architecture diagram. I
-found it by asking an analyst how she actually got Monday's numbers.
+intraday extracts to work around it — which meant the latency problem behind the engagement was not
+a platform problem, it was a trust problem. That did not surface in an architecture diagram. It
+surfaced from asking an analyst how she actually got Monday's numbers.
 
-I front-load the method on evidence deliberately, and that is a change from how I used to work.
-Interviews give you intent, pain and politics. System output gives you truth. Early on I weighted
-interviews too heavily and wrote a target state against a described estate rather than a running
-one. Now I read the two against each other and treat the contradictions as the finding.
+The method front-loads evidence deliberately, and that is a change from earlier practice.
+Interviews give you intent, pain and politics. System output gives you truth. Early engagements
+weighted interviews too heavily and produced a target state against a described estate rather than a
+running one. Now the two are read against each other and the contradictions are the finding.
+
+> **Pattern — evidence-over-interview:** Interviews capture intent; system output captures truth, so
+> every claim is confirmed or contradicted against the running estate before it reaches the report.
 
 > **Provenance.** These are career outcomes and a career-developed method. The assessment and
 > reference-architecture practice it belongs to cut solution design and development cycle time by
@@ -41,17 +60,17 @@ flowchart LR
   F -.->|score and re-score| G[Maturity model]
 ```
 
-The dotted lines matter. Technical discovery will contradict the interviews, and that sends me back
-for a second conversation. I budget for it explicitly. An assessment of mine with no reopened
-interviews has not looked hard enough, and I say that to the team before we start.
+The dotted lines matter. Technical discovery will contradict the interviews, and that sends the work
+back for a second conversation. Budget for it explicitly. An assessment with no reopened
+interviews has not looked hard enough, and the team hears that before the start.
 
 ---
 
 ## Stakeholder map: who to interview and what for
 
-This is the stakeholder set I work from. I book 8–15 interviews for a mid-size estate and 20+ for a
-multi-business-unit payer. Below 8 you are assessing one person's view, and I have published a
-report on that basis once and had to revise it.
+This is the standard stakeholder set. Book 8–15 interviews for a mid-size estate and 20+ for a
+multi-business-unit payer. Below 8 you are assessing one person's view — a report published on that
+basis once had to be revised.
 
 | Role                                                                                | Why they matter                | What only they can tell you                                                                      | Length      |
 | ----------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------ | ----------- |
@@ -69,30 +88,29 @@ report on that basis once and had to revise it.
 | FinOps / finance partner                                                            | Owns the bill                  | Cost attribution, budget pressure, what triggered the engagement                                 | 45 min      |
 | Vendor / partner managers                                                           | Own the contracts              | License commitments, renewal dates, what you cannot change                                       | 30 min      |
 
-Two things I learned to do. First, I interview the working analysts last and weight them highest —
-by then I know enough to recognize a workaround when it is described to me as normal. Second, I ask
-every single person the same closing question: _"If you could change one thing about how data works
-here, what would it be?"_ The clustering in those answers has been the real finding more often than
-anything a CIO told me in the first meeting.
+Two practices earned their place. First, interview the working analysts last and weight them
+highest — by then there is enough context to recognize a workaround when it is described as normal.
+Second, ask every single person the same closing question: _"If you could change one thing about how
+data works here, what would it be?"_ The clustering in those answers has been the real finding more
+often than anything a CIO says in the first meeting.
 
 ---
 
 ## The question set, by domain
 
-These are my questions, phrased to elicit specifics rather than positions. There are around
-forty-five of them and I do not get through all of them in any one engagement. The ones below in
-bold are the ones that have consistently surfaced the real problem, and I will protect time for them
-over anything else in the list.
+These questions are phrased to elicit specifics rather than positions. There are around
+forty-five, and no single engagement gets through all of them. The ones below in bold have
+consistently surfaced the real problem, and they earn protected time over anything else in the list.
 
-Three answers I have learned to distrust, every time:
+Three answers that have earned distrust, every time:
 
 - **"Yes, that is all automated."** Ask who runs it when it fails, and on whose laptop. Hand-run
   work is almost never described as hand-run.
-- **"That is in the catalog."** Ask them to open it and show you the owner field. I have been told a
-  catalog was populated and found ownership on under a fifth of production tables.
+- **"That is in the catalog."** Ask them to open it and show you the owner field. One catalog
+  described as populated turned out to have ownership on under a fifth of production tables.
 - **"We are fairly mature on governance."** Maturity claims are self-assessed against an unstated
-  scale. This is exactly why I built the observable criteria in
-  [`data-ai-maturity-model.md`](data-ai-maturity-model.md).
+  scale. This is exactly why the observable criteria in
+  [`data-ai-maturity-model.md`](data-ai-maturity-model.md) exist.
 
 ### Business and strategy
 
@@ -105,8 +123,8 @@ Three answers I have learned to distrust, every time:
 
 ### Cloud foundation
 
-- Walk me through how a new environment gets created. Who does it, with what tooling?
-- What percentage of the estate is deployed from code today? Show me a repository.
+- Walk through how a new environment gets created. Who does it, with what tooling?
+- What percentage of the estate is deployed from code today? Point to the repository.
 - How are data services reached — public endpoints, private endpoints, or both?
 - How do applications authenticate to data stores? Are there long-lived keys anywhere?
 - What is still on-premises, and what keeps it there — technical constraint, licensing or contract?
@@ -124,10 +142,10 @@ Three answers I have learned to distrust, every time:
 
 ### Data governance and quality
 
-- **Who owns the member table? Name a person. Now show me where that is recorded.**
+- **Who owns the member table? Name a person. Now point to where that is recorded.**
 - How is a quality problem detected today — by a check, or by a business user?
 - What are your quality dimensions, and what are the thresholds?
-- **Can you show me the lineage for one certified measure, end to end?**
+- **Can you produce the lineage for one certified measure, end to end?**
 - How is production data access granted, and how is it reviewed?
 - When was your last regulatory audit, what were the findings, and are they closed?
 
@@ -152,22 +170,22 @@ Three answers I have learned to distrust, every time:
 
 ### Operating model and cost
 
-- Draw me the team structure. Who owns platform, who owns domains?
+- Draw the team structure. Who owns platform, who owns domains?
 - How does work get into the backlog, and who prioritizes it?
 - What is your cloud run-rate, and can you attribute it by domain?
 - What is the attrition picture on the data and platform teams?
 - **Where is the team spending time that it should not be?**
 
 The reason those seven carry the most weight: each one asks for a demonstration rather than a
-position. "Show me where that is recorded" cannot be answered with an intention.
+position. "Point to where that is recorded" cannot be answered with an intention.
 
 ---
 
 ## Artifacts to request
 
-I request all of these in writing in week one, and I treat the response pattern as a finding in its
-own right. An estate that can produce a pipeline inventory in two days is structurally different
-from one that takes three weeks to assemble it, and I now say so in the report.
+All of these are requested in writing in week one, and the response pattern is itself a finding. An
+estate that can produce a pipeline inventory in two days is structurally different from one that
+takes three weeks to assemble it, and the report now says so.
 
 | Artifact                                                                    | What you learn from it                                  |
 | --------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -194,8 +212,8 @@ from one that takes three weeks to assemble it, and I now say so in the report.
 
 ## Technical discovery activities
 
-This is where the assessment earns its fee, and it is the part I will not delegate or compress. I
-read the running estate directly, with read-only access, inside the client's own environment, and no
+This is where the assessment earns its fee, and it is the part not to delegate or compress. The
+running estate is read directly, with read-only access, inside the client's own environment, and no
 data ever moves out.
 
 | Activity                    | Method                                                                   | What it exposes                                              |
@@ -212,17 +230,20 @@ data ever moves out.
 | Duplicate-logic scan        | Grep for repeated business rules across repos                            | Redundancy cost, metric definition conflicts                 |
 | Shadow IT sweep             | Look for extracts to file shares, personal databases, Access/Excel       | Where the real reporting happens                             |
 
-Guardrails I hold to without exception: read-only credentials only, no PHI leaves the environment,
-every query I run logged and shared with the client, and nothing run against production during a
-batch window without the platform lead in the room. The last one is there because I once added load
-to a batch window and spent a day of credibility I did not need to spend.
+Guardrails held to without exception: read-only credentials only, no PHI leaves the environment,
+every query logged and shared with the client, and nothing run against production during a
+batch window without the platform lead in the room. The last one exists because load added to a
+batch window once cost a day of credibility that did not need spending.
 
 ---
 
 ## Spotting the gap between stated and actual state
 
-The gap is the deliverable. These are the tells I have found most reliable, each one built from a
-case where it turned out to be true.
+The gap is the deliverable. These are the most reliable tells, each one built from a case where it
+turned out to be true.
+
+> **Pattern — as-is vs to-be gap:** The finding is the delta between the documented estate and the
+> running one; the report scores the as-is from evidence and sets the to-be against it.
 
 | Tell                                                          | What it usually means                                          |
 | ------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -239,11 +260,13 @@ case where it turned out to be true.
 | Two teams compute the same measure differently                | No governed semantic layer, regardless of what the tool claims |
 | Governance council minutes record discussion but no decisions | Governance is advisory; it will not change behavior            |
 
-The discipline I hold my own work to: for every claim in the interview record, name the artifact or
-system output that confirms or contradicts it. Claims with neither go into the report as "asserted,
-not verified." That phrase has saved me more than once, including in a readout where a stated
-capability turned out not to exist and the report had already said I could not verify it.
+The discipline applied to the work itself: for every claim in the interview record, name the
+artifact or system output that confirms or contradicts it. Claims with neither go into the report as
+"asserted, not verified." That phrase has proven its worth more than once, including in a readout
+where a stated capability turned out not to exist and the report had already flagged it as
+unverifiable.
 
+<!--
 > 🖼 **Figure 1 — Documented estate versus running estate.** _(image to generate)_
 >
 > - **Type:** illustration (side-by-side comparison diagram)
@@ -264,13 +287,14 @@ capability turned out not to exist and the report had already said I could not v
 >   light background, no vendor logos, no client names.
 > - **File:** `images/stated-vs-actual-estate.png`
 > - **Size:** 1600×900
+-->
 
 ---
 
 ## Findings to recommendations
 
-Most assessments fail here, not in discovery, and my early ones failed here too. They produce sixty
-observations and no decision. This is the six-step compression I use now.
+Most assessments fail here, not in discovery, and early ones here were no exception. They produce
+sixty observations and no decision. This is the six-step compression used now.
 
 **Step 1 — Write each finding in one line with evidence.** Format: _observation, evidence, business
 impact._ If you cannot state the business impact, it is an observation, not a finding. Cut it.
@@ -307,10 +331,10 @@ the single most skipped step in this entire method.
 
 ## Deliverable structure
 
-What I actually hand over, in this order:
+What gets handed over, in this order:
 
 1. **Executive summary — two pages maximum.** The business objective, the three things blocking it,
-   what it costs to stay put, what I recommend, what it costs and returns. An executive who reads
+   what it costs to stay put, the recommendation, what it costs and returns. An executive who reads
    only this should be able to make the funding decision.
 2. **Current-state assessment.** Maturity scores by dimension with evidence, per
    [`data-ai-maturity-model.md`](data-ai-maturity-model.md). Architecture as-is, drawn from what is
@@ -328,10 +352,10 @@ What I actually hand over, in this order:
 8. **Appendices.** Interview log, artifact register, query log, evidence for every score. This is
    what makes the rest defensible.
 
-Two things I always include, and the two things clients mention back to me: a **"what we could not
-verify"** section, and a **90-day plan** that starts before any funding decision is made. The first
-buys credibility — volunteering the limits of your own work is disarming in a readout. The second
-buys momentum, and it is why some of these engagements turned into delivery.
+Two things always included, and the two things clients mention back: a **"what could not be
+verified"** section, and a **90-day plan** that starts before any funding decision is made. The
+first buys credibility — volunteering the limits of your own work is disarming in a readout. The
+second buys momentum, and it is why some of these engagements turned into delivery.
 
 ---
 
@@ -373,14 +397,14 @@ gantt
 | 5             | Synthesize                   | Themes scored and sequenced, target state drafted, business case built                   |
 | 6 (if needed) | Deliver                      | Report final, executive readout delivered, 90-day plan accepted                          |
 
-Where it stretches: multi-business-unit payers (I add a week per additional BU), estates with no
-pipeline inventory (add a week), and access delays. **Access is the number one schedule risk, and I
-treat it as a go/no-go rather than a dependency.** Read-only credentials requested on day one, in
-writing, with a named approver. I have lost two weeks of a five-week assessment to a credentials
-ticket more than once, which is the only reason that rule exists.
+Where it stretches: multi-business-unit payers (add a week per additional BU), estates with no
+pipeline inventory (add a week), and access delays. **Access is the number one schedule risk,
+treated as a go/no-go rather than a dependency.** Read-only credentials requested on day one, in
+writing, with a named approver. Two weeks of a five-week assessment lost to a credentials ticket,
+more than once, is the only reason that rule exists.
 
-Where I compress: if the client already has a credible current-state architecture and inventory,
-weeks 2 and 3 collapse into one. I verify before believing it, every time, because the cost of being
+Where it compresses: if the client already has a credible current-state architecture and inventory,
+weeks 2 and 3 collapse into one. Verify before believing it, every time, because the cost of being
 wrong about that lands in week five.
 
 ---
@@ -397,4 +421,4 @@ wrong about that lands in week five.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

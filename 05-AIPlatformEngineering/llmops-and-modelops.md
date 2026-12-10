@@ -5,32 +5,49 @@ not train. What you version is the prompt, the retrieval corpus, the chunking an
 the tool definitions, the guardrail policy, the routing rules, and the model pointer — together, as
 one release.**
 
+**Challenge** — In an LLM system the model is often the one thing you did not train, yet teams
+version the weights and lose track of the prompt, retrieval, config, tools and policy that actually
+move the output.
+
+**Industry problem** — A "model update" is usually a prompt or retrieval change the registry never
+recorded, so quality moves with nothing versioned to explain it and no way to reconstruct what was
+running last week.
+
+**Approach** — Define a system release as an immutable, fully versioned bundle that reaches
+production only by promoting through four automated gates.
+
+**Standard pattern** — An immutable, versioned release bundle promoted through MLOps/LLMOps CI-CD
+gates.
+
+**Outcome** — 25+ GenAI use cases reached production on one promotion path and approval time fell
+from roughly 12 weeks to 3 (career outcome).
+
 This is the single biggest practical difference, and the one most teams get wrong. A team ships a
 "model update" that is really a prompt change. Quality moves. The model registry shows no new
-version. Nobody can reconstruct what was running last Tuesday. I have watched a week disappear into
+version. Nobody can reconstruct what was running last Tuesday. A week can disappear into
 that question.
 
-The fix I landed on is boring and it works. I defined a system release as an immutable bundle. Every
+The fix is boring and it works. A system release is defined as an immutable bundle. Every
 element that can change the output sits inside the bundle and carries a version. Nothing reaches
 production except by promoting a bundle through automated gates.
 
-I designed this promotion path and I ran it. I wrote the first version of the bundle manifest and
-the evaluation runner myself, handed both to the platform team to productise, and hardened the gate
-definitions through the design review board I chair. All 25+ GenAI capabilities that reached
-production came through these four gates, and I was the approver on each one touching clinical or
-benefits logic. Cutting approval from roughly 12 weeks to 3 was my objective going in, and it turned
+This promotion path was designed and run in role. The first version of the bundle manifest and
+the evaluation runner were written and handed to the platform team to productise, and the gate
+definitions hardened through the design review board. All 25+ GenAI capabilities that reached
+production came through these four gates, with sign-off on each one touching clinical or
+benefits logic. Cutting approval from roughly 12 weeks to 3 was the objective going in, and it turned
 out to be almost entirely a matter of converting review checklists into CI checks.
 
 The result, in practice: **25+ GenAI use cases** reached production on one promotion path, approval
 time fell from roughly **12 weeks to 3**, and AI assistants held a **98% quality SLA** at **35K
 conversations per month**.
 
-> **Provenance.** These are career outcomes from platform and delivery work I led. The pipeline
+> **Provenance.** These are career outcomes from platform and delivery work. The pipeline
 > sketches below are independent illustrations, not client code.
 
 ## What goes in the bundle
 
-This is the manifest I settled on. The right-hand column matters as much as the left: an artifact
+This is the settled manifest. The right-hand column matters as much as the left: an artifact
 that is "versioned" but lives somewhere a person can edit at runtime is not versioned.
 
 | Artifact                      | Why it must be versioned                                                      | Where it lives                     |
@@ -46,8 +63,12 @@ that is "versioned" but lives somewhere a person can edit at runtime is not vers
 | Eval suite version            | You cannot compare two releases scored by two different rubrics.              | Git, tagged with the bundle        |
 
 One rule enforces all of it: **if changing it can change the output, it is in the bundle and it has
-a version.** A console-edited prompt is an unversioned production change, and I treat it as an
+a version.** A console-edited prompt is an unversioned production change, treated as an
 incident, not a convenience.
+
+> **Pattern — Immutable versioned release bundle:** The whole system — model pointer, prompt, corpus,
+> config, tools, policy, eval suite — ships as one versioned artifact, so every production change is
+> addressable and reconstructable.
 
 ## The promotion path
 
@@ -77,7 +98,7 @@ failure.
 
 ### What each gate actually checks
 
-I drew the gate boundaries on cost, not on org structure: cheap checks run on every commit,
+The gate boundaries are drawn on cost, not on org structure: cheap checks run on every commit,
 expensive ones only on a release tag, and the one irreducibly human check sits as late as possible
 so it is spent on a candidate that has already survived everything automatable.
 
@@ -90,8 +111,8 @@ accuracy against labelled answers, groundedness (every assertion traceable to a 
 citation validity, refusal appropriateness on out-of-scope and unsafe prompts, bias and fairness
 checks on synthetic cohorts, and projected cost per request against the use case budget. A
 regression on any dimension fails the gate. This is the gate that turned governance from a meeting
-into a build step, and it is where most of the 12-weeks-to-3 came from. I did not get approval time
-down by shortening the review; I got it down by having almost nothing left to review by the time a
+into a build step, and it is where most of the 12-weeks-to-3 came from. Approval time did not fall
+by shortening the review; it fell by having almost nothing left to review by the time a
 human looked.
 
 **G3 — stage to prod.** Shadow the candidate against live traffic without serving its output.
@@ -103,12 +124,15 @@ is a clinician, not an engineer.
 **G4 — canary.** 5% of traffic, then 25%, then 100%, each step held long enough to collect a
 statistically useful sample. Automatic rollback on quality or latency breach.
 
+> **Pattern — Promotion gates:** Each environment transition is an automated gate — cheap checks on
+> every commit, the full eval bar on a release tag, shadow and human review before prod, canary
+> before full traffic — so nothing is promoted on judgment alone.
+
 ## MLflow as the spine
 
-MLflow earns its place for two things, and I deliberately keep its scope to those two. The first
-version of this platform used MLflow for serving as well, and that coupled our release path to a
-tool we had chosen for experiment tracking. Unpicking it was a quarter of platform work I would
-rather not have spent.
+MLflow earns its place for two things, and its scope is deliberately kept to those two. An early
+version of this platform used MLflow for serving as well, and that coupled the release path to a
+tool chosen for experiment tracking. Unpicking it was a quarter of platform work better not spent.
 
 **Experiment tracking.** Every eval run is an MLflow run. Parameters are the bundle contents: model
 ID, prompt hash, corpus version, retrieval `k`, temperature. Metrics are the eval scores. This makes
@@ -121,19 +145,19 @@ weights. Stage transitions in the registry are the record of what is live where,
 webhook is what triggers deployment. Nothing deploys except by a stage transition, so the registry
 and reality cannot drift apart.
 
-What I do _not_ use MLflow for: serving. In a Kubernetes platform the serving layer belongs to the
+What MLflow is _not_ used for: serving. In a Kubernetes platform the serving layer belongs to the
 gateway and the runtime, discussed in [`platform-on-kubernetes.md`](platform-on-kubernetes.md).
 
 ## Prompt and configuration versioning
 
 Prompts live in Git as templates with named variables, never as strings in application code and
-never as rows in a table that someone can edit in a UI. I had to take the editable table away from a
-team that liked it, and the argument I used is the one I still use: a prompt you can edit in a UI is
+never as rows in a table that someone can edit in a UI. Taking the editable table away from a
+team that liked it took one argument, still the right one: a prompt you can edit in a UI is
 a production change with no reviewer, no diff and no rollback. The build renders templates, hashes
-them, and records the hash in the bundle. Three practices I made mandatory, each of which paid for
+them, and records the hash in the bundle. Three mandatory practices, each of which paid for
 itself:
 
-- **I require a prompt change to be reviewed by someone who did not write it.** Prompts are where
+- **A prompt change must be reviewed by someone who did not write it.** Prompts are where
   domain judgment lives, not engineering judgment. In healthcare that reviewer is often a clinical
   SME, and getting their time on the standing review rota was an organisational negotiation, not a
   technical one.
@@ -152,12 +176,12 @@ back into Git within a day.
 
 Canary and shadow deployment both exist in classical software, but what you compare is different.
 
-**Shadow** is the one AI systems need more, and it is the one I added late. Send real production
+**Shadow** is the one AI systems need more, and it was added late. Send real production
 traffic to the candidate, discard its output, score both. You get a quality comparison on the real
 distribution before any user sees the candidate. For a RAG system this is the only honest way to
 find out that a new chunking strategy is excellent on the golden set and poor on the long tail of
-real questions — which is exactly what happened to us, and it is why shadow is now a gate rather
-than an option. Shadow doubles inference cost for its window, so I scope it: a sampled slice, not
+real questions — which is exactly what happened here, and it is why shadow is now a gate rather
+than an option. Shadow doubles inference cost for its window, so it is scoped: a sampled slice, not
 all traffic, weighted toward the task classes the change targets.
 
 **Canary** then validates under real user interaction, which shadow cannot: follow-up turns,
@@ -165,23 +189,23 @@ abandonment, thumbs-down, escalation to a human. The metrics that matter at cana
 not just score-based.
 
 A caution on both: LLM quality signals are noisy, so a 5% canary on a low-volume use case can take
-days to say anything. For those, I weight shadow more heavily and lean on the human review sample
+days to say anything. For those, weight shadow more heavily and lean on the human review sample
 rather than pretending a 40-request canary is evidence.
 
 ## Rollback design
 
-Rollback is a platform capability, not a procedure in a runbook. I hold the platform team to three
-requirements, and I pay for the first one out of the platform budget rather than letting it be
-negotiated per use case:
+Rollback is a platform capability, not a procedure in a runbook. The platform team is held to three
+requirements, and the first is paid for out of the platform budget rather than negotiated per use
+case:
 
 1. **The previous bundle stays warm.** Not "redeployable" — warm. For GPU-backed serving that means
    capacity is reserved for the duration of the canary. It costs money. It is cheaper than a long
    outage in a clinical workflow.
 2. **Rollback is one action and it is automated.** Breach a quality or latency SLO and the gateway
    shifts routing back. No human in the critical path.
-3. **Data-side changes need their own rollback.** This is the trap I fell into. Rolling back a
-   prompt is instant; rolling back an embedding model means rebuilding the index, and we discovered
-   that mid-incident with no previous index to return to. So index rebuilds are now additive by
+3. **Data-side changes need their own rollback.** This is an easy trap. Rolling back a
+   prompt is instant; rolling back an embedding model means rebuilding the index, discovered
+   mid-incident with no previous index to return to. So index rebuilds are now additive by
    standard: build the new index alongside the old, cut over by pointer, keep the old index for the
    full canary window. Never rebuild in place. The duplicate storage is cheap next to the
    alternative.
@@ -200,7 +224,7 @@ negotiated per use case:
 | Rollback         | Swap model version                          | Swap bundle; index changes need additive rebuild                 |
 | Latency          | Milliseconds, stable                        | Seconds, variable, dependent on output length                    |
 
-The practical consequence, and the thing I most often have to argue for in a funding conversation:
+The practical consequence, and the hardest thing to argue for in a funding conversation:
 in classical MLOps the pipeline is built around training, and in LLMOps it is built around
 evaluation. That is where the engineering investment goes, and it is a harder case to make because
 there is no model artifact at the end of it to point at.
@@ -292,12 +316,13 @@ jobs:
 ```
 
 Two things to notice, both deliberate. The expensive gates run only on a release tag, so
-pull-request feedback stays fast — when I had the eval suite on every commit, developers stopped
+pull-request feedback stays fast — with the eval suite on every commit, developers stopped
 opening pull requests until the work was finished, which cost more in review quality than the fast
 feedback was worth. And the human review at G3 is a GitHub environment approval rather than a
 meeting minute, so the approval is recorded against the exact bundle hash. That record is what an
 auditor asks for, and producing it on demand is much of why governance stopped being the slow part.
 
+<!--
 > 🖼 **Figure 1 — A bundle moving through the four gates.** _(animation to generate)_
 >
 > - **Type:** animation (GIF/MP4), roughly 12–16 seconds, looping
@@ -322,14 +347,15 @@ auditor asks for, and producing it on demand is much of why governance stopped b
 >   reserved for gate states, no vendor logos, legible at 1600px wide, light background, no sound.
 > - **File:** `images/bundle-promotion-through-gates.gif`
 > - **Size:** 1600×900
+-->
 
 When the animation is ready it replaces the whole spec block with
 `<p align="center"><img src="images/bundle-promotion-through-gates.gif" alt="A bundle promoting through four gates" width="900"></p>`.
 
-## What I learned
+## Lessons learned
 
 **The eval suite is the hardest thing to build and the thing that makes everything else possible.**
-I underestimated it and paid for it in rework. Golden sets need clinical and benefits SME time, and
+It was underestimated here and paid for in rework. Golden sets need clinical and benefits SME time, and
 SME time is not an engineering problem you can staff your way out of — it is a budget line and a
 calendar negotiation with people who have a day job. Budget for it explicitly, before the second use
 case.
@@ -337,8 +363,8 @@ case.
 **Version the eval suite as carefully as the system.** Changing the rubric and the system in the
 same release means you cannot tell which moved the number. One change at a time.
 
-**Automate the gate or lose the gate.** I tried running this as policy first — a documented
-checklist and a review board — and under delivery pressure the checklist got skipped and the board
+**Automate the gate or lose the gate.** Running this as policy first — a documented
+checklist and a review board — failed under delivery pressure: the checklist got skipped and the board
 became a rubber stamp. What worked was enforcing the same content in the platform. Moving approval
 from 12 weeks to 3 was almost entirely about turning review checklists into CI checks, and the
 governance got stricter in the process, not looser.
@@ -350,4 +376,4 @@ anyone repoints anything.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

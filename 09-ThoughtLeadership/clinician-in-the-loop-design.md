@@ -1,7 +1,7 @@
 # "Human in the Loop" Is a Slogan Until You Specify the Interface
 
-**Every healthcare AI governance document I have read promises human oversight. Almost none of them
-specify what the human sees, how long they have, or what happens when they disagree. Without those
+**Almost every healthcare AI governance document promises human oversight. Almost none specify what
+the human sees, how long they have, or what happens when they disagree. Without those
 three things, the human in the loop is a liability shield, not a control.**
 
 "Clinician in the loop" is the phrase that gets an AI use case through a review board. It should not
@@ -12,14 +12,14 @@ loop. All three of those satisfy the governance language and none of them is ove
 
 The design question is not whether a human reviews. It is what the review _is_.
 
-I have had to answer that question for real systems. I directed delivery of the domain-tuned LLM,
+That question has had to be answered for real systems. Delivery of the domain-tuned LLM,
 RAG and GraphRAG platforms behind prior authorization, utilization management, HCC risk adjustment
-and fraud, waste and abuse investigation in a HIPAA-regulated payer estate — all of them with
-clinician-in-the-loop review. I made the interface decisions described below, I signed them off
-through the approval board I chair, and I was the one who had to explain to clinical leadership why
+and fraud, waste and abuse investigation in a HIPAA-regulated payer estate ran under direct
+leadership — all of them with clinician-in-the-loop review. The interface decisions described below
+were made and signed off through the approval board, including explaining to clinical leadership why
 the design deliberately slowed their reviewers down on some cases.
 
-> **Provenance.** These are career outcomes from programs I led in HIPAA-regulated payer and
+> **Provenance.** These are career outcomes from programs led in HIPAA-regulated payer and
 > provider environments, spanning prior authorization, utilization management, risk adjustment and
 > fraud, waste and abuse investigation. Nothing here reproduces client systems, proprietary code, or
 > PHI.
@@ -32,15 +32,15 @@ aviation and clinical decision support, and it is not a character flaw. It is wh
 looks like when the system has been right for the last two hundred cases and the cost of
 independently re-deriving the answer is high.
 
-So rubber-stamping is the equilibrium your design has to fight, not an abuse you can prohibit in
-policy. I did not take that on faith. I had the review telemetry instrumented — time on case,
+So rubber-stamping is the equilibrium the design has to fight, not an abuse that can be prohibited in
+policy. That was not taken on faith. The review telemetry was instrumented — time on case,
 whether a cited source was opened, disagreement rate per reviewer over time — and the shape it
 produced is why this essay is about the interface rather than about reviewer training. Two things
 follow.
 
 First, high agreement rates are not evidence that oversight is working. They are ambiguous between
 "the model is good" and "the review is theater," and those two readings have opposite implications.
-You need a separate measurement to tell them apart, which I come back to below.
+A separate measurement is needed to tell them apart, covered below.
 
 Second, the interface has to make disagreement cheap and agreement at least slightly effortful on
 the cases that matter. That is an uncomfortable design goal — it means deliberately adding friction
@@ -48,17 +48,19 @@ the cases that matter. That is an uncomfortable design goal — it means deliber
 
 ## What the human sees: evidence beats confidence
 
-The most consequential interface decision is what you put in front of the reviewer.
+The most consequential interface decision is what goes in front of the reviewer.
+
+> **Pattern — Human-in-the-loop:** Oversight is real only when the reviewer sees checkable evidence — the cited source passage, and the criteria with no supporting evidence — rather than a confidence score they can only defer to.
 
 A confidence score is close to useless for oversight. It is a single number on an uncalibrated
 scale, it does not tell the reviewer _why_, and it cannot be checked. A reviewer who sees 0.91 has
 no way to disagree with 0.91. In practice the score gets treated as a traffic light: high means
 approve, low means look harder. That is not review, it is deference with extra steps.
 
-I shipped a confidence score in the first version of one of these interfaces, and I was wrong to. It
+An early version of one of these interfaces shipped a confidence score — a mistake. It
 was the easiest thing to surface and it tested well in demonstrations, because a number next to a
-recommendation looks like rigour. What the telemetry showed was deference, so I had it removed and
-replaced with evidence. That reversal is the single most useful design decision I have made in this
+recommendation looks like rigour. What the telemetry showed was deference, so it was removed and
+replaced with evidence. That reversal is the single most useful design decision in this
 area.
 
 Citations are checkable. If the system says the criterion is met and links to the specific clinical
@@ -82,15 +84,16 @@ by the criterion it supports rather than by retrieval score, and marking which c
 supporting evidence — that last one is the highest-value element and the most commonly omitted. A
 reviewer needs to see the gap, not just the support.
 
-In the prior authorization work, I made this the design center. I scoped the system's job narrowly —
+In the prior authorization work, this was the design center. The system's job was scoped narrowly —
 assemble the clinical evidence against the applicable criteria, cite each element to its source, and
-state plainly which criteria were not evidenced in the record — and I kept the determination out of
+state plainly which criteria were not evidenced in the record — with the determination kept out of
 it. Turnaround moved from **5 days to 24 hours across 400K annual requests** — and the mechanism was
 not that a model decided faster. It was that the reviewer stopped spending most of their time
 hunting through a chart for facts, and spent it judging assembled facts instead. The human did not
 get removed from the loop. The human got moved to the part of the loop where human judgment is
 actually scarce.
 
+<!--
 > 🖼 **Figure 1 — Two reviewer screens: rubber stamp and real oversight.** _(image to generate)_
 >
 > - **Type:** dashboard mock — synthetic data only, labelled illustrative
@@ -112,6 +115,7 @@ actually scarce.
 >   marked "illustrative — synthetic data".
 > - **File:** `images/reviewer-screen-rubber-stamp-vs-reviewable.png`
 > - **Size:** 1600×900
+-->
 
 ## Abstention is a first-class behaviour
 
@@ -124,10 +128,10 @@ cases where a wrong answer causes harm and where a confident-sounding wrong answ
 harm, because it is the case where the reviewer most needs to be thinking independently and is
 instead being anchored.
 
-Abstention cost me an argument to get in. It reads, to an operational sponsor, like a system
-declining to do the job it was funded for. The case I made and would make again is that an
+Abstention took an argument to get in. It reads, to an operational sponsor, like a system
+declining to do the job it was funded for. The case for it, worth making again, is that an
 abstention is a cheap outcome and a confident wrong answer is an expensive one, and that the
-abstention rate turned out to be the most useful upstream data alarm we had. It has to be designed
+abstention rate turned out to be the most useful upstream data alarm available. It has to be designed
 in, which means:
 
 - It is a legitimate output of the model, not an error condition.
@@ -144,7 +148,7 @@ is borne by someone else.
 
 ## Auto-approve and auto-deny are not symmetric
 
-This is the point I argue most often with people who think of this as a threshold-tuning problem.
+This is the point most often argued with people who think of this as a threshold-tuning problem.
 
 In utilization management, the two directions of an automated decision have completely different
 risk profiles, and treating them as a single decision with a cutoff is a category error.
@@ -157,10 +161,10 @@ risk profiles, and treating them as a single decision with a cutoff is a categor
 | Regulatory exposure            | Moderate                          | Severe, and increasingly specific                    |
 | Appropriate automation posture | Automate clean cases aggressively | Do not automate the adverse determination            |
 
-This is the line I set as the approver and have held: automate the approval of cases where the
+This is the line set and held as approver: automate the approval of cases where the
 criteria are clearly met and evidenced, and never automate an adverse determination. It is a
-standing condition on any utilization management use case that comes to my board, and I have used it
-to decline a design that would have met its business case.
+standing condition on any utilization management use case that comes to the board, and it has been
+used to decline a design that would have met its business case.
 
 A denial should require a licensed human to look at the evidence, including the evidence the system
 says is missing, and own the decision with their credential attached. The system can prepare the
@@ -173,10 +177,10 @@ prior auth queue is clean. Clearing clean cases fast is what collapses turnaroun
 are a small fraction of volume and a large fraction of risk. Automating the first and not the second
 captures almost all the speed at almost none of the exposure.
 
-An objection I take seriously: if approvals are automated and denials are not, reviewer attention
-concentrates entirely on adverse cases, and that population is harder, more emotionally costly, and
-more prone to burnout than a mixed queue. That is real. It argues for staffing and rotation design
-alongside the automation, not against the asymmetry.
+An objection worth taking seriously: if approvals are automated and denials are not, reviewer
+attention concentrates entirely on adverse cases, and that population is harder, more emotionally
+costly, and more prone to burnout than a mixed queue. That is real. It argues for staffing and
+rotation design alongside the automation, not against the asymmetry.
 
 ## Review time budgets
 
@@ -194,12 +198,12 @@ seconds on a case you budgeted ninety for, oversight has quietly stopped and you
 artifact still says it is happening.
 
 In the risk adjustment work — HCC coding, where the model surfaces candidate conditions with
-supporting documentation — I made the budget an explicit design input, and it shaped everything
-downstream. I sat with coders first. A coder reviewing candidate HCCs needs the specific document
-passage, the date of service, the provider type and whether the condition meets documentation
-requirements for the encounter. Present that and the review is fast and real. Present a code and a
-score and the coder either ignores the tool or accepts everything, and both of those outcomes are
-worse than not building it.
+supporting documentation — the budget was an explicit design input, and it shaped everything
+downstream. The work started by sitting with coders. A coder reviewing candidate HCCs needs the
+specific document passage, the date of service, the provider type and whether the condition meets
+documentation requirements for the encounter. Present that and the review is fast and real. Present
+a code and a score and the coder either ignores the tool or accepts everything, and both of those
+outcomes are worse than not building it.
 
 ## Measuring whether oversight is real
 
@@ -222,13 +226,13 @@ Agreement rate tells you nothing on its own. These are the measurements that do.
 - **Reviewer-reported friction.** Ask the reviewers what the tool makes hard. They know, and they
   are rarely asked, because the tool's sponsor does not want the answer.
 
-The blind re-review is the one most organizations skip and the one I would keep if I could keep only
-one. I instituted it as a standing sample rather than an audit exercise, and I had to protect the
-capacity it consumes in every planning cycle since. It is the measurement that changed a threshold I
-had set too loosely, and it costs a few percent of review throughput to have an error rate you can
-defend rather than one you assert.
+The blind re-review is the one most organizations skip and the one most worth keeping if only one
+survives. It belongs as a standing sample rather than an audit exercise, and the capacity it
+consumes has to be protected in every planning cycle. It is the measurement that corrected a
+threshold set too loosely, and it costs a few percent of review throughput to have an error rate
+that can be defended rather than asserted.
 
-In the FWA work I applied a related discipline, and it drove the result: I had the team optimize
+In the FWA work a related discipline drove the result: the team optimized
 against investigator hours rather than alert volume. False positives fell **22%** and recoveries
 rose to **$4M annually**. That happened because the measurement was anchored to what the human in
 the loop actually experiences — their time — rather than to the model's output.
@@ -242,8 +246,8 @@ You spend engineering effort on citation plumbing and evidence layout rather tha
 You hold back automation in the direction where automation would save the most money. You
 deliberately add friction. You spend review capacity on blind re-review that produces no throughput.
 And you generate a number — the true error rate — that your organization may prefer not to have,
-because once it exists somebody has to own it. In my case that somebody was me, and I would rather
-hold a number I can defend than an assertion I cannot.
+because once it exists somebody has to own it. Better to hold a number that can be defended than an
+assertion that cannot.
 
 The alternative is cheaper right up until the audit, the regulator, or the member who was denied by
 a system that technically had a human in the loop. At that point the question will not be whether
@@ -256,4 +260,4 @@ the loop. You have a human near it.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

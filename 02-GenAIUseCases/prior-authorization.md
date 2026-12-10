@@ -1,15 +1,30 @@
 # Prior Authorization: The Model Recommends, A Clinician Decides
 
-**I directed the programme that cut prior authorization turnaround from 5 days to 24 hours across
-400K annual requests. Not by automating the decision. By automating the reading.**
+**Directed the programme that cut prior authorization turnaround from 5 days to 24 hours across 400K
+annual requests. Not by automating the decision. By automating the reading.**
+
+**Challenge** — Prior auth is slow because reviewers read documents by hand, and getting AI wrong
+here harms patients and invites a regulatory problem.
+
+**Industry problem** — Utilization management: coverage determinations require mapping unstructured
+clinical narrative onto structured medical policy by hand, under CMS decision-clock rules.
+
+**Approach** — The model extracts, retrieves, matches criteria and cites; a nurse or medical
+director decides, and the model never issues a denial.
+
+**Standard pattern** — Unstructured-to-structured extraction, hybrid retrieval (vector + BM25),
+schema-constrained criteria matching with citation grounding, abstention, and human-in-the-loop
+(HITL).
+
+**Outcome** — Turnaround cut from 5 days to 24 hours across 400K annual requests (career outcome).
 
 Prior auth is the most hated transaction in US healthcare and the most obvious place for generative
 AI in a payer. It is also the place where getting the design wrong does real harm to real patients
-and buys a regulatory problem. So the first design decision was mine and it was the one that
-mattered most: the system extracts, retrieves, reasons and cites, and then a nurse or a medical
-director decides. I ruled that the model never issues a denial, in any tier, for any service line,
-at any confidence threshold, and I had that rule enforced in the routing code rather than written
-into a policy document. A policy can be amended in a meeting.
+and buys a regulatory problem. So the first design decision was the one that mattered most: the
+system extracts, retrieves, reasons and cites, and then a nurse or a medical director decides. The
+rule set here is that the model never issues a denial, in any tier, for any service line, at any
+confidence threshold, enforced in the routing code rather than written into a policy document. A
+policy can be amended in a meeting.
 
 The result, in practice: median turnaround from **5 days to 24 hours** on a volume of **400K
 requests a year**, with the clinical review step kept intact and the audit trail stronger than
@@ -19,14 +34,14 @@ before, because every recommendation carries a citation to the exact policy clau
 > design. No client systems, proprietary code, or PHI appear in this repository. Anything runnable
 > here uses synthetic data and public standards.
 
-I own the enterprise AI investment portfolio this came out of, and prior auth was the use case I
-sequenced first, because it had a named executive owner, a measured cycle time and a cost per touch.
-I set the architecture, built the first clinical extraction prototype myself, and directed the
-delivery team through build and a staged rollout by service line. More of my time went to the
-clinical and compliance side than to the engineering side: agreeing the automation boundary with the
-plan's medical directors, getting utilization management nurses to co-design the review screen, and
-taking the design through the Responsible AI board I chair. I reported its performance and risk
-posture to the executive committee and the client governance board every quarter.
+Prior auth was the use case sequenced first in the enterprise AI investment portfolio it came out
+of, because it had a named executive owner, a measured cycle time and a cost per touch. The
+architecture was set here, the first clinical extraction prototype was built hands-on, and the
+delivery team was directed through build and a staged rollout by service line. More effort went to
+the clinical and compliance side than to the engineering side: agreeing the automation boundary with
+the plan's medical directors, getting utilization management nurses to co-design the review screen,
+and taking the design through the Responsible AI board chaired here. Performance and risk posture
+were reported to the executive committee and the client governance board every quarter.
 
 ## Why prior auth is slow
 
@@ -67,8 +82,8 @@ efficiency payoff.
 Drawn as a timeline, the problem and the result look like this. The bars are the wait states, sized
 to the medians in the metrics above, not measured per-step durations. The lane at the bottom is the
 one that matters most: the median is a comfortable number, and the tail is where the complaints, the
-appeals and the regulatory attention live. That lane shows shape only — I report p90 internally and
-I am not publishing the figure here, so read the two bars as "long" and "short", not as values.
+appeals and the regulatory attention live. That lane shows shape only — p90 is reported internally and
+the figure is not published here, so read the two bars as "long" and "short", not as values.
 
 ```mermaid
 gantt
@@ -95,38 +110,47 @@ single bar in the lower lane is the 24-hour path.
 
 ## The solution: read, retrieve, match, cite, hand to a human
 
-Four components, in order. I sequenced them so each one was independently useful, and shipped
-clinical document extraction well before criteria matching existed. That was a deliberate call.
+Four components, in order. They were sequenced so each one was independently useful, with clinical
+document extraction shipped well before criteria matching existed. That was a deliberate call.
 Extraction paid for itself in intake and indexing on its own, and it bought the programme
 credibility with the clinical team before the hard part started.
 
 **1. Clinical document extraction.** Normalize whatever arrives into a structured clinical fact set:
 diagnoses with ICD-10-CM codes, procedures with CPT and HCPCS, medications, dates of service, prior
 therapies with durations, relevant labs with LOINC codes, imaging findings, functional assessments.
-I made a span pointer mandatory on every extracted fact: source document, page and character offset.
-If we cannot point at where a fact came from, we do not assert the fact.
+A span pointer is mandatory on every extracted fact: source document, page and character offset. If
+the source of a fact cannot be pointed at, the fact is not asserted.
 
 **2. Retrieval over policy and coverage criteria.** The corpus is the payer's own medical policy
 library, coverage determination documents, and the relevant national and local coverage
-determinations. I made retrieval hybrid — BM25 for exact code and policy-number matching, dense
-vectors for the clinical paraphrase problem, then a rerank — because policy numbers are exact
-strings and clinical language never is. I had policy documents chunked on criteria boundaries rather
-than token windows, because splitting criterion 3 across two chunks produces exactly the failure
-mode you would expect. And I put policy version in the retrieval key, so a case reviewed in March is
-reasoned against the policy that was in force in March.
+determinations. Retrieval is hybrid — BM25 for exact code and policy-number matching, dense vectors
+for the clinical paraphrase problem, then a rerank — because policy numbers are exact strings and
+clinical language never is. Policy documents are chunked on criteria boundaries rather than token
+windows, because splitting criterion 3 across two chunks produces exactly the failure mode that
+implies. And policy version sits in the retrieval key, so a case reviewed in March is reasoned
+against the policy that was in force in March.
+
+> **Pattern — Hybrid retrieval (vector + BM25):** Fuse exact-match BM25 for policy numbers and codes
+> with dense vectors for clinical paraphrase, then rerank, because a criteria lookup is half lexical
+> and half semantic.
 
 **3. Criteria-match reasoning with citations.** For each criterion in the applicable policy, the
 system emits one of three states: met, not met, or insufficient evidence. Met and not met require a
-citation into the clinical record and a citation into the policy clause. I made insufficient
-evidence a first-class answer. Designing for it honestly is the difference between a tool nurses
-trust and a tool they route around. The output is a criteria worksheet, not a verdict.
+citation into the clinical record and a citation into the policy clause. Insufficient evidence is a
+first-class answer. Designing for it honestly is the difference between a tool nurses trust and a
+tool they route around. The output is a criteria worksheet, not a verdict.
 
-**4. Human review in the loop.** I insisted the worksheet land in the existing utilization
-management workflow rather than in a new AI console: pre-populated, with every claim clickable
-through to its source span. A second screen is a tool nurses abandon. The nurse confirms, corrects,
-or overrides. Overrides are captured with a reason code, which becomes training and eval signal.
-Medical directors see the same worksheet plus the nurse's annotations.
+> **Pattern — Schema-constrained decoding with abstention:** Emit a typed per-criterion verdict —
+> met, not met, or insufficient evidence — with citations required, so the output is a reviewable
+> worksheet and "insufficient evidence" is a first-class answer rather than a guess.
 
+**4. Human review in the loop.** The worksheet lands in the existing utilization management workflow
+rather than in a new AI console: pre-populated, with every claim clickable through to its source
+span. A second screen is a tool nurses abandon. The nurse confirms, corrects, or overrides.
+Overrides are captured with a reason code, which becomes training and eval signal. Medical directors
+see the same worksheet plus the nurse's annotations.
+
+<!--
 > 🖼 **Figure 1 — The criteria worksheet as a nurse reviewer sees it.** _(image to generate)_
 >
 > - **Type:** screenshot (UI mock, synthetic data only)
@@ -149,6 +173,7 @@ Medical directors see the same worksheet plus the nurse's annotations.
 >   logos, no real member or provider names, watermark "illustrative mock, synthetic data".
 > - **File:** `images/prior-auth-criteria-worksheet.png`
 > - **Size:** 1600×900
+-->
 
 <!-- When the image exists, replace the spec block above with:
      <p align="center"><img src="images/prior-auth-criteria-worksheet.png" alt="Criteria worksheet as a nurse reviewer sees it" width="900"></p> -->
@@ -157,13 +182,17 @@ Medical directors see the same worksheet plus the nurse's annotations.
 
 | Path                 | Who decides                                   | Condition                                                                                                                                                                                                                                                                                                                |
 | -------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Auto-approval        | System, on a pre-agreed list                  | Only service lines where the plan's clinical leadership agreed in writing that the criteria are clear-cut and fully evidenced, all criteria scored met with citations, no exclusion triggered, confidence above threshold. Sampled for audit. I would not add a service line to this list without that written sign-off. |
+| Auto-approval        | System, on a pre-agreed list                  | Only service lines where the plan's clinical leadership agreed in writing that the criteria are clear-cut and fully evidenced, all criteria scored met with citations, no exclusion triggered, confidence above threshold. Sampled for audit. No service line is added to this list without that written sign-off. |
 | Approve with review  | Nurse reviewer                                | Default path. Worksheet pre-populated, nurse confirms.                                                                                                                                                                                                                                                                   |
 | Escalate             | Medical director                              | Any not-met, any exclusion, any high-cost or high-risk service line, any case the model abstains on.                                                                                                                                                                                                                     |
 | Pend for information | Nurse, with a system-drafted specific request | Insufficient evidence on a named criterion. The request names the exact missing element, which cut the pend-reask loop.                                                                                                                                                                                                  |
 | Denial               | Medical director only, always                 | No model output, at any confidence, ever results in a denial. Non-negotiable.                                                                                                                                                                                                                                            |
 
-**Why I ruled out auto-denial.** Three reasons, and the first is sufficient on its own. A denial is
+> **Pattern — Human-in-the-loop (HITL):** The model recommends and cites; a nurse or medical
+> director makes every non-trivial determination, and no model output can issue a denial at any
+> confidence — the routing layer has no such path.
+
+**Why auto-denial was ruled out.** Three reasons, and the first is sufficient on its own. A denial is
 an adverse determination affecting care; it belongs to a licensed clinician whose judgment is
 accountable and reviewable. Second, a denial creates appeal rights, and an appeal requires a
 defensible clinical rationale authored by a person. Third, the asymmetry of harm is extreme: a false
@@ -237,6 +266,7 @@ flowchart TB
     class RN,MD,PEER human
 ```
 
+<!--
 > 🖼 **Figure 2 — One request traversing the pipeline.** _(image to generate)_
 >
 > - **Type:** animation (GIF/MP4)
@@ -266,14 +296,15 @@ flowchart TB
 >   at 1600px wide on a light background.
 > - **File:** `images/prior-auth-request-animation.gif`
 > - **Size:** 1600×900
+-->
 
 Platform notes, kept brief because the pattern matters more than the vendor. Documents and the
 clinical fact set land on Delta Lake with Unity Catalog enforcing row and column access, so PHI
 access is governed by the same policy as the rest of the data estate rather than by a bespoke rule
-inside an AI app. Serving runs on Kubernetes with Terraform-managed infrastructure. I tiered the
-models: a small cheap model does document classification and section segmentation, a mid model does
-extraction, the strongest model does criteria reasoning only. Routing by step rather than by request
-was my call, and it is where most of the AI FinOps savings on this capability came from.
+inside an AI app. Serving runs on Kubernetes with Terraform-managed infrastructure. The
+models are tiered: a small cheap model does document classification and section segmentation, a mid
+model does extraction, the strongest model does criteria reasoning only. Routing by step rather than
+by request is where most of the AI FinOps savings on this capability came from.
 
 ## Built to the standards that matter
 
@@ -288,17 +319,18 @@ was my call, and it is where most of the AI FinOps savings on this capability ca
 | CMS-0057-F                                                 | 72-hour expedited and 7-day standard decision clocks, specific denial reasons, public metric reporting, and the FHIR Prior Authorization API requirement. The programme's compliance driver.                 |
 | ICD-10-CM, CPT, HCPCS, SNOMED CT, LOINC, RxNorm            | Code systems for extraction targets, policy criteria matching, and value set membership tests.                                                                                                               |
 
-The architecture point I had to make repeatedly, usually to people who wanted the AI and not the
-standards work: CRD and DTR reduce the number of requests and the number of incomplete requests, and
-AI reduces the cost of reviewing the ones that remain. I funded both inside one programme plan for
-that reason. Doing the AI without the standards work gets you a faster version of a broken process.
+The architecture point that had to be made repeatedly, usually to people who wanted the AI and not
+the standards work: CRD and DTR reduce the number of requests and the number of incomplete requests,
+and AI reduces the cost of reviewing the ones that remain. Both were funded inside one programme
+plan for that reason. Doing the AI without the standards work gets a faster version of a broken
+process.
 
 ## Guardrails
 
 Guardrails here are not a content filter bolted on at the end. They are checks that can block a
-worksheet from reaching a reviewer. I wrote the first version of the citation resolver myself,
-before the team scaled up, because I wanted the hard constraint to exist in code before anyone could
-argue it down into a guideline.
+worksheet from reaching a reviewer. The first version of the citation resolver was written hands-on,
+before the team scaled up, so the hard constraint existed in code before anyone could argue it down
+into a guideline.
 
 - **Citation validity, enforced programmatically.** Every citation is resolved against the source
   document and the policy version. If the quoted span does not exist in the cited document at the
@@ -309,16 +341,15 @@ argue it down into a guideline.
 - **Schema-constrained output.** The criteria worksheet is a typed object. Free-form prose outside
   the rationale field is rejected.
 - **Abstention is required, not optional.** The evaluator must return insufficient evidence when the
-  record does not support a determination. I chose to tune toward abstention, accepting lower
-  coverage for higher precision, because a confident wrong answer costs a nurse more time than no
-  answer.
+  record does not support a determination. Tuning favours abstention, accepting lower coverage for
+  higher precision, because a confident wrong answer costs a nurse more time than no answer.
 - **No auto-denial, enforced in code.** The routing layer has no path from model output to a denial
   disposition. It is a structural constraint, not a configuration setting someone can flip.
 - **PHI egress control.** Prompts and completions are logged to a governed store inside the same
   HIPAA boundary as the clinical data. Retention and access follow the data classification, not the
   application.
-- **Fairness testing on the review path.** We test for differential abstention and differential
-  criteria-met rates across member cohorts, because a model that abstains more often for one
+- **Fairness testing on the review path.** Differential abstention and differential criteria-met
+  rates are tested across member cohorts, because a model that abstains more often for one
   population produces slower care for that population even if it never denies anything.
 - **Sampled audit of the auto-approval path.** A fixed percentage of auto-approvals is reviewed
   retrospectively by a nurse. The sample rate is a control, not a nice-to-have, and it is the only
@@ -326,25 +357,25 @@ argue it down into a guideline.
 
 ## Eval design
 
-I made the eval set a precondition of funding: built before the system, then frozen. Roughly 1,200
+The eval set was a precondition of funding: built before the system, then frozen. Roughly 1,200
 historical cases, stratified by service line, policy complexity and final disposition, each
 adjudicated by two clinical reviewers with a third resolving disagreement. Building it took weeks
 and it was the single highest-value artifact in the programme. Most of those weeks went on
-negotiating clinical reviewer time with the plan's medical directors, which I did myself. An eval
-set assembled by engineers is an eval set nurses do not accept.
+negotiating clinical reviewer time with the plan's medical directors directly. An eval set assembled
+by engineers is an eval set nurses do not accept.
 
-| Metric                             | What it measures                                                                  | Why it is the one we watched                                                                                                                                |
+| Metric                             | What it measures                                                                  | Why it is the one watched                                                                                                                                   |
 | ---------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Citation accuracy                  | Share of asserted citations that resolve to a span genuinely supporting the claim | The trust metric. Nurses stop clicking through once this dips, and once they stop clicking through the tool is a liability.                                 |
 | Criteria-coverage recall           | Share of policy criteria in the applicable set that the system evaluated at all   | Catches silent omission. A worksheet that skips criterion 4 looks clean and is wrong.                                                                       |
 | Determination agreement            | Agreement with the clinical gold standard on met / not met / insufficient         | Reported per criterion, never as one headline accuracy number.                                                                                              |
-| Abstention calibration             | On cases where the record is genuinely insufficient, does the system abstain      | Measures the behaviour we actually want. Tracked against over-abstention, which just moves work.                                                            |
+| Abstention calibration             | On cases where the record is genuinely insufficient, does the system abstain      | Measures the behaviour the design actually wants. Tracked against over-abstention, which just moves work.                                                   |
 | Pend-reason specificity            | Share of pend requests naming the exact missing element and document type         | Directly drove the turnaround gain.                                                                                                                         |
 | Nurse override rate and reason mix | How often reviewers disagree and why                                              | Our real production signal. Rising overrides in one service line means policy drift or extraction drift, and it shows up before any aggregate metric moves. |
 | Cohort-differential abstention     | Abstention rate spread across member cohorts                                      | Fairness control.                                                                                                                                           |
 | Time to decision, by percentile    | p50 and p90 turnaround                                                            | p90 is the honest number. A good median with a terrible tail is still a patient waiting.                                                                    |
 
-Two things about measurement I would insist on anywhere. Report the tail, not the median, because
+Two things about measurement worth insisting on anywhere. Report the tail, not the median, because
 the median hides the cases that generate complaints and appeals. And baseline against the real
 pre-AI process, measured the same way, on the same mix of service lines. Comparing a new system's
 clean cases against an old system's everything is how programmes claim wins they did not earn.
@@ -359,34 +390,34 @@ clean cases against an old system's everything is how programmes claim wins they
 - Part of the **25+ GenAI capabilities** taken to production under the Responsible AI approval path
   that cut time-to-approval from 12 weeks to 3.
 
-## What I learned
+## Lessons learned
 
 **Retrieval quality decided this, not the model.** Chunking policy on criteria boundaries and
-pinning policy versions moved determination agreement more than any model swap we tried. Teams
+pinning policy versions moved determination agreement more than any model swap tried. Teams
 reflexively reach for a bigger model when the real problem is that criterion 3 was split across two
 chunks.
 
-**Abstention is a feature you have to sell.** Engineers see "insufficient evidence" as a miss.
+**Abstention is a feature that has to be sold.** Engineers see "insufficient evidence" as a miss.
 Nurses see it as the system being honest. Once reviewers learned the system would say when it did
 not know, they started trusting the cases where it did say something. Trust came from abstention and
 citations, not from an accuracy figure in a deck.
 
-**The pend loop was the real bottleneck and nobody had instrumented it.** We went in expecting to
-speed up review time and found most of the 5 days sitting in pend-and-reask. Instrument the process
-before you design the solution, or you will optimize the part that was already fine.
+**The pend loop was the real bottleneck and nobody had instrumented it.** The programme went in
+expecting to speed up review time and found most of the 5 days sitting in pend-and-reask. Instrument
+the process before designing the solution, or the part that was already fine gets optimized.
 
-**I scoped the auto-approval list too wide at first and pulled it back.** My opening proposal
+**The auto-approval list was scoped too wide at first and pulled back.** The opening proposal
 included a service line the plan's clinical leadership said had a soft criterion set. They were
-right and I was wrong. I cut it, and then made written clinical sign-off a condition of adding any
-service line to that list. It slowed the auto path down considerably and it was the right trade.
+right. It was cut, and written clinical sign-off became a condition of adding any service line to
+that list. It slowed the auto path down considerably and it was the right trade.
 
 **Fax is not a legacy footnote.** A meaningful share of volume arrived as scanned images of varying
 quality. OCR and document classification quality set the ceiling on everything downstream. It is
 unglamorous work and it was load-bearing.
 
 **Standards work and AI work have to be funded together.** Da Vinci CRD stops unnecessary requests
-and DTR stops incomplete ones. Without them you are using AI to review a pile that should have been
-smaller. The combination is what produced the result; the AI alone would have produced a demo.
+and DTR stops incomplete ones. Without them, AI is reviewing a pile that should have been smaller.
+The combination is what produced the result; the AI alone would have produced a demo.
 
 **The compliance team became the strongest ally, once citations existed.** The initial reaction to
 an AI prior auth project was, reasonably, alarm. What changed the conversation was showing that the
@@ -404,4 +435,4 @@ auditability, not with throughput.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

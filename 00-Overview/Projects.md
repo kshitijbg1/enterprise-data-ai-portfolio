@@ -1,12 +1,12 @@
 # Agents Are a Tool, Not a Strategy
 
-**Most of the production AI value I have shipped in healthcare came from constrained extraction and
-grounded retrieval, not from autonomous agents. This folder maps where autonomy actually pays.**
+**Most production AI value shipped in healthcare came from constrained extraction and grounded
+retrieval, not from autonomous agents. This folder maps where autonomy actually pays.**
 
-Both halves of this are mine. I led the org-wide rollout of agentic coding inside a secure SDLC to
-1,200 engineers, wrote the four-part test below that I now apply in every design review, and built
-the reference agents in this folder myself — sandboxed, on synthetic data, on my own time. Writing
-them is how I learned which of the patterns I was approving actually hold up.
+Both halves of this are first-hand. Led the org-wide rollout of agentic coding inside a secure SDLC
+to 1,200 engineers, wrote the four-part test below now applied in every design review, and built the
+reference agents in this folder — sandboxed, on synthetic data, on personal time. Writing them is how
+the patterns under approval were pressure-tested for which actually hold up.
 
 The honest version of the last three years looks like this. The prior authorization workflow that
 cut turnaround from 5 days to 24 hours was a tightly scoped extraction and rules pipeline with a
@@ -18,46 +18,46 @@ why they passed review and stayed up.
 So where do agents earn their cost? When the sequence of steps genuinely cannot be known in advance,
 when the task has a cheap and reliable verifier, and when a wrong answer is caught before it reaches
 anyone. That is a real set, and it is smaller than the market claims. The one place it paid at scale
-for me was software engineering, where the test suite is the verifier and code review is the gate.
+was software engineering, where the test suite is the verifier and code review is the gate.
 
 The result, in practice: driving org-wide adoption of agentic coding tools inside a secure SDLC with
 automated governance gates lifted engineering throughput **45%** and cut defect escape rate **30%**
 across **1,200 engineers**. That worked because the reward signal was already there. Most enterprise
 workflows do not have one, and that absence is the real blocker — not model capability.
 
-> **Provenance.** The 45% / 30% / 1,200-engineer numbers are career outcomes from my current role.
+> **Provenance.** The 45% / 30% / 1,200-engineer numbers are career outcomes from the current role.
 > Everything in this folder is independent work: pattern sketches and reference builds on synthetic
 > data and public standards, with no client systems, proprietary code, or PHI. See
 > [`../docs/data-provenance.md`](../docs/data-provenance.md).
 
-## The four-part test I apply
+## The four-part test
 
 ```mermaid
 flowchart TB
-  G["My four-part test: complexity · value · viability · cost of error"]
+  G["Four-part test: complexity · value · viability · cost of error"]
   G --> F["Foundational patterns<br/>structured output · grounded RAG · ReAct · multi-tool · memory · human approval"]
   F --> A["Advanced patterns<br/>cost-aware routing · event triggers · multi-agent debate · self-reflection"]
   A --> B["Reference builds<br/>research system · coding agents · browser agent"]
   B --> V["Ships only with a verifier, a reviewer or a rollback"]
 ```
 
-Before I approve an agentic design it has to clear four questions. **Complexity:** is the step
-sequence genuinely unknown ahead of time, or is it knowable and you should just write the pipeline?
+Before an agentic design is approved it has to clear four questions. **Complexity:** is the step
+sequence genuinely unknown ahead of time, or is it knowable and a pipeline should just be written?
 **Value:** does the outcome justify 10-100x the token cost and 10x the latency of a single call, or
 is it a $0.02 answer wrapped in a $2.00 loop? **Viability:** is the model actually good at this task
 shape, or is the agent papering over a bad retrieval index? **Cost of error:** is there a verifier,
 a reviewer, or a rollback?
 
-Three of the four are usually fine. The fourth is where I kill proposals, including two of my own.
-With no verifier you do not have an agent — you have an unbounded generator in front of a production
-system, which in a HIPAA-regulated estate is a control failure, not a design preference.
+Three of the four are usually fine. The fourth is where proposals get killed, including two of the
+author's own. With no verifier there is no agent — only an unbounded generator in front of a
+production system, which in a HIPAA-regulated estate is a control failure, not a design preference.
 
 ## What these builds are not
 
-Not benchmarks, and none of the numbers are claims about model quality. Not production code — I
-built them sandboxed on synthetic data, with least-privilege credentials, allowlisted actions and
-capped spend. Not clinical tools; nothing here is validated for clinical decision support. I keep
-framework talk generic on purpose: the pattern is the durable part, the SDK is not.
+Not benchmarks, and none of the numbers are claims about model quality. Not production code — they
+were built sandboxed on synthetic data, with least-privilege credentials, allowlisted actions and
+capped spend. Not clinical tools; nothing here is validated for clinical decision support. Framework
+talk is kept generic on purpose: the pattern is the durable part, the SDK is not.
 
 ## What is in this folder
 
@@ -80,5 +80,5 @@ framework talk generic on purpose: the pattern is the durable part, the SDK is n
 
 ---
 
-_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards. My
-own perspectives and independent work, not those of any employer or client._
+_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards.
+Independent perspectives and work, not those of any employer or client._

@@ -1,28 +1,36 @@
 # Four Patterns for When the First Use Case Works
 
-**These four are the ones I reached for after a pattern was in production and the problem had
-changed from "does it work" to "what does it cost" and "how do I know it is still right".**
+**These four come after a pattern is in production and the problem has changed from "does it work"
+to "what does it cost" and "how to know it is still right".**
+
+**Challenge** — Control cost and quality on an AI platform once the first use case ships and the second and third land on the same gateway.
+
+**Industry problem** — Mixed healthcare AI traffic sends trivial lookups and hard coverage determinations to the same model, spend grows faster than value, and generative quality drifts with no signal until a user complains.
+
+**Approach** — Classify and route each request to the cheapest tier that passes its eval bar, trigger work on events rather than schedules, and stack deterministic-first critics with scheduled auto-evaluation; reserve debate for the rare genuinely contested case.
+
+**Standard pattern** — Routing, cost and spend caps, event-triggered orchestration, evaluator-optimizer self-reflection, and multi-agent debate (built and rejected).
+
+**Outcome** — Token budgeting, model tiering and routing, GPU right-sizing and per-use-case unit-cost reporting cut AI platform run-rate 40%, roughly $400K a year, with no change to the quality SLA. (career outcome)
 
 The [six foundational patterns](foundational-patterns.md) get a capability live. Then the bill
 arrives, the second and third use cases land on the same platform, and quality starts drifting
-without anyone noticing. Cost-aware routing and event triggers are what I built for the first
-problem. Self-reflection is what I built for the second. Multi-agent debate is mostly a distraction,
-and I will make that case rather than skip it, because I built the thing and measured it before I
-decided that.
+without anyone noticing. Cost-aware routing and event triggers address the first problem.
+Self-reflection addresses the second. Multi-agent debate is mostly a distraction — a case made here
+rather than skipped, because the thing was built and measured before that verdict was reached.
 
-> **Provenance.** The AI FinOps outcome below is a career outcome from my current role. The builds
-> and sketches here are independent reference work on synthetic data and public standards. No client
-> systems, proprietary code, or PHI. Where a build runs on Claude I default to the current
+> **Provenance.** The AI FinOps outcome below is a career outcome from a current enterprise role. The
+> builds and sketches here are independent reference work on synthetic data and public standards. No
+> client systems, proprietary code, or PHI. Where a build runs on Claude the default is the current
 > generation; the published Anthropic list prices quoted are as of October 2026 and will move.
 
-Two of these four came out of a bill rather than a whiteboard. I own AI FinOps accountability for
-the platform — the budget, the unit-cost reporting, and the quarterly number I take to the executive
-committee — and the router in section 1 exists because run-rate was growing faster than the value it
-bought. I wrote the routing sketch below to work the logic out, measured it per request class, and
-then put the measured version into the production gateway. Debate in section 3 is the opposite
-story: I built it because it kept being proposed to me, measured it against the alternative, and
-decided against it. Both verdicts are tested rather than assumed, which is the only reason I am
-comfortable stating them this plainly.
+Two of these four came out of a bill rather than a whiteboard. AI FinOps accountability for the
+platform — the budget, the unit-cost reporting, and the quarterly number taken to the executive
+committee — is where the router in section 1 comes from: run-rate was growing faster than the value
+it bought. The routing sketch below worked the logic out, measured per request class, and the
+measured version then went into the production gateway. Debate in section 3 is the opposite story:
+built because it kept being proposed, measured against the alternative, and decided against. Both
+verdicts are tested rather than assumed, which is the only reason to state them this plainly.
 
 ---
 
@@ -30,47 +38,50 @@ comfortable stating them this plainly.
 
 ### The problem
 
-I shipped the first platform the default way: every request to the best model we had. That is
-correct for exactly one week — while you are proving the thing works — and wrong forever after. A
+> **Pattern — Cost-aware routing:** A cheap classifier sends each request to the lowest tier that clears its eval bar, with escalation on low confidence and a hard spend cap ahead of everything.
+
+The first platform shipped the default way: every request to the best model available. That is
+correct for exactly one week — while the thing is being proven — and wrong forever after. A
 "what is my copay" lookup and a complex multi-criteria coverage determination are not the same
 workload, and paying frontier prices for the first one subsidises nothing.
 
 The waste is structural, not incidental. In a mixed workload most requests are easy. Run all of a
 mostly-simple traffic mix on the top tier and most of the spend buys capability nobody is using.
-That is what the unit-cost report showed me once there was a unit-cost report, and it is the thing I
-had no visibility into for longer than I would like.
+That is what the unit-cost report showed once there was a unit-cost report — a thing left invisible
+for longer than it should have been.
 
-The result, in practice: the AI FinOps governance I instituted — token budgeting, model tiering and
+The result, in practice: the AI FinOps governance instituted — token budgeting, model tiering and
 routing, GPU right-sizing, and per-use-case unit-cost reporting across AWS and Azure — cut AI
 platform run-rate cost **40%, roughly $400K a year**, with no change to the quality SLA. Routing was
-the largest single lever in that, but the unit-cost reporting is what made any of it possible. I
-could not have argued for a routing table, or defended the quality tradeoff to a business owner,
-without per-use-case numbers in front of both of us.
+the largest single lever in that, but the unit-cost reporting is what made any of it possible.
+Arguing for a routing table, or defending the quality tradeoff to a business owner, is impossible
+without per-use-case numbers in front of both parties.
 
 ### The design
 
-I built the routing logic as four steps, and the order is the design.
+The routing logic is four steps, and the order is the design.
 
 **Step 1 — classify request complexity, cheaply.** A small, fast classifier assigns the request to a
-complexity class. I use the cheapest model available for this, or a trained classifier where traffic
-is stable enough. The rule I hold to: the classifier must be an order of magnitude cheaper than the
+complexity class — the cheapest model available, or a trained classifier where traffic
+is stable enough. The rule: the classifier must be an order of magnitude cheaper than the
 decision it is making, or the cost has moved rather than gone.
 
-**Step 2 — route to the cheapest model that passes the eval bar for that class.** I made the routing
-table an output of measurement rather than an opinion, because my first attempt was an opinion and
-it was wrong. Define a quality bar per class, run every candidate tier against that class's eval
+**Step 2 — route to the cheapest model that passes the eval bar for that class.** The routing
+table is an output of measurement rather than an opinion; a first attempt by opinion was wrong.
+Define a quality bar per class, run every candidate tier against that class's eval
 set, route to the cheapest tier that clears the bar. Nobody picks a model and hopes.
 
-**Step 3 — escalate on low confidence.** The router can be wrong, and I would not run one without an
-escalation path. A cheap tier that returns low confidence, fails output validation, or abstains goes
-to the next tier up. Escalation is what makes the router safe to be aggressive with, because the
-downside of a misroute becomes a retry rather than a bad answer. It is not free — an escalation rate
-in the low teens is normal, and it belongs in the cost model from the start.
+**Step 3 — escalate on low confidence.** The router can be wrong, and running one without an
+escalation path is not worth doing. A cheap tier that returns low confidence, fails output
+validation, or abstains goes to the next tier up. Escalation is what makes the router safe to be
+aggressive with, because the downside of a misroute becomes a retry rather than a bad answer. It is
+not free — an escalation rate in the low teens is normal, and it belongs in the cost model from the
+start.
 
-**Step 4 — cap spend per use case.** A hard daily and monthly ceiling per use case. I put the cap at
+**Step 4 — cap spend per use case.** A hard daily and monthly ceiling per use case. The cap sits at
 the gateway rather than inside each use case's code, because a cap a team can edit is not a cap.
 Each one needs a defined behaviour on breach: degrade to a cheaper tier, queue, or refuse with a
-clear error. This is the only control that survives a bug in my own retry logic, and it is what
+clear error. This is the only control that survives a bug in the retry logic, and it is what
 turns a runaway loop into an alert instead of an invoice.
 
 ```mermaid
@@ -135,7 +146,7 @@ def route(request, use_case):
     return out.with_flag("escalation_exhausted")
 ```
 
-**The levers I work in order — and model choice is not first.** Tiering gets the attention. It was
+**The levers, in order — and model choice is not first.** Tiering gets the attention. It was
 not where most of the early saving came from:
 
 | Lever                        | Typical effect                          | Why it comes first                                                                |
@@ -148,14 +159,15 @@ not where most of the early saving came from:
 | **Model tiering**            | Significant, but has a quality tradeoff | Do this after the free wins, with evals per class                                 |
 
 Caching is model-scoped, so a cascade across three models forfeits cache reuse between them. That is
-a real cost most routing analyses omit, mine included, until the cache hit rate dropped and I went
-looking. I have since had the top model at lower reasoning effort, with one cache namespace, beat a
-three-tier cascade outright. Measure that before building the cascade.
+a real cost most routing analyses omit — this one included, until the cache hit rate dropped and the
+cause surfaced. The top model at lower reasoning effort, with one cache namespace, has since beaten
+a three-tier cascade outright. Measure that before building the cascade.
 
 **Measure cost per completed task, not cost per call.** A cheap model that needs three more agent
 steps, or that escalates 40% of the time, is not cheap. This single metric correction changes which
-routing table wins more often than any other analysis I have run.
+routing table wins more often than any other analysis here.
 
+<!--
 > 🖼 **Figure 1 — The same traffic, routed and unrouted.** _(image to generate)_
 >
 > - **Type:** animation (GIF/MP4)
@@ -179,6 +191,7 @@ routing table wins more often than any other analysis I have run.
 >   seconds, looping.
 > - **File:** `images/cost-aware-routing.gif`
 > - **Size:** 1600×900
+-->
 
 ### Failure modes
 
@@ -207,15 +220,16 @@ routing table wins more often than any other analysis I have run.
 ### Healthcare example
 
 A member services and clinical assistant platform with five use cases on one gateway, which is the
-shape I ran this on. Benefit lookups and conversation summarisation go to the cheapest tier.
+shape this ran on. Benefit lookups and conversation summarisation go to the cheapest tier.
 Schema-constrained extraction from clinical notes runs mid-tier. Coverage determinations with cited
 criteria run on the top tier with no option to route down, because the output feeds a clinician
-decision and I would not trade quality there for cost at any ratio. Every call is metered to a use
+decision and quality there is not worth trading for cost at any ratio. Every call is metered to a use
 case and a complexity class, and the weekly report shows cost per completed task per use case — that
 report is what makes the conversation with a business owner possible at all, and it is the artifact
-I would build first. Nightly HEDIS care-gap scoring across the synthetic population goes through
+to build first. Nightly HEDIS care-gap scoring across the synthetic population goes through
 batch, because nothing about it is latency-sensitive.
 
+<!--
 > 🖼 **Figure 2 — The weekly unit-cost report.** _(image to generate)_
 >
 > - **Type:** dashboard mock
@@ -236,6 +250,7 @@ batch, because nothing about it is latency-sensitive.
 >   white space, legible at 1600px wide, light background, no vendor logos, no real currency totals.
 > - **File:** `images/unit-cost-report-mock.png`
 > - **Size:** 1600×1000
+-->
 
 See [AI FinOps](../../00-Overview/AIFinOps.md) for the governance model around this.
 
@@ -246,15 +261,17 @@ See [AI FinOps](../../00-Overview/AIFinOps.md) for the governance model around t
 ### The problem
 
 Most enterprise AI work gets framed as a request-response interaction, because that is how demos
-work. Most of the value I have shipped is reactive: a claim lands, a document arrives, a lab result
+work. Most of the value shipped here is reactive: a claim lands, a document arrives, a lab result
 posts, a provider record changes. Polling for those is wasteful and slow. A nightly batch is simple
-and sometimes right, and I have chosen it more than once, but it puts a floor of hours on anything
-time-sensitive.
+and sometimes right, and has been the choice here more than once, but it puts a floor of hours on
+anything time-sensitive.
 
 ### The design
 
 The agent is the easy part. The event plumbing is where this pattern lives or dies, and it is where
-I spend the design review.
+the design review goes.
+
+> **Pattern — Event-triggered orchestration:** A filter, idempotency on a business key, rate limiting, a dead-letter queue and a spend cap on the trigger are what separate a reactive agent from an event storm with an uncapped model behind it.
 
 ```mermaid
 flowchart LR
@@ -277,14 +294,14 @@ flowchart LR
   class S,H,X,Y out
 ```
 
-**Five things I will not sign off without:**
+**Five things no design ships without:**
 
-1. **Idempotency on a business key**, not a message ID. The same claim will be delivered twice. I
-   have paid for this one: dedupe on the Kafka offset and you run the agent twice on the same claim
-   and produce two contradictory outputs, which is worse than failing. Key on claim ID plus version.
+1. **Idempotency on a business key**, not a message ID. The same claim will be delivered twice. This
+   one has a scar: dedupe on the Kafka offset and the agent runs twice on the same claim
+   and produces two contradictory outputs, which is worse than failing. Key on claim ID plus version.
 2. **A filter before the queue.** Most events should not trigger an agent. Decide cheaply and
    deterministically, and count what was dropped — the drop rate is the earliest signal that the
-   trigger is mis-specified, and it is the number I ask for first.
+   trigger is mis-specified, and it is the first number to ask for.
 3. **Rate limiting with a defined backpressure behaviour.** A source system replaying a day of
    events is not a hypothetical. Decide now whether you shed, queue, or degrade.
 4. **A dead letter queue someone actually reads.** An event-triggered agent fails silently by
@@ -292,7 +309,7 @@ flowchart LR
 5. **A spend cap on the trigger itself.** An event storm with an uncapped agent behind it is the
    single most expensive failure mode in this entire document.
 
-**Latency class drives the design.** It is the first question I ask of an event-driven proposal,
+**Latency class drives the design.** It is the first question to ask of an event-driven proposal,
 because it determines everything downstream and teams usually have not decided:
 
 | Class          | Target  | Design                                                             |
@@ -302,7 +319,7 @@ because it determines everything downstream and teams usually have not decided:
 | Scheduled      | Hours   | Batch API, 50% cheaper, no reason not to                           |
 
 Do not build a real-time agent for a near-real-time problem. The cost difference is large and the
-value difference is usually zero. I have reclassified more designs down a row than up one.
+value difference is usually zero. More designs get reclassified down a row than up one.
 
 ### Failure modes
 
@@ -334,9 +351,9 @@ documents drop here, because they relate to already-decided cases. Surviving eve
 document hash plus case ID, then an agent extracts the clinical criteria addressed, matches them
 against the open request's unmet criteria, and either advances the case or posts a structured note
 to the clinician queue. Near-real-time class, minutes not seconds, with a step cap of six, a
-per-case spend cap, and a dead letter queue reviewed daily. What surprised me here is that the
+per-case spend cap, and a dead letter queue reviewed daily. The surprise here is that the
 filter, not the agent, is the thing that makes it work: getting the drop rate right is what keeps
-the cost sane, and I spent more time on the filter predicate than on the extraction prompt.
+the cost sane, and the filter predicate took more time than the extraction prompt.
 
 ---
 
@@ -350,11 +367,11 @@ that errors are uncorrelated and the disagreement surfaces them.
 
 ### Be honest: this is usually not worth it
 
-I will say the uncomfortable part first, because every write-up of this pattern buries it. This is a
-verdict I tested rather than assumed. I built the appeals-review debate described at the end of this
-section, ran it head to head against a single pass with self-reflection on the same task set, and
-the debate version cost several times more without clearly winning. I have turned the pattern down
-since on that basis, and I would turn it down again.
+The uncomfortable part first, because every write-up of this pattern buries it. This is a
+verdict tested rather than assumed. The appeals-review debate described at the end of this
+section was built and run head to head against a single pass with self-reflection on the same task
+set, and the debate version cost several times more without clearly winning. The pattern has been
+turned down since on that basis, and would be again.
 
 Debate costs 5-10x a single pass. The agents are usually the same model with different prompts,
 which means their errors are substantially correlated — if the model has a blind spot, both debaters
@@ -363,7 +380,7 @@ is also the same model, so it shares the blind spot too. And debate converges on
 _persuasive_ position, not the most correct one, which is actively harmful when the correct answer
 is "the evidence does not support a conclusion".
 
-Before reaching for debate, I work these in order. One of them has solved it every time so far:
+Before reaching for debate, work these in order. One of them has solved it every time so far:
 
 1. **Better retrieval.** Most "the model was wrong" cases are "the model did not have the document".
 2. **Self-reflection with an external check** (pattern 4 below) at roughly 2x cost instead of 8x.
@@ -373,7 +390,7 @@ Before reaching for debate, I work these in order. One of them has solved it eve
 
 ### When it does earn its cost
 
-Three conditions, and all three have to hold. I have never had a candidate clear all three:
+Three conditions, and all three have to hold. No candidate has ever cleared all three:
 
 - **The question is genuinely contested** — reasonable experts disagree, and there is no retrievable
   ground truth. A coverage determination where the policy language is ambiguous qualifies. "What is
@@ -385,7 +402,7 @@ Three conditions, and all three have to hold. I have never had a candidate clear
   independent. One arguing from the plan policy and one arguing from the clinical literature are.
 
 The independence requirement is the hard one and it is what makes or breaks the pattern. Without
-real independence you are buying noise at 8x, and that is exactly what my measurement showed.
+real independence you are buying noise at 8x, and that is exactly what the measurement showed.
 
 ### The design
 
@@ -448,11 +465,11 @@ criteria. Each must cite spans. A judge scores against four stated criteria. The
 recommendation, the strongest counter-argument, and a confidence that escalates to a medical
 director on a tie — which, on ambiguous policy language, is the common outcome and the honest one.
 
-I built this to understand the pattern and I would not put it in front of a real appeal. For real
+This was built to understand the pattern, not to put in front of a real appeal. For real
 appeals the pattern that belongs there is
 [human-in-loop approval](foundational-patterns.md#6-human-in-loop-approval-agent) with good evidence
-presentation, and it costs a fraction as much. That is the judgement I reached by building both and
-comparing them, which is the only way I would want to reach it.
+presentation, and it costs a fraction as much. That judgement came from building both and
+comparing them, which is the only sound way to reach it.
 
 ---
 
@@ -462,13 +479,15 @@ comparing them, which is the only way I would want to reach it.
 
 An agent produces an output and has no idea whether it is any good. In a pipeline a test catches
 that. In a generative step there is nothing — the output ships at whatever quality it happened to
-land on, and the first I hear about it is from a user. That asymmetry is what pushed me to build
+land on, and the first signal is a user complaint. That asymmetry is the reason to build
 critics into the generative steps rather than around them.
 
 ### The design
 
+> **Pattern — Evaluator-optimizer:** A critique-and-revise loop is only as good as the cheapest critic that can detect the failure that matters — deterministic checks first, an LLM judge last.
+
 Reflection is a critique-and-revise loop, and its value is entirely determined by what the critic
-can actually check. This is the hierarchy I rank critics by, and it runs from "always worth it" to
+can actually check. The hierarchy that ranks critics runs from "always worth it" to
 "mostly theatre":
 
 | Critic type                  | Example                                                                       | Reliability                             | Cost        |
@@ -478,10 +497,10 @@ can actually check. This is the hierarchy I rank critics by, and it runs from "a
 | **Rubric-based LLM judge**   | Scored against explicit stated criteria                                       | Moderate; needs its own calibration     | Moderate    |
 | **Open-ended self-critique** | "Review your answer and improve it"                                           | Low. Shares the generator's blind spot. | Moderate    |
 
-The design rule falls straight out of that table, and it is the one I enforce: **use the cheapest
+The design rule falls straight out of that table: **use the cheapest
 critic that can actually detect the failure you care about, and stack them in that order.**
 Deterministic checks first, because they are free and they catch the embarrassing failures.
-Open-ended self-critique last, and on most of my builds it never arrives.
+Open-ended self-critique last, and on most builds it never arrives.
 
 ```mermaid
 flowchart LR
@@ -531,13 +550,13 @@ def reflect(task, max_rounds=2):
     return out.with_flag("unresolved", failures)
 ```
 
-Three things in that loop that I put there for a reason:
+Three things in that loop are there for a reason:
 
 - **The critique must be actionable.** "This could be clearer" produces a reworded answer with the
-  same error. "Criterion 3 is asserted without a citation" produces a fix. I had to constrain the
-  critic's output schema to get the second shape reliably.
-- **Cap the rounds at two, and detect non-improvement.** I added the non-improvement check after
-  watching a loop oscillate between two wrong answers until the budget stopped it. Reflection has
+  same error. "Criterion 3 is asserted without a citation" produces a fix. Getting the second shape
+  reliably needed the critic's output schema constrained.
+- **Cap the rounds at two, and detect non-improvement.** The non-improvement check was added after
+  a loop oscillated between two wrong answers until the budget stopped it. Reflection has
   sharply diminishing returns and no instinct for when to quit.
 - **An unresolved output ships flagged, not silently.** The flag is the point: it is the signal that
   routes the item to a human.
@@ -546,8 +565,8 @@ Three things in that loop that I put there for a reason:
 that is what made the quality monitoring affordable. Run the critic offline over a sample of
 production outputs, on a schedule, and the in-line gate becomes a drift detector — a prompt change,
 a model update, a corpus that went stale, caught before a user reports it. The same rubric that
-gates one output becomes a daily metric with a trend line, and that trend line is what I take to the
-governance review I chair.
+gates one output becomes a daily metric with a trend line, and that trend line is what goes to the
+governance review.
 
 ### Failure modes
 
@@ -590,10 +609,10 @@ team.
 
 ---
 
-## What I would actually build first
+## What to build first
 
-This is the order I would spend effort in, past the first use case, and it is the order I spent it
-in on the platform:
+This is the order worth spending effort in, past the first use case, and it is the order it was
+spent in on the platform:
 
 1. **Unit-cost reporting per use case.** Not a pattern, a prerequisite. You cannot route or cap
    anything you are not metering.
@@ -607,4 +626,4 @@ Debate is last, and on most platforms it never arrives. That is the right outcom
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../../00-Overview/README.md). Built on synthetic data and
-public standards. My own perspectives and independent work, not those of any employer or client._
+public standards. Independent perspectives and work, not those of any employer or client._

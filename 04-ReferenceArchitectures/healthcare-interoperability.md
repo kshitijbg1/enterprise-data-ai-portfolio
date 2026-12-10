@@ -4,7 +4,17 @@
 and a terrible data model. The architecture that works keeps both at the boundary and runs a
 canonical model in between.**
 
-Every payer and provider I have worked with has the same shape of problem. Inbound data arrives in
+**Challenge** — Inbound data arrives in four or five incompatible paradigms — X12, HL7v2, flat files, FHIR — each with its own identifiers, code systems and idea of what a date means.
+
+**Industry problem** — Standardising on any one wire format either buries analytics in deeply nested resources or loses the fields only another format carries, so payers and providers run perpetual reconciliation instead of one source of truth.
+
+**Approach** — Keep FHIR and X12 as interface shapes at the boundary and run a canonical relational model in the lakehouse that analysts and models work against.
+
+**Standard pattern** — FHIR facade and canonical model: EDI X12 and FHIR at the edge, a canonical relational store in the middle, with a terminology service and master patient index underneath.
+
+**Outcome** — FHIR-based interoperability pipelines lifted reporting accuracy 25% and eliminated 140 hours a month of manual reconciliation across 22 source systems for a 3M-member payer (career outcome).
+
+Every payer and provider has the same shape of problem. Inbound data arrives in
 four or five incompatible paradigms: X12 transaction sets for claims and eligibility, HL7v2 messages
 from clinical systems, flat files over SFTP from everything old, FHIR resources from newer partners
 and from the CMS mandates. Each one has its own identifiers, its own code systems, its own idea of
@@ -17,6 +27,10 @@ interface shapes on the way in and on the way out. Analysts and models work agai
 layer. External partners and regulators get FHIR. Trading partners get X12. The translation is a
 maintained asset, not an incident.
 
+> **Pattern — FHIR facade over a canonical model:** Standards live at the boundary — FHIR for
+> partners and regulators, X12 for trading partners — while a canonical relational model is the one
+> analytical source of truth in between.
+
 The result, in practice: enterprise data models, standardized integration patterns and FHIR-based
 interoperability pipelines lifted reporting accuracy **25%** and eliminated **140 hours per month**
 of manual reconciliation, on a platform unifying **22 source systems** and **30TB** of claims and
@@ -26,14 +40,15 @@ clinical data for a **3M-member** payer.
 > independent reference implementation on synthetic data and public standards, with no client
 > systems, proprietary code, or PHI.
 
-I have been building these pipelines since before FHIR was a mandate — clinical and interoperability
-data repositories early in my career, then the enterprise data models and FHIR-based integration
-patterns for a 3M-member payer, where I owned the design and ran the 20-person team through five
-releases. I made the canonical-versus-FHIR-native call on that platform, wrote it up as the ADR that
-is now the enterprise standard, and defend it in design review roughly once a quarter. The
-terminology service and the MPI design below are the two things I would tell anyone to build first,
-because on two programs I built them last.
+Building these pipelines predates FHIR as a mandate — clinical and interoperability data
+repositories early on, then the enterprise data models and FHIR-based integration patterns for a
+3M-member payer, with ownership of the design and a 20-person team run through five releases. The
+canonical-versus-FHIR-native call was made on that platform, written up as the ADR that is now the
+enterprise standard, and defended in design review roughly once a quarter. The terminology service
+and the MPI design below are the two things worth building first — a lesson from two programs where
+they were built last.
 
+<!--
 > 🖼 **Figure 1 — FHIR at the edge, canonical in the middle.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -59,6 +74,7 @@ because on two programs I built them last.
 >   truth, legible at 1600px wide, light background, no vendor logos, no PHI.
 > - **File:** `images/interop-edge-and-canonical.png`
 > - **Size:** 1600×900
+-->
 
 ---
 
@@ -171,8 +187,8 @@ graph TB
 
 ## The canonical model, and why not FHIR-native
 
-This is the decision I defend most often — it has come back to my review board every year since I
-made it — so here is the reasoning in full.
+This is the decision defended most often — it has come back to the review board every year since —
+so here is the reasoning in full.
 
 **What FHIR is good at.** A well-specified, widely implemented interface. Profiles and
 implementation guides give you a shared contract with external parties. The mandates require it.
@@ -193,10 +209,10 @@ trading-partner-specific companion guides, and it is what the industry actually 
 **What X12 is bad at.** Being a data model. Nothing about looping segments, qualifier-dependent
 field meanings and composite elements survives contact with an analyst.
 
-So I chose a canonical relational model in silver, with FHIR and X12 as projections and as ingestion
-shapes. I made that call knowing it would be unpopular with the team that wanted FHIR-native, and I
-consulted them in the ADR rather than around them. The canonical entities below are the ones I
-defined.
+So the choice was a canonical relational model in silver, with FHIR and X12 as projections and as
+ingestion shapes. That call was made knowing it would be unpopular with the team that wanted
+FHIR-native, and they were consulted in the ADR rather than around. The canonical entities below are
+the ones defined for it.
 
 | Canonical entity                 | Fed by                             | Projected out as                                      |
 | -------------------------------- | ---------------------------------- | ----------------------------------------------------- |
@@ -243,17 +259,17 @@ flowchart TD
 | **270/271**     | Eligibility inquiry and response                       | Real-time latency budget, usually a few seconds. The 271 has to assemble benefit detail from a canonical model that was designed for analytics. This is where a serving cache earns its place.                                           |
 | **278**         | Prior authorization request and response               | Modelling the clinical attachment and the review state machine. Maps to Da Vinci PAS on the FHIR side, and that mapping is the least mature of the set.                                                                                  |
 
-Two rules I learned the expensive way.
+Two rules learned the expensive way.
 
 **Acknowledge at the right layer.** TA1 for envelope problems, 999 for syntax, and a business
-response for business rejections. I shipped a single "rejected" message on an early X12 gateway
+response for business rejections. An early X12 gateway shipped a single "rejected" message
 because it was simpler, and trading partner support became a standing meeting — the partner could
-not tell whether to fix the file or fix the data. I rebuilt it layered.
+not tell whether to fix the file or fix the data. It was rebuilt layered.
 
 **Keep the raw segments in bronze.** Companion guide interpretations get revised. A partner
-clarified a field eighteen months after we had mapped it, and because the raw segments were there I
-remapped and replayed instead of asking for a resend of two years of 837s. That is the second time
-replay has paid for the storage, and it is why I made raw retention a standard rather than a
+clarified a field eighteen months after it had been mapped, and because the raw segments were there
+the fix was a remap and replay instead of a resend of two years of 837s. That is the second time
+replay has paid for the storage, and it is why raw retention became a standard rather than a
 per-feed choice.
 
 ---
@@ -281,16 +297,16 @@ flowchart LR
 ```
 
 HL7v2 is not actually standardized in the way its name suggests. Every sending facility has local
-Z-segments, local code sets and a local interpretation of optional fields. I tried once to build one
-generic map and abandoned it: the engineering reality is that each interface is its own mapping
-asset with its own test corpus, and I redirected the platform's job to making the next interface
-fast rather than pretending one map fits all.
+Z-segments, local code sets and a local interpretation of optional fields. One attempt to build a
+single generic map was abandoned: the engineering reality is that each interface is its own mapping
+asset with its own test corpus, so the platform's job became making the next interface fast rather
+than pretending one map fits all.
 
 The highest-value piece of work in HL7v2 ingestion is **local-to-LOINC mapping for lab results**,
-and I was slow to see it. A sending facility's local lab code for hemoglobin A1c will not match the
-next facility's. Until both map to the same LOINC code, you cannot compute a diabetes measure across
-the population — which is how a quality program discovered its numbers were wrong rather than late.
-This is unglamorous mapping work, it needs a named owner, and it determines whether your quality
+and it is easy to see too late. A sending facility's local lab code for hemoglobin A1c will not match
+the next facility's. Until both map to the same LOINC code, a diabetes measure cannot be computed
+across the population — which is how a quality program discovered its numbers were wrong rather than
+late. This is unglamorous mapping work, it needs a named owner, and it determines whether quality
 analytics are real.
 
 ### Modernizing EHR reporting models and legacy flat-file connectivity
@@ -301,7 +317,7 @@ on top of it, landed as flat files over SFTP on a nightly schedule. These are we
 and they were designed for on-premises reporting, not for a cloud lakehouse serving models and
 self-service analytics.
 
-This is the modernization pattern I use, assembled from the 14+ modernizations I have led:
+This is the modernization pattern used here, assembled from the 14+ modernizations led:
 
 | Legacy state                                        | Target state                                                                                       | What makes it work                                                                                                                                                                       |
 | --------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -311,12 +327,12 @@ This is the modernization pattern I use, assembled from the 14+ modernizations I
 | Hand-managed SFTP credentials and scripts           | Managed gateway with key rotation, PGP handling, quarantine and alerting                           | Removes the single-person dependency that these integrations always accumulate.                                                                                                          |
 | No history beyond the current extract               | Bronze retains every extract, dated and immutable                                                  | Makes restatement and replay possible, which is what regulatory reporting needs.                                                                                                         |
 
-The hardest part is not technical, and it is the part I underestimated. The vendor's dimensional
-layer carries measure definitions the organization has reported on for years, and they will not
-always match the enterprise definition you are standardizing on. Reconciling the two numbers,
+The hardest part is not technical, and it is the part most often underestimated. The vendor's
+dimensional layer carries measure definitions the organization has reported on for years, and they
+will not always match the enterprise definition being standardized on. Reconciling the two numbers,
 deciding which is right and getting business sign-off is the critical path, and it is a business
-decision I had to escalate rather than an engineering one I could make. I budget discovery time for
-it explicitly now, because I once found it in user acceptance testing and it cost a release.
+decision to escalate rather than an engineering one to make. Discovery time for it is now budgeted
+explicitly, after a case that surfaced in user acceptance testing and cost a release.
 
 ---
 
@@ -350,16 +366,15 @@ sequenceDiagram
     FAC-->>APP: FHIR Bundle with provenance
 ```
 
-I chose the facade so the lakehouse stays the single source of truth and there is no second
-operational FHIR store to reconcile against it. The trade I accepted is latency: projecting FHIR
-resources from relational canonical tables at request time is slower than reading a native FHIR
-store, so I put the read-through serving cache in the design from the start rather than adding it as
-an optimization later.
+The facade keeps the lakehouse as the single source of truth, with no second operational FHIR store
+to reconcile against it. The accepted trade is latency: projecting FHIR resources from relational
+canonical tables at request time is slower than reading a native FHIR store, so the read-through
+serving cache was in the design from the start rather than added as an optimization later.
 
-When I would run a real FHIR server instead of a facade: if the workload is genuinely transactional
-— external parties writing resources, `$submit-data` operations, subscriptions with low-latency
-notification. Facades handle read-heavy exposure well and write-heavy exchange poorly. On most payer
-programs the mandated APIs are read-heavy, which is why the facade wins.
+When a real FHIR server beats a facade: if the workload is genuinely transactional — external
+parties writing resources, `$submit-data` operations, subscriptions with low-latency notification.
+Facades handle read-heavy exposure well and write-heavy exchange poorly. On most payer programs the
+mandated APIs are read-heavy, which is why the facade wins.
 
 ### Bulk FHIR export
 
@@ -384,8 +399,8 @@ indefinitely is a data breach waiting for a misplaced link.
 
 ## Terminology services: the layer everyone skips
 
-I have never seen a healthcare data platform fail on compute. I have twice watched one lose
-credibility over code systems, and one of those was mine.
+Healthcare data platforms do not fail on compute. They lose credibility over code systems — twice
+observed directly, one of those first-hand.
 
 ```mermaid
 graph LR
@@ -405,7 +420,7 @@ graph LR
     CS --> VAL
 ```
 
-Four requirements I treat as mandatory in any design I approve:
+Four requirements treated as mandatory in any design approved here:
 
 **Version awareness by service date.** ICD-10-CM updates annually in October. A code valid for a
 2024 service date may not exist for 2022. Validating against "current" codes silently rejects
@@ -470,7 +485,7 @@ flowchart TD
     GOLDEN --> UNMERGE["Unmerge capability<br/>every link reversible"]
 ```
 
-The design choices I made here, and would make again:
+The design choices here, and ones worth making again:
 
 **Deterministic first, and prefer it.** A deterministic match is explainable to a steward, to a
 clinician and to an auditor. Probabilistic matching is necessary for the residual, and its decisions
@@ -481,9 +496,9 @@ healthcare. A false merge joins two people's clinical histories, and the downstr
 medication list that includes someone else's allergies — is not a data quality ticket. The review
 band is where the risk gets absorbed by a human.
 
-**Every link is reversible.** You will merge wrongly. The architecture has to support unmerge with
-full propagation to everything derived from the merged record. I know the cost of getting this wrong
-precisely, because the first MPI I designed assumed merges were final, and retrofitting reversible
+**Every link is reversible.** Wrong merges will happen. The architecture has to support unmerge with
+full propagation to everything derived from the merged record. The cost of getting this wrong is
+known precisely: the first MPI built here assumed merges were final, and retrofitting reversible
 linkage was close to a rebuild of the identity layer.
 
 **Stewardship decisions become rules.** A steward resolving the same class of ambiguity for the
@@ -491,21 +506,21 @@ fortieth time is a missed automation. Their decisions feed back into the determi
 
 Provider identity is a separate and in some ways nastier problem: one clinician has an individual
 NPI, practices at several locations under several organizational NPIs, with different taxonomy codes
-and contract terms per arrangement. I started with one record per practitioner because it was
-simpler, and collapsing the arrangements destroyed exactly the information network adequacy and
-contract analytics depend on. I now resolve provider identity at the
-practitioner-location-arrangement grain from the start, and I will not approve a design that does
-not. The digital twin work that improved network adequacy forecasting accuracy **15%** was only
-possible on the finer grain.
+and contract terms per arrangement. An early approach used one record per practitioner because it
+was simpler, and collapsing the arrangements destroyed exactly the information network adequacy and
+contract analytics depend on. Provider identity is now resolved at the
+practitioner-location-arrangement grain from the start, and a design that does not is not approved.
+The digital twin work that improved network adequacy forecasting accuracy **15%** was only possible
+on the finer grain.
 
 ---
 
 ## Consent and sensitive data
 
-I enforce consent as an access-time filter, not an ingestion-time one. You ingest what you are
-permitted to ingest and you filter what you are permitted to disclose, per request, per purpose of
-use. The reasoning is simple and it settles the argument every time it comes up: consent changes,
-and data already ingested does not retroactively un-ingest.
+Consent is enforced as an access-time filter, not an ingestion-time one. Ingest what is permitted to
+ingest; filter what is permitted to disclose, per request, per purpose of use. The reasoning is
+simple and it settles the argument every time it comes up: consent changes, and data already
+ingested does not retroactively un-ingest.
 
 | Concern                      | How it is handled                                                                                                                                                        |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -516,8 +531,8 @@ and data already ingested does not retroactively un-ingest.
 | Adolescent and proxy access  | Policy-driven, age-aware and jurisdiction-aware, evaluated at request time                                                                                               |
 | Audit                        | Every disclosure recorded with requester, member, scope, purpose and timestamp                                                                                           |
 
-Sensitive-category segmentation is the part that most often gets deferred, and I have deferred it
-and regretted it. It is genuinely hard: a substance use disorder diagnosis can appear in a diagnosis
+Sensitive-category segmentation is the part that most often gets deferred — deferred and regretted
+here. It is genuinely hard: a substance use disorder diagnosis can appear in a diagnosis
 code, a medication, a lab result, a facility type, and free text in a clinical note. Tagging only
 the diagnosis field leaves the information disclosed by four other paths. Getting this right
 requires tagging at the canonical attribute level and treating any derived product as inheriting the
@@ -539,14 +554,15 @@ tag.
 | **Da Vinci PAS**            | Prior auth request and response as FHIR                                                        | FHIR-to-X12-278 translation in both directions, including the review state machine                                                |
 | **Da Vinci PDex**           | Payer data exchange, member and provider access                                                | Overlaps Patient Access; one projection layer serves both                                                                         |
 
-A practical note on sequencing, and this is the advice I now give in every discovery workshop. Teams
-start with the Patient Access API because it is the most visible, and I let one program do that
-before I knew better. The set that generates the most engineering value is prior authorization,
+A practical note on sequencing, and this is the advice now given in every discovery workshop. Teams
+start with the Patient Access API because it is the most visible, and one program did exactly that
+before the lesson landed. The set that generates the most engineering value is prior authorization,
 because it forces the canonical model, the terminology service and the UM integration to be correct,
 and it is the one with a measurable operational outcome. Prior authorization turnaround moving from
 **5 days to 24 hours** across **400K annual requests** came from that work combined with the AI
 platform, not from the API alone.
 
+<!--
 > 🖼 **Figure 2 — A prior authorization request crossing the platform.** _(animation to generate)_
 >
 > - **Type:** animation (GIF/MP4)
@@ -571,14 +587,15 @@ platform, not from the API alone.
 >   vendor logos, no PHI, no real names; synthetic content only.
 > - **File:** `images/prior-auth-request-traversal.gif`
 > - **Size:** 1600×600
+-->
 
 ---
 
 ## Design decisions and trade-offs
 
-Each row is a call I made on this architecture, and what I accepted in exchange.
+Each row is a call made on this architecture, and what was accepted in exchange.
 
-| #   | Decision                  | Options considered                                               | What I chose and why                                                                                                                                                     | What it costs                                                                                                         |
+| #   | Decision                  | Options considered                                               | What was chosen and why                                                                                                                                                  | What it costs                                                                                                         |
 | --- | ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | 1   | Storage model             | FHIR-native document store, canonical relational, both           | **Canonical relational in silver, FHIR as a projection.** Analytics at 30TB on nested resources does not work, and FHIR has no bi-temporality.                           | A mapping layer in both directions, versioned and tested. See the worked ADR in [`adr-template.md`](adr-template.md). |
 | 2   | FHIR exposure             | Full FHIR server, facade over the lakehouse                      | **Facade.** No second source of truth to reconcile; bulk export is a Spark job, which the platform is good at.                                                           | Higher read latency, mitigated by a serving cache. A genuinely write-heavy workload would need a real server.         |
@@ -586,21 +603,21 @@ Each row is a call I made on this architecture, and what I accepted in exchange.
 | 4   | Raw retention             | Parse and discard, retain raw                                    | **Retain raw files and messages in bronze, immutably.** Companion guide reinterpretation is routine; replay is the only sane answer.                                     | Storage cost, and a PHI retention obligation on raw data. Both planned for explicitly.                                |
 | 5   | Acknowledgement strategy  | Single rejection message, layered TA1/999/business               | **Layered.** A partner needs to know whether to fix the file or the data.                                                                                                | More implementation work on the edge. Cuts trading partner support load substantially.                                |
 | 6   | Terminology               | Hard-code code lists in pipelines, central terminology service   | **Central service, version aware by service date.** Code lists embedded in pipeline code drift and cannot be audited.                                                    | A service to build and own. This is the highest-ROI component in the whole architecture.                              |
-| 7   | Identity resolution       | Deterministic only, fully probabilistic, hybrid with stewardship | **Hybrid with a human review band.** A false clinical merge is a patient safety issue, not a data issue.                                                                 | Ongoing stewardship capacity. Non-negotiable in my designs.                                                           |
+| 7   | Identity resolution       | Deterministic only, fully probabilistic, hybrid with stewardship | **Hybrid with a human review band.** A false clinical merge is a patient safety issue, not a data issue.                                                                 | Ongoing stewardship capacity. Non-negotiable in these designs.                                                        |
 | 8   | Consent enforcement point | Filter at ingestion, filter at access                            | **At access, per request, with purpose of use.** Consent changes; ingested data does not retroactively un-ingest.                                                        | Every read path must consult consent, including bulk export and partner sharing.                                      |
 | 9   | HL7v2 ingestion           | Direct to canonical, through bronze                              | **Through bronze with raw message retained.** Facility-local Z-segments and code sets get reinterpreted often.                                                           | An extra hop and more storage. Pays for itself the first time a facility changes an interface without notice.         |
 | 10  | Legacy SFTP feeds         | Replace immediately, wrap and modernize incrementally            | **Wrap first with a managed gateway and arrival contracts, replace opportunistically.** The source systems are often out of your control and out of the program's scope. | Legacy feeds persist longer than anyone wants. Honest: some of them will outlive the program.                         |
 
 ---
 
-## What I would do differently
+## Lessons learned
 
 **Build the terminology service in the first sprint.** On two programs it arrived late and the
 pipelines built before it had code lists embedded in transformation code. Extracting them afterwards
 touched every pipeline.
 
-**Model provider identity at the arrangement grain from the start.** We began with one record per
-practitioner because it was simpler, and rebuilt it when network adequacy analysis needed
+**Model provider identity at the arrangement grain from the start.** An early build used one record
+per practitioner because it was simpler, and it was rebuilt when network adequacy analysis needed
 practitioner-at-location-under-contract. That rebuild touched the canonical model and every
 downstream product.
 
@@ -608,9 +625,9 @@ downstream product.
 vendor's definition of an encounter differs from the enterprise definition costs a release. It is a
 two-week discovery task if you do it up front.
 
-**Treat unmerge as a day-one requirement.** The first MPI I designed assumed merges were effectively
+**Treat unmerge as a day-one requirement.** The first MPI built here assumed merges were effectively
 permanent. Adding reversible linkage with full downstream propagation afterwards cost several times
-what designing for it would have. It is now the first thing I check in an identity design.
+what designing for it would have. It is now the first thing checked in an identity design.
 
 ---
 
@@ -628,4 +645,4 @@ what designing for it would have. It is now the first thing I check in an identi
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

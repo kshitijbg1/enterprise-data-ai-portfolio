@@ -4,32 +4,48 @@
 well-chunked documents, and the honest second option is SQL over a governed semantic layer. A graph
 earns its cost when the question is genuinely multi-hop and the relationships are the answer.**
 
-I have had this conversation dozens of times, in design reviews and in pre-sales rooms, and it
-usually starts the same way: "we think we need GraphRAG". Sometimes that is right. In healthcare it
-is right more often than in other industries, because provider networks, code hierarchies and care
-pathways are real graphs that matter. But the number of times I have seen a six-month graph build
-solve a problem that better chunking and a BM25 index would have solved in three weeks is high
-enough that I now ask the same five questions before anyone draws an ontology.
+**Challenge** — Teams ask for GraphRAG by default, when better chunking and a BM25 index would
+answer the same questions in a fraction of the time and cost.
 
-I ask them because I got this wrong myself. Early in this portfolio I approved a graph build before
-anyone had tested whether hybrid retrieval over better-chunked documents would answer the same
-questions. It took months. The questions users actually asked turned out to be one or two hops, and
-when the project closed nobody owned the ontology. We shipped the hybrid version in the end and kept
-the graph alive as maintenance, which is the worst of both outcomes. That is the cost this page
-exists to save a reader, and it is why the questions below make you justify the graph last.
+**Industry problem** — Retrieval architecture selection: choosing among SQL over a semantic layer,
+vector RAG, hybrid retrieval, and GraphRAG for enterprise question answering.
+
+**Approach** — Five ordered questions that make the graph justify itself last, with hybrid retrieval
+and a governed semantic layer as the honest defaults.
+
+**Standard pattern** — Hybrid retrieval (vector + BM25), GraphRAG, and text-to-SQL over a governed
+semantic layer, routed by question type.
+
+**Outcome** — Decision guide drawn from production sign-offs across a payer AI portfolio (reference
+design).
+
+This conversation comes up dozens of times, in design reviews and in pre-sales rooms, and it usually
+starts the same way: "we think we need GraphRAG". Sometimes that is right. In healthcare it is right
+more often than in other industries, because provider networks, code hierarchies and care pathways
+are real graphs that matter. But a six-month graph build has, too many times, solved a problem that
+better chunking and a BM25 index would have solved in three weeks — often enough that the same five
+questions now come before anyone draws an ontology.
+
+The questions come from getting this wrong firsthand. Early in this portfolio, a graph build was
+approved before anyone had tested whether hybrid retrieval over better-chunked documents would
+answer the same questions. It took months. The questions users actually asked turned out to be one
+or two hops, and when the project closed nobody owned the ontology. The hybrid version shipped in
+the end and the graph stayed alive as maintenance, which is the worst of both outcomes. That is the
+cost this page exists to save a reader, and it is why the questions below make the graph justify
+itself last.
 
 > **Provenance.** This is a consultative guide drawn from production decisions across a payer AI
 > portfolio. Clients are anonymous by design. The cost and latency figures in the comparison table
 > are **illustrative relative magnitudes** for planning conversations, not measured benchmarks.
 
-This is the guide I built out of those reviews and still use. I chair the design-review and
-solution-approval path for a multi-cloud data and AI estate, so this choice reaches me several times
-a year across payer and provider programmes, and what follows is what I have actually signed off and
-what I have refused.
+This is the guide built out of those reviews and still in use. The chair of the design-review and
+solution-approval path for a multi-cloud data and AI estate sees this choice several times a year
+across payer and provider programmes, and what follows is what has actually been signed off and what
+has been refused.
 
 ## Five questions before you pick
 
-These are the questions I ask, in this order, and the order matters more than the questions.
+These are the questions to ask, in this order, and the order matters more than the questions.
 
 **1. Is the answer in one document, or does it require joining several?** If a competent human would
 answer by finding the right page, you need good retrieval, not a graph. If they would answer by
@@ -107,15 +123,18 @@ NDC codes. BM25 nails those and dense retrieval blurs them.
 
 Hybrid is not sophisticated. It is BM25 plus dense, fused, then reranked. On the
 [prior authorization](prior-authorization.md) corpus this moved retrieval quality more than any
-embedding model change I had the team test, because a criteria lookup is half lexical and half
-semantic. If you do one thing to a healthcare RAG system, do this.
+embedding model change the team tested, because a criteria lookup is half lexical and half semantic.
+If there is one thing to do to a healthcare RAG system, do this.
+
+> **Pattern — Hybrid retrieval (vector + BM25):** Fuse BM25 for exact identifiers — codes, policy
+> numbers — with dense vectors for paraphrase, then rerank; the incremental cost over pure vector is
+> near noise and the quality gain on a code-heavy corpus is large.
 
 Two companions that matter as much as the retrieval method:
 
 - **Chunk on semantic boundaries, not token windows.** Policy criteria, measure specifications and
   coverage determinations have structure. Splitting criterion 3 across two chunks produces exactly
-  the failure you would expect. Structure-aware chunking was worth more to us than any model
-  upgrade.
+  the failure that implies. Structure-aware chunking was worth more than any model upgrade.
 - **Pin the version.** Policy, HEDIS measure year, HCC model version. Version is part of the
   retrieval key. Retrieving the current policy to reason about a March case is a correctness bug
   that looks like a model quality problem.
@@ -124,12 +143,12 @@ Two companions that matter as much as the retrieval method:
 
 A graph is worth it when the relationships carry the meaning, traversal depth is three or more or
 variable, and the questions are about structure rather than content. In healthcare these conditions
-genuinely occur, which is why I am less dismissive of GraphRAG here than I would be elsewhere.
+genuinely occur, which is why GraphRAG is less easily dismissed here than elsewhere.
 
 **Provider networks.** Network adequacy, referral patterns, affiliation hierarchies, group-to-TIN-
 to-NPI structures, which specialists are reachable within a given distance for a given product. The
 question "find a closed referral loop among providers sharing a billing identity" has no good SQL
-form and a trivial graph form. This is the clearest win in my portfolio and it is why
+form and a trivial graph form. This is the clearest win in the portfolio and it is why
 [fraud, waste and abuse](fraud-waste-abuse.md) uses graph features.
 
 **Code hierarchies and roll-ups.** ICD-10-CM chapter and category structure, SNOMED CT's poly-
@@ -146,22 +165,25 @@ join. Five hops with variable shape and temporal constraints is a traversal.
 determination, which references a value set, which is defined in a code list. Resolving the full
 criteria set for one request can require following three or four references. Flat retrieval gets the
 first document and misses the chain, and it misses it silently. This is where
-[prior authorization](prior-authorization.md) pushed hardest toward a graph. I modelled the policy
-reference structure as a graph and kept the document retrieval hybrid, which is the split I would
-recommend to most teams.
+[prior authorization](prior-authorization.md) pushed hardest toward a graph. Modelling the policy
+reference structure as a graph while keeping the document retrieval hybrid is the split worth
+recommending to most teams.
 
 **Entity resolution across source systems.** Twenty-two source systems, the same provider
-represented six ways. The resolution itself is a graph problem, and once you have built the identity
-graph you may as well use it for retrieval.
+represented six ways. The resolution itself is a graph problem, and once the identity graph exists
+it may as well be used for retrieval.
 
-The pattern that worked for us, repeatedly: **use the graph for traversal and scoping, use document
+The pattern that worked repeatedly: **use the graph for traversal and scoping, use document
 retrieval for content.** Traverse to find the relevant subgraph, pull the documents attached to
 those nodes, then run hybrid retrieval inside that scoped set. Trying to make a graph hold the text
 and answer content questions is where GraphRAG projects get expensive and disappointing.
 
+> **Pattern — GraphRAG:** Traverse the graph to scope the relevant subgraph, then run document
+> retrieval on the nodes it returns — the graph carries structure, the retriever carries content.
+
 ## When to skip retrieval entirely
 
-The most common architectural mistake I see is routing a structured question through a retriever.
+The most common architectural mistake is routing a structured question through a retriever.
 
 If the question is "how many", "what is the average", "which members", "trend over time", "by
 region" — that is SQL. Put a governed semantic layer in front of the lakehouse with defined metrics,
@@ -184,7 +206,11 @@ finding: the team asking for GraphRAG needs a semantic layer.
 
 A lot of production systems route. Classify the question first, send aggregates to SQL, send
 document questions to hybrid retrieval, send structural questions to the graph. One front door,
-three engines. That is the architecture I would default to for an enterprise payer assistant.
+three engines. That is the architecture to default to for an enterprise payer assistant.
+
+> **Pattern — Text-to-SQL over a governed semantic layer:** Send aggregate and filtered-count
+> questions to SQL against defined metrics and conformed dimensions, not a retriever, for exact,
+> reproducible, access-controlled answers.
 
 ```mermaid
 flowchart LR
@@ -206,8 +232,7 @@ scope, then retrieve for content.
 ## Cost, latency and effort comparison
 
 **These are illustrative relative magnitudes for planning conversations, not measured benchmarks.**
-Index your own corpus and measure. The ratios are what I want a reader to take away, not the
-absolute values.
+Index your own corpus and measure. The ratios are the takeaway, not the absolute values.
 
 | Dimension                    | SQL over semantic layer                                                      | Vector RAG                                          | Hybrid RAG                                              | GraphRAG                                                                                                     |
 | ---------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -226,9 +251,9 @@ reasoning calls, not by the traversal, so the variance is enormous and a 20x fig
 without trying. And hybrid's incremental cost over pure vector is close to noise while its quality
 gain on a code-heavy corpus is large, which makes it the easiest decision on the page.
 
-## How I would sequence a payer AI platform
+## How to sequence a payer AI platform
 
-Opinionated, and this is the order I have actually used.
+Opinionated, and this is the order actually used.
 
 1. **Governed semantic layer first.** It serves BI, analytics and AI. It is the highest-reuse
    investment available and it is the thing that makes every later AI use case cheaper. It is also
@@ -237,14 +262,13 @@ Opinionated, and this is the order I have actually used.
    version pinning, ACL-aware filtering from day one. This covers most document use cases.
 3. **A query router third.** Classify and dispatch. Cheap to build once the first two exist, and it
    stops users having to know which system to ask.
-4. **A graph only when a named use case justifies it**, with a named owner for the ontology. For us
+4. **A graph only when a named use case justifies it**, with a named owner for the ontology. Here
    that was provider network analysis and FWA, where the relational questions were the whole point.
    Not before, and not speculatively.
 
-The failure mode I would warn against most strongly: building the graph first because it is the most
+The failure mode to warn against most strongly: building the graph first because it is the most
 interesting problem. It is the most interesting problem. It is rarely the most valuable one, and a
-graph with no owner is a liability you will be maintaining for years. I know, because I approved
-one.
+graph with no owner is a liability to maintain for years. That lesson came from approving one.
 
 ## Related
 
@@ -258,4 +282,4 @@ one.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

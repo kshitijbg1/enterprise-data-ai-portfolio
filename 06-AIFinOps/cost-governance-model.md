@@ -4,39 +4,55 @@
 around. The same team publishing each team's unit cost every week, and letting the team own the fix,
 changes behaviour within a month.**
 
-I built the policing version first. I stood up a central cost review, wrote a spend policy, and put
-an approval step in front of new capacity requests. It failed inside a quarter, and it failed the
-way it always does: the central team I had created held the data and no authority to change the
+**Challenge** — A central FinOps function that reviews spend and asks teams to justify it becomes an
+obstacle people route around while spend keeps rising.
+
+**Industry problem** — The team that holds the cost data has no authority to change the system, and
+the teams that can change it never see the data, so a policing function slows delivery while spend
+keeps climbing.
+
+**Approach** — Make the central function own measurement, standards and tooling, and give each
+engineering team its own weekly numbers and a unit-cost target it is accountable for.
+
+**Standard pattern** — FinOps showback→chargeback: visible per-team unit economics owned by the team
+that can move them.
+
+**Outcome** — AI platform run-rate cost down 40%, roughly $400K annually, and infrastructure cost
+down 30% while absorbing 3x data volume growth (career outcome).
+
+The policing version came first. A central cost review, a spend policy, and an approval step in front
+of new capacity requests. It failed inside a quarter, and it failed the
+way it always does: the central team held the data and no authority to change the
 system, the engineering teams held the authority and never saw the data, and spend kept rising while
-everyone was technically following my process. The review turned into a meeting people prepared for
+everyone was technically following the process. The review turned into a meeting people prepared for
 rather than a number anyone acted on.
 
-So I inverted it. The central function owns the measurement, the standards and the tooling.
+So it was inverted. The central function owns the measurement, the standards and the tooling.
 Engineering teams own their numbers, see them weekly, and are accountable for a unit-cost target
-they agreed to. I also removed the approval step for routine spend, which was the part I was least
-comfortable with, and cost fell faster afterwards. The central team's job is to make the numbers
+they agreed to. Removing the approval step for routine spend — the least comfortable part — made
+cost fall faster afterwards. The central team's job is to make the numbers
 trustworthy and visible, not to approve spend.
 
-I own this operating model end to end. I wrote the tag schema and the policy-as-code that enforces
-it, designed the cost gate that runs inside the evaluation gate in CI, and chair the review where
-commitments are approved. I run the weekly report to engineering, the monthly reconciliation with
-finance, and the quarterly portfolio view. Across a 40-person organisation, four direct-report leads
-and a $12M annual budget, the only cost number I keep for myself is the portfolio total. Every other
-number on this page belongs to the team that can move it.
+This operating model is owned end to end. The tag schema and the policy-as-code that enforces
+it, the cost gate that runs inside the evaluation gate in CI, and the review where
+commitments are approved all sit in role, alongside the weekly report to engineering, the monthly
+reconciliation with finance, and the quarterly portfolio view. Across a 40-person organisation, four
+direct-report leads and a $12M annual budget, the only cost number held centrally is the portfolio
+total. Every other number on this page belongs to the team that can move it.
 
 The result, in practice: **AI platform run-rate cost down 40%, roughly $400K annually**, and
 **infrastructure cost down 30% while absorbing 3x data volume growth**, with cost accountability
 across compute, storage and orchestration held in the engineering org rather than in a central
 review board.
 
-> **Provenance.** These are career outcomes from platform and FinOps work I led. The cadences,
+> **Provenance.** These are career outcomes from platform and FinOps work. The cadences,
 > thresholds and tag schemas below are illustrative reference material.
 
 ## Showback before chargeback
 
-Both have a place, and the order matters. I got the order wrong once by opening with chargeback, and
-spent two months arguing about allocation methodology with people who had no disagreement with me
-about the cost.
+Both have a place, and the order matters. Opening with chargeback once was the wrong order, and it
+cost two months of arguing about allocation methodology with people who had no disagreement about
+the cost.
 
 |                     | Showback                                         | Chargeback                                          |
 | ------------------- | ------------------------------------------------ | --------------------------------------------------- |
@@ -59,11 +75,14 @@ friction.
 influence, you have created an adversary. Charge on drivers the team controls — request volume,
 context size, cluster configuration — as set out in [unit economics](unit-economics.md).
 
+> **Pattern — Showback → chargeback:** Start with visible per-team cost against a unit-cost target;
+> move cost onto the team's budget only once the allocation has stood uncontested for two quarters.
+
 ## Tagging and allocation standards
 
 Everything in FinOps rests on this, and it is the thing most organisations do badly. This is the
-schema I wrote. The `managed-by` and `expires` tags are in it because of orphaned resources I had to
-establish ownership of by hand, one at a time, before anyone would let me delete them.
+schema used here. The `managed-by` and `expires` tags are in it because of orphaned resources whose
+ownership had to be established by hand, one at a time, before anyone would allow a deletion.
 
 ### The minimum tag schema
 
@@ -81,8 +100,8 @@ establish ownership of by hand, one at a time, before anyone would let me delete
 ### Enforcement, because standards without enforcement are documentation
 
 - **Policy-as-code in the Terraform plan.** A plan that creates an untagged resource fails before
-  apply. I moved the check from a post-deploy report to the plan stage after watching the report
-  grow faster than anyone could clear it. This is the control that matters, because it is the only
+  apply. The check moved from a post-deploy report to the plan stage after the report
+  grew faster than anyone could clear it. This is the control that matters, because it is the only
   one that works before the cost exists.
 - **The gateway asserts `use-case-id` on every model call.** Resource tags cannot attribute a model
   call on shared infrastructure. The request-level assertion is what makes per-use-case AI cost real
@@ -94,7 +113,7 @@ establish ownership of by hand, one at a time, before anyone would let me delete
 
 ### What breaks without it
 
-Specific failures I have seen, each of which cost more to fix retroactively than tagging would have
+Specific failures observed, each of which cost more to fix retroactively than tagging would have
 cost upfront:
 
 - **Shared resources become unallocable.** A Kubernetes cluster serving eight use cases with no
@@ -114,8 +133,8 @@ tagging gap as a defect.
 
 ## Budget ownership and accountability
 
-One named owner per budget. Not a committee, not a function. I assigned every row in this table by
-name, and the row I could not delegate is the last one.
+One named owner per budget. Not a committee, not a function. Every row in this table was assigned by
+name, and the row that could not be delegated is the last one.
 
 | Budget                            | Owner                                                                  | Accountable for                                         |
 | --------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -125,7 +144,7 @@ name, and the row I could not delegate is the last one.
 | GPU warm floor and headroom       | The platform engineering lead, with the use cases that create the peak | The availability-versus-cost trade-off, made explicitly |
 | Data platform compute and storage | The data domain owners, per data product                               | Cost per 1,000 runs, cost per TB                        |
 | Commitments and reservations      | The FinOps function, with platform sign-off                            | Commitment coverage and utilisation                     |
-| Enterprise AI portfolio total     | Me, in my current role                                                 | Portfolio-level efficiency and the investment case      |
+| Enterprise AI portfolio total     | The portfolio owner, in role                                           | Portfolio-level efficiency and the investment case      |
 
 Three principles.
 
@@ -143,15 +162,15 @@ capacity classes.
 
 ## The review cadence
 
-This is the cadence I run, with the owner on every tier. The arrow that carries the weight is the
+This is the cadence run here, with the owner on every tier. The arrow that carries the weight is the
 first one.
 
 ```mermaid
 flowchart TB
     W["Weekly, 15 minutes<br/>unit cost, trend, quality, top movers<br/>owner: the use-case engineering team"]
     M["Monthly<br/>reconcile telemetry to the bill, allocation<br/>disputes, commitment coverage<br/>owner: platform and FinOps"]
-    Q["Quarterly<br/>unit cost and ROI per use case,<br/>portfolio decisions, forecast reset<br/>owner: me, with the business owners"]
-    A["Annual<br/>commitment strategy and the architecture<br/>decisions that change the cost structure<br/>owner: me, with platform sign-off"]
+    Q["Quarterly<br/>unit cost and ROI per use case,<br/>portfolio decisions, forecast reset<br/>owner: portfolio lead, with the business owners"]
+    A["Annual<br/>commitment strategy and the architecture<br/>decisions that change the cost structure<br/>owner: portfolio lead, with platform sign-off"]
 
     W --> M --> Q --> A
     W -.->|"anomaly or breach"| ESC["Same-day escalation<br/>to the owning team,<br/>not to the FinOps function"]
@@ -160,9 +179,10 @@ flowchart TB
 
 **Weekly, to the engineering team, is the one that matters.** Fifteen minutes, automated report,
 unit cost and quality side by side, top three movers with the change that caused them. This is where
-behaviour changes, and everything else I built on this page is infrastructure for it. If you take
+behaviour changes, and everything else on this page is infrastructure for it. If you take
 one thing from this page, take this.
 
+<!--
 > 🖼 **Figure 1 — Showback, then chargeback.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -182,16 +202,17 @@ one thing from this page, take this.
 >   one accent for the chargeback lane, legible at 1600px wide, light background, no vendor logos.
 > - **File:** `images/showback-to-chargeback-flow.png`
 > - **Size:** 1600×900
+-->
 
 **Monthly, platform and FinOps.** Reconcile metered telemetry to the actual bill. Review allocation
 disputes. Review the optimisation backlog and what it returned. Check commitment coverage and
 utilisation. Review the untagged-resource trend.
 
 **Quarterly, business and executive.** Unit cost and ROI per use case, portfolio decisions, forecast
-reset. This is where a use case gets more investment or gets retired, and I chair it. I report
-quarterly to an executive committee and a client governance board on AI portfolio performance, risk
+reset. This is where a use case gets more investment or gets retired, in a review chaired directly. Quarterly
+reporting to an executive committee and a client governance board covers AI portfolio performance, risk
 posture and investment decisions. The unit-cost view is the backbone of that report, and building it
-is what turned my half of that meeting from a defence of the bill into an investment conversation.
+is what turned that half of the meeting from a defence of the bill into an investment conversation.
 
 **Annual.** Commitment strategy and the architecture decisions that change the cost structure rather
 than optimising within it.
@@ -200,13 +221,16 @@ than optimising within it.
 
 Cost regressions should be caught the same way quality regressions are: before merge.
 
-I designed this gate to run inside the evaluation gate rather than as a pipeline of its own, because
+This gate runs inside the evaluation gate rather than as a pipeline of its own, because
 a cost change and a quality change are usually the same change and reviewing them separately
 produced two decisions where there should have been one. It estimates the unit-cost impact of a
 change and fails the build if projected unit cost regresses beyond a threshold, as part of the
 evaluation gate described in
-[LLMOps and ModelOps](../05-AIPlatformEngineering/llmops-and-modelops.md), because a cost change and
-a quality change are usually the same change.
+[LLMOps and ModelOps](../05-AIPlatformEngineering/llmops-and-modelops.md).
+
+> **Pattern — Cost gates in CI:** Projected unit cost runs inside the evaluation gate and fails the
+> build on a regression beyond threshold, so a cost change and a quality change are one reviewed
+> decision.
 
 ```yaml
 # Illustrative. Runs inside the evaluation gate.
@@ -238,9 +262,9 @@ What makes this work in practice:
 - **Gate on unit cost, not total cost.** Total cost rises with volume and a gate on it fails on
   success.
 - **Warn generously, fail narrowly.** A 10% warning comment on the pull request educates. A 25% hard
-  failure stops the genuinely bad change. I set the fail threshold tighter at first and watched
-  engineers learn to route around it, which taught me more about gate design than the savings were
-  worth. Failing on small regressions trains people to bypass the gate.
+  failure stops the genuinely bad change. The fail threshold was tighter at first, and
+  engineers learned to route around it — a lesson about gate design worth more than the savings.
+  Failing on small regressions trains people to bypass the gate.
 - **Report cost and quality deltas in the same pull request comment.** The reviewer sees the
   trade-off in one place. "Unit cost +18%, groundedness +3 points" is a decision someone can make.
 - **An exception path with a named approver and an expiry.** Sometimes the cost increase is correct.
@@ -263,10 +287,10 @@ The useful part is that each term has an owner who can be asked about it. Volume
 projection. Unit cost trajectory is an engineering commitment. Fixed platform cost is a platform
 decision. A single extrapolated number has nobody to ask.
 
-**Commitment strategy, in the order I apply it:**
+**Commitment strategy, in the order to apply it:**
 
 1. **Optimise first, then commit.** Committing to an unoptimised baseline locks in the waste for one
-   to three years. This is the most expensive FinOps mistake I see and it is nearly always made with
+   to three years. This is the most expensive FinOps mistake around, nearly always made with
    good intentions.
 2. **Commit to the floor, not to the forecast.** Cover the portion of the baseline you are confident
    will persist even if a use case is retired. Burst on demand. Under-committing costs you a
@@ -323,7 +347,7 @@ One page, quarterly. What executives need, and nothing else.
 | Forecast                  | Next two quarters, with the volume and unit-cost assumptions stated      | Lets the assumptions be challenged rather than the number                |
 | Risks                     | Commitment exposure, concentration on a single provider, pricing changes | What could move the forecast                                             |
 
-I write this page myself every quarter rather than delegating it, because the questions that come
+This page is written every quarter rather than delegated, because the questions that come
 back are the ones that set the next quarter's priorities. Two things made it land with executives:
 
 **Always show spend and volume together.** The first question is always "why is spend up". A chart
@@ -331,9 +355,10 @@ where spend is up 18% and unit cost is down 27% answers it before it is asked, a
 whole conversation from control to efficiency.
 
 **Name the use cases that are not working.** Reporting only the wins makes everything you report
-suspect. Bringing a recommendation to retire a use case I had sponsored is what made my
-recommendations to invest in others credible, and it cost me less than protecting it would have.
+suspect. Bringing a recommendation to retire a sponsored use case is what made the
+recommendations to invest in others credible, and it cost less than protecting it would have.
 
+<!--
 > 🖼 **Figure 2 — The quarterly one-page executive view.** _(image to generate)_
 >
 > - **Type:** dashboard mock
@@ -353,8 +378,9 @@ recommendations to invest in others credible, and it cost me less than protectin
 >   every figure visibly synthetic.
 > - **File:** `images/quarterly-executive-finops-view.png`
 > - **Size:** 1600×900
+-->
 
-## What I learned
+## Lessons learned
 
 **Weekly, to the engineering team, is the whole programme.** Everything else on this page is
 infrastructure for that one report. Monthly is too slow to connect a change to its cost, and a
@@ -365,8 +391,8 @@ longer than doing it right would have.
 
 **Optimise before you commit.** Worth repeating because it is the most expensive mistake available.
 
-**FinOps is a measurement function, not an approval function.** I built it as an approval function
-first and it cost me a quarter. The moment it starts approving spend it becomes an obstacle, teams
+**FinOps is a measurement function, not an approval function.** Built as an approval function
+first, it cost a quarter. The moment it starts approving spend it becomes an obstacle, teams
 work around it, and you lose the data that was the whole point. Own the numbers, publish them, and
 let engineering own the fix.
 
@@ -388,4 +414,4 @@ rather than at its expense.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

@@ -1,21 +1,22 @@
 # Frameworks Turn One-Off Judgement Into Repeatable Advisory Work
 
-**A senior architect's judgement does not scale. A framework does. These are the instruments I built
-so good decisions could be made the same way twice — by someone else, without me in the room.**
+**A senior architect's judgement does not scale. A framework does. These are the instruments built
+so good decisions could be made the same way twice — by someone else, without the author in the
+room.**
 
-I wrote all seven of these myself and then had to make them survive other people's hands. I used
-them on 14+ modernizations and behind the pre-sales work that grew the portfolio, revised each one
-after it failed somewhere real, and taught them to the four leads who now run assessments and design
-reviews without me. The test I apply to an instrument is simple: can a lead I did not personally
-train reach my conclusion from it.
+All seven were written from scratch and then had to survive other people's hands. They were used on
+14+ modernizations and behind the pre-sales work that grew the portfolio, each one revised after it
+failed somewhere real, and taught to the four leads who now run assessments and design reviews
+unaided. The test applied to an instrument is simple: can a lead who was not personally trained on it
+reach the same conclusion from it.
 
-Early in my consulting work every engagement started from a blank page. A new assessment meant a new
-question list, a new scoring approach, a new report structure. The work was good and it was
+Early in the consulting work every engagement started from a blank page. A new assessment meant a
+new question list, a new scoring approach, a new report structure. The work was good and it was
 unrepeatable. Two architects assessing similar estates reached different conclusions through
 different reasoning, and neither result was comparable to the other. That is tolerable for one
 engagement and fatal for a portfolio.
 
-So I wrote the judgement down as instruments. Rubrics with observable criteria instead of
+So the judgement was written down as instruments. Rubrics with observable criteria instead of
 adjectives. Question sets with the actual questions. Reconciliation strategies with tolerance
 thresholds. Scoring rules two assessors can apply and land in the same place. A new workstream now
 starts from an approved reference design and a tested playbook, and assessments became comparable
@@ -51,19 +52,19 @@ they reinforce each other; used alone each one still stands. If you do not know 
 start with the assessment framework. If you know it and need to decide where to invest, start with
 the maturity model. If the decision is made, go to the playbook.
 
-Two caveats matter more than the instruments, and I learned both by getting them wrong. **Adapt the
-thresholds, keep the structure** — my criteria, tolerance levels and SLA tiers reflect healthcare
+Two caveats matter more than the instruments, both learned by getting them wrong. **Adapt the
+thresholds, keep the structure** — the criteria, tolerance levels and SLA tiers reflect healthcare
 payer and provider estates at a particular scale, so re-set the numbers against your own context.
-And **nothing here substitutes for a measured baseline**: I have signed off a modernization against
-a documented estate twice, and both times the running estate disagreed with the documentation.
+And **nothing here substitutes for a measured baseline**: a modernization has twice been signed off
+against a documented estate, and both times the running estate disagreed with the documentation.
 
 ## The honest sections are the useful ones
 
-Each document says where my approach failed and why. I ran governance as policy first and it failed;
-what worked was enforcing it in the platform. My modernizations have failed at reconciliation, never
-at migration. The AI pilots I lost stalled for want of a production owner and an integration budget,
-not for want of a model. A framework that only describes the happy path will not survive its first
-real engagement.
+Each document says where the approach failed and why. Governance run as policy first failed; what
+worked was enforcing it in the platform. These modernizations have failed at reconciliation, never
+at migration. The AI pilots that were lost stalled for want of a production owner and an integration
+budget, not for want of a model. A framework that only describes the happy path will not survive its
+first real engagement.
 
 ## What is in this folder
 
@@ -86,5 +87,5 @@ real engagement.
 
 ---
 
-_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards. My
-own perspectives and independent work, not those of any employer or client._
+_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards.
+Independent perspectives and work, not those of any employer or client._

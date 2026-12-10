@@ -4,8 +4,8 @@
 information. Everything runnable or illustrative is built on public standards and synthetic data.**
 
 This repository is a portfolio of architecture, engineering practice, and written perspective. It is
-not a copy of any system I have built for an employer or a client. This page states exactly what is
-in here and where it came from, so a reader can judge it on the right terms.
+not a copy of any system built for an employer or a client. This page states exactly what is in here
+and where it came from, so a reader can judge it on the right terms.
 
 ---
 
@@ -13,13 +13,13 @@ in here and where it came from, so a reader can judge it on the right terms.
 
 | Kind                                     | What it is                                                                          | Provenance                                                                                                                                                                          |
 | ---------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Reference architectures and patterns** | Independent reference designs, written from scratch for this repository.            | My own work. Built on public standards and vendor-documented platform capabilities. No client architecture is reproduced.                                                           |
-| **Frameworks, playbooks, and templates** | Assessment frameworks, maturity models, rubrics, and operating models.              | My own intellectual property, generalised from practice. Where a public framework informed them (NIST AI RMF, ISO/IEC 42001, DAMA-DMBOK, TOGAF, the FinOps Framework), it is cited. |
+| **Reference architectures and patterns** | Independent reference designs, written from scratch for this repository.            | Independent work. Built on public standards and vendor-documented platform capabilities. No client architecture is reproduced.                                                      |
+| **Frameworks, playbooks, and templates** | Assessment frameworks, maturity models, rubrics, and operating models.              | Independent intellectual property, generalised from practice. Where a public framework informed them (NIST AI RMF, ISO/IEC 42001, DAMA-DMBOK, TOGAF, the FinOps Framework), it is cited. |
 | **Outcome metrics**                      | Numbers such as "approval time cut from 12 weeks to 3" or "run-rate cost down 40%". | **Career outcomes.** These describe results delivered in professional roles. They are not reproducible from anything in this repository and are not presented as such.              |
 
-Outcome metrics are always labelled. Where a figure appears, it is either drawn from my professional
+Outcome metrics are always labelled. Where a figure appears, it is either drawn from a professional
 record and marked as a career outcome, or it is arithmetic for illustration and marked as
-illustrative. I do not blend the two.
+illustrative. The two are never blended.
 
 ## Synthetic data only
 
@@ -73,13 +73,13 @@ lists with the vendor before relying on any of it for a real design decision.
 
 ## Independence
 
-This repository reflects my own perspectives and independent work. It does not represent the views,
+This repository reflects independent perspectives and work. It does not represent the views,
 positions, or intellectual property of any current or former employer or client.
 
-If you believe any content here crosses a line, please reach out via
-[LinkedIn](https://www.linkedin.com/in/kshitijgajjar/) and I will address it.
+If any content here appears to cross a line, please reach out via
+[LinkedIn](https://www.linkedin.com/in/kshitijgajjar/) and it will be addressed.
 
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

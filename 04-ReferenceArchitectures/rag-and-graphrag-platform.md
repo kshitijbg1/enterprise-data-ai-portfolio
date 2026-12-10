@@ -4,6 +4,16 @@
 permission correctness and citation integrity decide whether the thing is usable, and all three are
 engineering problems.**
 
+**Challenge** — A RAG demo takes an afternoon, but in an enterprise retrieval returns the wrong policy version, leaks content users are not cleared to see, and gives citations nobody can verify.
+
+**Industry problem** — Enterprise RAG fails on the parts a demo skips: near-duplicate corpora with no notion of the current version, source-system access control flattened away in the index, and citations that point at a chunk rather than a verifiable location.
+
+**Approach** — Put most of the engineering into retrieval, permissions and evidence, and treat the generation step as the part that is easiest to swap.
+
+**Standard pattern** — Hybrid retrieval with permission-aware filtering: dense plus lexical retrieval, ACLs enforced before ranking, citation verification, and a control-plane/data-plane split when retrieval becomes an agent tool.
+
+**Outcome** — Domain-tuned RAG and GraphRAG platforms that cut prior auth turnaround from 5 days to 24 hours across 400K annual requests and reached 6,000 assistant users (career outcome).
+
 A retrieval demo takes an afternoon. Chunk some documents, embed them, stuff the top five into a
 prompt, and the answers look good. Then it meets an enterprise and three things break at once.
 Retrieval returns plausible but wrong passages because the corpus has near-duplicate policy versions
@@ -17,6 +27,10 @@ version of a medical policy is a clinical and a compliance problem. So the archi
 its engineering into retrieval, permissions and evidence, and treats the generation step as the part
 that is easiest to swap.
 
+> **Pattern — permission-aware retrieval:** ACLs from the source system are enforced for the calling
+> user before ranking, so a user only ever retrieves — and only ever cites — what they are cleared
+> to open.
+
 The result, in practice: domain-tuned LLM, RAG and GraphRAG platforms across prior authorization,
 utilization management, risk adjustment and HEDIS/Stars workflows with clinician-in-the-loop review.
 Prior auth turnaround went from **5 days to 24 hours** across **400K annual requests**. FWA false
@@ -28,15 +42,16 @@ a **98% quality SLA**. Platform run-rate cost came down **40%**, roughly **$400K
 > independent reference implementation on synthetic data and public standards, with no client
 > systems, proprietary code, or PHI.
 
-I own the enterprise AI investment portfolio in my current role, which means I pick which use cases
-get built and I am accountable for what they cost and what they return. I directed delivery of these
-platforms across prior authorization, utilization management, risk adjustment and HEDIS/Stars, and I
-designed the retrieval architecture itself — the hybrid index, the permission filter position, the
-citation verification step. I prototyped the chunking and the eval harness myself before handing
-them to the platform team, and I report on this portfolio quarterly to the executive committee and
-the client governance board. The permission-filter decision below is the one I got wrong first and
-had to pay for.
+Ownership of the enterprise AI investment portfolio in the current role means picking which use
+cases get built and carrying accountability for what they cost and what they return. Delivery of
+these platforms across prior authorization, utilization management, risk adjustment and HEDIS/Stars
+was directed from this role, and the retrieval architecture itself was designed here — the hybrid
+index, the permission filter position, the citation verification step. The chunking and the eval
+harness were prototyped first-hand before being handed to the platform team, with quarterly
+reporting on this portfolio to the executive committee and the client governance board. The
+permission-filter decision below is the one that went wrong first and had to be paid for.
 
+<!--
 > 🖼 **Figure 1 — Where a question actually goes.** _(animation to generate)_
 >
 > - **Type:** animation (GIF/MP4)
@@ -62,6 +77,7 @@ had to pay for.
 >   large and legible, light background, no vendor logos, no PHI, synthetic content only.
 > - **File:** `images/retrieval-funnel.gif`
 > - **Size:** 1600×700
+-->
 
 ---
 
@@ -98,11 +114,10 @@ graph TB
     RAI -.->|"approval, evals,<br/>monitoring obligations"| RAG
 ```
 
-I made structured data from the lakehouse a first-class retrieval source rather than an
-afterthought. Most useful healthcare answers need both: the policy text that states the criteria,
-and the member's actual claims and clinical history to evaluate against it. Our first pilot read
-documents only, and clinical reviewers told us within a fortnight that it was answering half the
-question.
+Structured data from the lakehouse is a first-class retrieval source rather than an afterthought.
+Most useful healthcare answers need both: the policy text that states the criteria, and the member's
+actual claims and clinical history to evaluate against it. The first pilot read documents only, and
+clinical reviewers flagged within a fortnight that it was answering half the question.
 
 ---
 
@@ -190,12 +205,12 @@ graph TB
 
 ## Permissions-aware retrieval
 
-I am putting this first because I discovered it too late myself. On an early platform I built
-retrieval first and added ACL filtering afterwards; it touched ingestion, the index schema, the
-retriever and the cache, and it invalidated the index. It was close to a rebuild, and it is the
-reason this section leads.
+This section leads because the lesson landed too late the first time. On an early platform,
+retrieval was built first and ACL filtering added afterwards; it touched ingestion, the index
+schema, the retriever and the cache, and it invalidated the index. It was close to a rebuild, and
+that is why this section leads.
 
-**The rule I now set before any retrieval work starts: retrieval honours the source system's ACLs,
+**The rule now set before any retrieval work starts: retrieval honours the source system's ACLs,
 evaluated for the calling user, applied before ranking.** Not after. Not as a post-hoc filter on the
 answer.
 
@@ -224,7 +239,7 @@ sequenceDiagram
     Note over R,ACL: Filter runs BEFORE ranking.<br/>Post-filtering shrinks the<br/>result set and leaks via<br/>answer-shape side channels.
 ```
 
-Three reasons I treat pre-filtering as non-negotiable:
+Three reasons pre-filtering is non-negotiable:
 
 **Post-filtering breaks relevance.** Retrieve 100, rank, then drop what the user cannot see, and a
 user with narrow permissions gets two results instead of eight. Their answers are measurably worse
@@ -240,35 +255,35 @@ both useless and a disclosure that the document exists.
 The implementation detail that matters: **ACLs are captured at ingestion and refreshed on a
 schedule, and the authorization decision is made at query time against current identity.** An index
 holding a six-month-old ACL snapshot will serve content to someone who changed teams in March. On a
-PHI corpus I refresh ACL snapshots far more often than I re-embed, because permission staleness is a
-disclosure risk while embedding staleness is only a quality issue.
+PHI corpus, ACL snapshots refresh far more often than re-embedding, because permission staleness is
+a disclosure risk while embedding staleness is only a quality issue.
 
-For PHI specifically I had a further decision to make: **index the content, or index a reference.**
-I chose to index it, with a hard scope predicate. Member clinical notes are indexed per-member with
-the member identifier as a hard retrieval predicate — a query can only ever retrieve chunks for the
-member in scope for that request. Policy and guideline content carries no PHI and is indexed openly
-within its ACL. Mixing those two in one index with only metadata separating them is how cross-member
-leakage happens.
+For PHI specifically there was a further decision: **index the content, or index a reference.** The
+choice was to index it, with a hard scope predicate. Member clinical notes are indexed per-member
+with the member identifier as a hard retrieval predicate — a query can only ever retrieve chunks for
+the member in scope for that request. Policy and guideline content carries no PHI and is indexed
+openly within its ACL. Mixing those two in one index with only metadata separating them is how
+cross-member leakage happens.
 
 ---
 
 ## Chunking: the decision with the largest quality effect
 
 Chunking determines what retrieval can possibly find. Get it wrong and no amount of reranking
-recovers — I spent a month tuning rerankers on a corpus whose real problem was that criteria had
-been split away from the conditions they applied to. The table below is how I now choose, and the
-row marked as my default is the one I run.
+recovers — a month went into tuning rerankers on a corpus whose real problem was that criteria had
+been split away from the conditions they applied to. The table below is how the choice is made now,
+and the row marked as the default is the one in use.
 
 | Strategy                     | How it works                                                                                                               | Where it wins                                                                                                       | Where it fails                                                                    |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Fixed-size with overlap      | N tokens, sliding window                                                                                                   | Simple, predictable, fine for homogeneous prose                                                                     | Splits tables, separates criteria from the condition they apply to                |
 | Sentence or paragraph        | Natural language boundaries                                                                                                | Clean units, good for narrative                                                                                     | Paragraphs vary wildly in length; a clinical note paragraph may be one line       |
-| **Structure-aware**          | Split on document structure — headings, sections, list items, table boundaries — with a parent heading path on every chunk | **My default.** Medical policies, guidelines and SOPs are heavily structured, and the structure carries the meaning | Needs decent layout extraction; scanned PDFs need OCR plus layout analysis first  |
+| **Structure-aware**          | Split on document structure — headings, sections, list items, table boundaries — with a parent heading path on every chunk | **Default.** Medical policies, guidelines and SOPs are heavily structured, and the structure carries the meaning | Needs decent layout extraction; scanned PDFs need OCR plus layout analysis first  |
 | Semantic                     | Split where embedding similarity drops                                                                                     | Good on unstructured prose with no markup                                                                           | Compute-heavy at corpus scale, and unpredictable chunk sizes complicate budgeting |
 | Parent-child                 | Retrieve small precise chunks, return the larger parent section as context                                                 | **Used with structure-aware for policies.** Precision in matching, completeness in context                          | Two indexes to keep consistent                                                    |
 | Per-entity (structured data) | One chunk per entity or per event, rendered as text with its key attributes                                                | Claims, authorizations, lab results                                                                                 | Needs a rendering template per entity type and careful date handling              |
 
-What I actually run for a healthcare corpus: **structure-aware chunking with a parent-child
+What runs for a healthcare corpus: **structure-aware chunking with a parent-child
 retrieval pattern and a heading path on every chunk.**
 
 A medical policy has sections — indications, exclusions, documentation requirements, codes. Chunking
@@ -283,16 +298,16 @@ chunks carry context but dilute the embedding and match poorly. So: embed and ma
 return the parent section for generation.
 
 **Tables need separate handling.** Coverage tables, code lists and fee schedules destroy
-prose-shaped chunking. I extract tables as structured objects, index a text rendering for retrieval,
-and pass the structured form to generation. I added this after a reviewer flagged a partial code
-list in an answer — a code list split across three chunks is worse than useless, because the model
-reports the fragment confidently.
+prose-shaped chunking. Tables are extracted as structured objects, a text rendering is indexed for
+retrieval, and the structured form is passed to generation. This went in after a reviewer flagged a
+partial code list in an answer — a code list split across three chunks is worse than useless,
+because the model reports the fragment confidently.
 
-**I made versioning part of chunking rather than metadata trivia.** Policy corpora are full of
+**Versioning is part of chunking rather than metadata trivia.** Policy corpora are full of
 near-duplicate versions. Every chunk carries the effective date range, the version and a
 superseded-by pointer, and retrieval filters to the version in force on the relevant date by default
 — which for a UM review is the date of service, not today. This fixed more wrong answers than any
-model change I made. Without it the retriever returns three versions of the same criterion and the
+model change. Without it the retriever returns three versions of the same criterion and the
 reranker, which has no notion of currency, picks on textual similarity alone.
 
 ---
@@ -321,15 +336,17 @@ flowchart TD
     PATH4 --> FUSE
 ```
 
-**Why I kept lexical search in the stack.** Dense retrieval is poor at exact identifiers, and
+**Why lexical search stays in the stack.** Dense retrieval is poor at exact identifiers, and
 healthcare queries are full of them. A user asking about CPT 99215 or ICD-10 E11.9 needs an exact
 match; embeddings treat E11.9 and E11.8 as nearly identical, and those are different conditions. So
-I made retrieval hybrid — BM25 for the codes, policy numbers and acronyms, dense vectors for
+retrieval is hybrid — BM25 for the codes, policy numbers and acronyms, dense vectors for
 clinical paraphrase — because policy numbers are exact strings and clinical language never is.
 Dropping lexical retrieval because dense embeddings are more modern is the most common
-self-inflicted quality loss I see in designs brought to my review. I chose reciprocal rank fusion to
-combine them because it needs no tuned score weights, and dense and lexical scores are not on
-comparable scales.
+self-inflicted quality loss in designs brought to review here. Reciprocal rank fusion combines them
+because it needs no tuned score weights, and dense and lexical scores are not on comparable scales.
+
+> **Pattern — hybrid retrieval:** Lexical BM25 catches exact codes and identifiers, dense vectors
+> catch clinical paraphrase, and reciprocal rank fusion merges them without tuned score weights.
 
 **When a reranker earns its cost.** A cross-encoder reads the query and the candidate together, so
 it is far more accurate than vector similarity — and it costs a forward pass per candidate, adding
@@ -342,7 +359,7 @@ latency and compute.
 | Queries are long and specific, where embedding similarity is weakest         | Queries are short keyword lookups that BM25 already nails                  |
 | The decision is consequential and a wrong passage has real cost              | Cost per query is the binding constraint and quality is already acceptable |
 
-I measure this rather than assume it: retrieval recall at 50 versus precision at 8, with and without
+This is measured rather than assumed: retrieval recall at 50 versus precision at 8, with and without
 the reranker, on a labelled eval set. On a healthcare policy corpus the reranker was worth it
 clearly, because near-duplicate versions are exactly its strength. On an internal IT helpdesk corpus
 it was not — the documents were distinct enough that fusion already got the right one into the top
@@ -353,10 +370,10 @@ three.
 ## GraphRAG: when to add a graph, and when not to
 
 A knowledge graph is a real cost: entity extraction, relationship extraction, resolution, schema
-maintenance, keeping it fresh. I have had to refuse graph proposals at design review more often than
-I have approved them, because I only add one when the questions are structurally multi-hop and
-vector retrieval genuinely cannot get there. That is a narrower set of cases than the enthusiasm
-suggests, and I include my own early enthusiasm in that.
+maintenance, keeping it fresh. Graph proposals at design review are refused more often than approved
+here, because a graph is only worth adding when the questions are structurally multi-hop and vector
+retrieval genuinely cannot get there. That is a narrower set of cases than the enthusiasm suggests —
+early enthusiasm here included.
 
 ```mermaid
 graph LR
@@ -408,7 +425,7 @@ force. Multi-hop with provenance on every edge.
 _Policy lineage._ "Which guideline does this criterion come from, and what changed in the last
 version?" Supersession is an edge, not a text similarity.
 
-**Where a graph is the wrong answer.** This is the judgement I apply, with the workloads above
+**Where a graph is the wrong answer.** This is the judgement applied here, with the workloads above
 plotted on it:
 
 ```mermaid
@@ -447,8 +464,8 @@ multi-hop question on a small corpus is usually a chunking problem wearing a gra
 other model output — extraction precision and recall, measured, with a labelled set. Schema changes
 are migrations. Freshness is a pipeline with its own SLA. And traversal needs depth and breadth
 bounds, because an unbounded multi-hop query on a dense healthcare graph will return half the graph
-and blow the context budget. I bound hops explicitly per query type and capture the traversal path
-so the answer can cite the reasoning chain, not just the endpoint.
+and blow the context budget. Hops are bounded explicitly per query type and the traversal path is
+captured so the answer can cite the reasoning chain, not just the endpoint.
 
 The combination that works best in practice is not graph-instead-of-vector. It is **graph for
 structure and vector for text**: traverse to find the relevant entities and policies, retrieve text
@@ -481,17 +498,16 @@ flowchart TD
     DEC --> LOG
 ```
 
-**I made citation enforcement a verification step rather than a prompt instruction.** Asking the
-model to cite its sources produces citations; it does not produce correct ones, and I shipped a
-version that relied on the prompt before I understood that. The enforcement that works decomposes
-the generated answer into atomic claims and checks each against the span it cites. A claim with no
-supporting span is removed, or the whole answer is refused when the unsupported claim is
-load-bearing. It costs an extra model call per answer and I approve that cost without argument — it
-is the difference between a system clinical staff will use and one they abandon after the second
-fabricated criterion.
+**Citation enforcement is a verification step rather than a prompt instruction.** Asking the
+model to cite its sources produces citations; it does not produce correct ones, and an early version
+relied on the prompt before that was clear. The enforcement that works decomposes the generated
+answer into atomic claims and checks each against the span it cites. A claim with no supporting span
+is removed, or the whole answer is refused when the unsupported claim is load-bearing. It costs an
+extra model call per answer, and that cost is approved without argument — it is the difference
+between a system clinical staff will use and one they abandon after the second fabricated criterion.
 
 **Refusal has to be a first-class, well-handled outcome.** If the retrieved context does not support
-an answer, the system says so and shows what it did find. Reviewers consistently told me the same
+an answer, the system says so and shows what it did find. Reviewers consistently said the same
 thing: a confident wrong answer costs them more time than no answer, because they have to disprove
 it.
 
@@ -515,20 +531,20 @@ platform produces — they are expert labels, generated as a by-product of norma
 | Semantic response | Answer keyed on semantic similarity of query, within the same principal set and corpus version | Corpus version change, ACL change, policy effective-date change | High hit rate on FAQ-shaped traffic in an assistant               |
 | Graph traversal   | Resolved subgraph per entity and query pattern                                                 | Graph refresh                                                   | Traversal is expensive and entity-level patterns repeat           |
 
-The one rule I will not let a team break: **the cache key includes the principal set.** A semantic
+The one rule no team is allowed to break: **the cache key includes the principal set.** A semantic
 cache keyed on query text alone will serve a restricted answer to the next user who asks a similar
 question. That is a disclosure incident originating in an optimization, it is an easy mistake to
-make, and I caught it in a design review once at the point where it would have gone to production.
+make, and it was caught in a design review once at the point where it would have gone to production.
 
 Semantic response caching also needs a conservative similarity threshold. "Is procedure X covered
-for plan A" and "...for plan B" are textually close and answered differently. I include the
-structured filter set in the key rather than relying on the embedding to separate them.
+for plan A" and "...for plan B" are textually close and answered differently. The structured filter
+set goes in the key rather than relying on the embedding to separate them.
 
 ### Cost control
 
-I instituted the AI FinOps governance behind this and I own the budget it protects. **40%** off the
-AI platform run rate, roughly **$400K a year**, came from these levers in roughly this order of
-contribution:
+The AI FinOps governance behind this was instituted from this role, with direct ownership of the
+budget it protects. **40%** off the AI platform run rate, roughly **$400K a year**, came from these
+levers in roughly this order of contribution:
 
 | Lever                           | What it does                                                                                                                                                                                                                           |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -570,10 +586,10 @@ flowchart LR
     SET --> GOLD
 ```
 
-Three decisions made this harness useful rather than decorative. I wrote the first version of it
-myself, as a script, before it was a platform service.
+Three decisions made this harness useful rather than decorative. The first version was written
+first-hand, as a script, before it was a platform service.
 
-**I put it in CI so it gates the release.** Evals that run and report are ignored — mine were, for a
+**It runs in CI so it gates the release.** Evals that run and report are ignored — these were, for a
 quarter. A retrieval recall drop beyond tolerance now blocks the merge, same as a failing unit test.
 A report is advice; a failing build is a decision.
 
@@ -595,9 +611,9 @@ a breach notification.
 
 ## Observability
 
-A RAG trace that shows only the prompt and the response is nearly useless for debugging, which I
-know because that is what our first production incident was debugged against. This is the trace
-schema I now require before a platform goes live:
+A RAG trace that shows only the prompt and the response is nearly useless for debugging — a lesson
+from a first production incident debugged against exactly that. This is the trace schema now
+required before a platform goes live:
 
 - The original query, the rewritten or decomposed query, and the detected intent
 - The principal set used for the permission filter
@@ -613,10 +629,11 @@ schema I now require before a platform goes live:
 - Total tokens, cost, and latency broken down by stage
 
 The ACL-removal count is the one people leave out and the one that explains the most mysterious
-quality complaints. I added it after spending two days on a "bad answers" report that turned out to
+quality complaints. It went in after two days spent on a "bad answers" report that turned out to
 be a group membership problem. A user reporting bad answers often has a permission problem, not a
 retrieval problem, and the trace should make that obvious at a glance.
 
+<!--
 > 🖼 **Figure 2 — The retrieval diagnostics panel.** _(image to generate)_
 >
 > - **Type:** dashboard mock
@@ -642,14 +659,15 @@ retrieval problem, and the trace should make that obvious at a glance.
 >   1600px wide, light background, no vendor logos, no real names, no PHI.
 > - **File:** `images/retrieval-trace-panel-mock.png`
 > - **Size:** 1600×1100
+-->
 
 ---
 
 ## Design decisions and trade-offs
 
-Each row is a call I made on this platform, and what I accepted in exchange.
+Each row is a call made on this platform, and what was accepted in exchange.
 
-| #   | Decision            | Options considered                                                           | What I chose and why                                                                                                                                    | What it costs                                                                                        |
+| #   | Decision            | Options considered                                                           | What was chosen and why                                                                                                                                 | What it costs                                                                                        |
 | --- | ------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | 1   | Chunking            | Fixed-size, semantic, structure-aware, parent-child                          | **Structure-aware with parent-child and a heading path.** Healthcare policy documents are structured and the structure carries the meaning.             | Layout-aware extraction is real work, and scanned documents need OCR first.                          |
 | 2   | Index choice        | Dense only, lexical only, hybrid                                             | **Hybrid with reciprocal rank fusion.** Dense retrieval mishandles codes and identifiers, which are everywhere in this domain.                          | Two indexes to build, keep in sync and operate. Non-negotiable here.                                 |
@@ -666,10 +684,10 @@ Each row is a call I made on this platform, and what I accepted in exchange.
 
 ---
 
-## What I would do differently
+## Lessons learned
 
 **Build permission-aware retrieval before the first pilot.** Covered above, and it is still the
-thing I would change first. The index rebuild was the visible cost; the credibility cost with the
+thing to change first. The index rebuild was the visible cost; the credibility cost with the
 security team was the one that took longer to recover.
 
 **Treat effective-date filtering as a core feature, not metadata.** Near-duplicate policy versions
@@ -681,7 +699,7 @@ re-running queries by hand because the traces only had prompt and response. A da
 would have saved a week.
 
 **Capture reviewer overrides from the first day of pilot.** They are the highest-quality eval labels
-available and they are generated for free by normal work. We added capture three months in and lost
+available and they are generated for free by normal work. Capture was added three months in, losing
 three months of expert labels.
 
 ---
@@ -701,4 +719,4 @@ three months of expert labels.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

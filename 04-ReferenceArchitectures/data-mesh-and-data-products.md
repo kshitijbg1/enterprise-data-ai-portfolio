@@ -4,8 +4,18 @@
 architecture without the ownership, you have built a more expensive data lake with more owners of
 nothing.**
 
-The problem data mesh solves is real and I watched it build up for years, including on platforms I
-had built. A central data team becomes the bottleneck for every domain. Claims knows claims, quality
+**Challenge** — A central data team becomes the bottleneck for every domain, so each domain builds its own shadow extract and the same metric gets computed three different ways.
+
+**Industry problem** — Centralised data teams cannot scale their understanding of every domain's semantics, so delivery queues grow, shadow data proliferates, and enterprise metrics fragment.
+
+**Approach** — Move data ownership to the domains that own the business process and give them a self-serve platform that makes publishing a governed data product easier than building a shadow extract.
+
+**Standard pattern** — Data mesh / data-as-a-product: domain ownership, data contracts and a self-serve marketplace under federated governance.
+
+**Outcome** — A data-as-a-product operating model and marketplace on Azure across 12 domains, with data quality up from 68% to 91% at a 98% regulatory audit pass rate (career outcome).
+
+The problem data mesh solves is real, and it builds up over years — including on well-built
+platforms. A central data team becomes the bottleneck for every domain. Claims knows claims, quality
 knows HEDIS, provider network knows contracts — but none of them can publish data, so they file
 tickets with a platform team that understands the pipeline and not the semantics. The platform team
 becomes a translation layer for domain knowledge it does not have. Meanwhile every domain builds its
@@ -17,6 +27,10 @@ them a platform good enough that publishing a governed data product is easier th
 extract. That second half is where most programs fail. A data mesh mandate without a self-serve
 platform is just a reorganization that makes the same problem harder to see.
 
+> **Pattern — data mesh / data-as-a-product:** The domain that owns the business process owns the
+> data product, publishing it through a self-serve platform under federated governance rather than
+> through a central team's queue.
+
 The result, in practice: a data mesh and data-as-a-product operating model with a data products
 marketplace on Azure, across **12 domains**. Redundant pipelines and duplicate extracts came down,
 enterprise data maturity went up, and data quality went from **68% to 91%** at a **98% regulatory
@@ -26,14 +40,16 @@ audit pass rate**.
 > independent reference implementation on synthetic data and public standards, with no client
 > systems, proprietary code, or PHI.
 
-I designed and delivered this operating model across 12 domains for payer and provider
-organisations, including the data products marketplace on Azure. I wrote the data contract schema
-and the certification rules myself, built the Data Governance Office that enforced them, and chaired
-the federated governance council that settled the global-versus-local argument below. The part I got
-wrong is the part I write about most here: I sequenced it badly the first time, announced ownership
-before the platform could carry it, and had to recover. The incentive design in the second half is
-what actually made domains publish, and it was more organisational work than technical.
+This operating model was designed and delivered across 12 domains for payer and provider
+organisations, including the data products marketplace on Azure. The data contract schema and the
+certification rules were authored directly, the Data Governance Office that enforced them was built,
+and the federated governance council that settled the global-versus-local argument below was chaired
+from this role. The part that went wrong gets the most attention here: the first sequencing was bad,
+ownership was announced before the platform could carry it, and recovery followed. The incentive
+design in the second half is what actually made domains publish, and it was more organisational work
+than technical.
 
+<!--
 > 🖼 **Figure 1 — The bottleneck, and what replaced it.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -58,6 +74,7 @@ what actually made domains publish, and it was more organisational work than tec
 >   background, no vendor logos.
 > - **File:** `images/mesh-before-after.png`
 > - **Size:** 1600×900
+-->
 
 ---
 
@@ -102,21 +119,21 @@ graph TB
     Consumers -->|"request access, raise issues,<br/>propose changes"| MKT
 ```
 
-The arrow that defines the model is the one from the platform to the domains. I changed the central
-team's output from datasets to capability, which meant telling a team of competent data engineers
+The arrow that defines the model is the one from the platform to the domains. The central team's
+output changed from datasets to capability, which meant telling a team of competent data engineers
 that building pipelines for people was no longer their job. That conversation was harder than any of
-the architecture. If a domain team has to ask the platform team to write their pipeline, you do not
-have a mesh.
+the architecture. If a domain team has to ask the platform team to write their pipeline, it is not a
+mesh.
 
 ---
 
 ## What a data product actually is
 
-"Data product" gets used for any table someone cared about. I enforce a definition, because without
-one the marketplace fills with abandoned tables and consumers stop trusting it.
+"Data product" gets used for any table someone cared about. A definition is enforced here, because
+without one the marketplace fills with abandoned tables and consumers stop trusting it.
 
-This is the definition I wrote and certify against. A data product has all eight of these, or I do
-not let it into the marketplace:
+This is the definition authored and certified against. A data product has all eight of these, or it
+does not enter the marketplace:
 
 | Element                | Requirement                                                                           |
 | ---------------------- | ------------------------------------------------------------------------------------- |
@@ -129,19 +146,19 @@ not let it into the marketplace:
 | **Lineage**            | Upstream sources and downstream consumers, captured automatically by the catalog.     |
 | **Cost attribution**   | Storage and compute attributed to the domain that owns it.                            |
 
-The two I get pushed back on every time are the named owner and the cost attribution, and both are
-the point. I hold the line on them. A product with no named owner has no one to call at 6am when the
-pipeline fails, which means the central team becomes the owner by default and you are back where you
-started. And a domain that does not see the cost of its product will publish eleven variants of it —
-I watched that happen before I turned attribution on.
+The two that draw pushback every time are the named owner and the cost attribution, and both are
+the point. The line holds on them. A product with no named owner has no one to call at 6am when the
+pipeline fails, which means the central team becomes the owner by default and the estate is back
+where it started. And a domain that does not see the cost of its product will publish eleven variants
+of it — which is exactly what happened before attribution was turned on.
 
 ---
 
 ## Data contracts: the actual contract
 
-The contract is the interface. I designed it as a versioned file in the domain's repository,
-reviewed like code and enforced in the pipeline — not a description written after the fact. The
-schema below is the one I standardised; the shape is mine, the contents belong to the domain.
+The contract is the interface. It is a versioned file in the domain's repository, reviewed like code
+and enforced in the pipeline — not a description written after the fact. The schema below is the
+standardised one; the shape is fixed centrally, the contents belong to the domain.
 
 ```yaml
 # Illustrative data contract. Synthetic structure, no client schema.
@@ -238,8 +255,8 @@ consumers_registered:
   - fwa_detection_platform
 ```
 
-Three things in there make a contract real rather than decorative, and each of them is a decision I
-had to argue for.
+Three things in there make a contract real rather than decorative, and each of them took arguing
+for.
 
 **The SLOs run in the pipeline.** A hard SLO breach holds publication; the previous good version
 stays live. A soft breach publishes with a flag on the scorecard. If the contract is a document and
@@ -249,7 +266,7 @@ not an executable gate, it describes intentions.
 tells you who depends on it and who to call before a breaking change. Without registration, the
 90-day notice period is an announcement into the void and you will break a regulatory submission.
 
-**Deprecation can be blocked by a consumer.** I put that in over product-owner objection. It is an
+**Deprecation can be blocked by a consumer.** This went in over product-owner objection. It is an
 uncomfortable constraint to carry, and it is the one that makes consumers willing to depend on the
 product at all.
 
@@ -309,8 +326,8 @@ graph TB
 
 ### The capabilities to build before announcing the mesh
 
-This is the list I wish I had insisted on before I announced anything. I did not have all of it
-ready, and the gap cost me two quarters of credibility with the domains. Until all of these exist, a
+This is the list worth insisting on before announcing anything. Not all of it was ready the first
+time, and the gap cost two quarters of credibility with the domains. Until all of these exist, a
 domain team cannot publish a governed product without central help, and "cannot without help" means
 "will not".
 
@@ -329,11 +346,11 @@ domain team cannot publish a governed product without central help, and "cannot 
 
 ## Federated governance: what is global, what is local
 
-The hardest conversations in a mesh program are about this table, and I chaired all of them. Domains
-hear "ownership" and expect full autonomy; security hears "federated" and expects nothing to change.
-I wrote the split down, took it to the council, and had it formally approved — which removed most of
-the recurring argument, because after that the question in review was whether a decision was on the
-list, not whether the list was right.
+The hardest conversations in a mesh program are about this table, all of them chaired from this
+role. Domains hear "ownership" and expect full autonomy; security hears "federated" and expects
+nothing to change. The split was written down, taken to the council, and formally approved — which
+removed most of the recurring argument, because after that the question in review was whether a
+decision was on the list, not whether the list was right.
 
 | Decision                                    | Global - set centrally, non-negotiable            | Local - the domain decides                 |
 | ------------------------------------------- | ------------------------------------------------- | ------------------------------------------ |
@@ -351,16 +368,16 @@ list, not whether the list was right.
 | Release cadence                             | SLA must be met                                   | ✅ How often they ship                     |
 | Which products to build                     | Must not duplicate an existing certified product  | ✅ Their roadmap and priority              |
 
-The "must not duplicate" rule needs a referee, and that is the council's real job — and mine, as its
-chair. Two domains both want to publish a provider roster. One of them should own it and the other
-should consume it, and someone has to say which. Left alone, both will build it, and you have
-reintroduced the redundancy the mesh was meant to remove. I have made that call against the louder
-domain more than once.
+The "must not duplicate" rule needs a referee, and that is the council's real job — and the chair's.
+Two domains both want to publish a provider roster. One of them should own it and the other
+should consume it, and someone has to say which. Left alone, both will build it, and the redundancy
+the mesh was meant to remove is reintroduced. That call has gone against the louder domain more than
+once.
 
-I keep the enterprise metric definitions global and I have been argued with about it every time. The
-reason is simple: if each domain defines member months, the CFO gets three numbers and the mesh gets
-blamed. Shared conformed dimensions and shared enterprise metrics are the minimum centralization
-that keeps federation from becoming fragmentation.
+Enterprise metric definitions are kept global, a point argued over every time. The reason is simple:
+if each domain defines member months, the CFO gets three numbers and the mesh gets blamed. Shared
+conformed dimensions and shared enterprise metrics are the minimum centralization that keeps
+federation from becoming fragmentation.
 
 ---
 
@@ -385,11 +402,11 @@ stateDiagram-v2
 
 Two states carry the weight.
 
-**Incubating to Retired is a path I use on purpose.** Products that nobody consumes should die
+**Incubating to Retired is a deliberate path.** Products that nobody consumes should die
 visibly and quickly. The alternative is a marketplace of forty products where eight are real, and
 consumers who have learned to distrust the catalog.
 
-**Suspended on a vacated ownership is how I keep owners real.** When the named owner leaves and no
+**Suspended on a vacated ownership is how owners stay real.** When the named owner leaves and no
 one takes the product, it is suspended rather than silently absorbed by the platform team. That is
 uncomfortable, and it is the forcing function that stops the mesh collapsing back into a central
 team by attrition.
@@ -401,8 +418,8 @@ team by attrition.
 A catalog is a list of tables. A marketplace is somewhere a consumer finds what they need, judges
 whether to trust it, and gets access without asking a human. The difference is adoption.
 
-This is the product page I specified, in the order I put the elements in. The ordering is not
-cosmetic — I moved items 1 and 2 to the top after watching consumers scroll past them:
+This is the specified product page, in the order the elements were placed. The ordering is not
+cosmetic — items 1 and 2 moved to the top after watching consumers scroll past them:
 
 1. **What it is and what it is not for.** The "not for" line prevents most misuse. The pharmacy
    product that is not a real-time fill status feed will otherwise be used as one.
@@ -419,6 +436,7 @@ cosmetic — I moved items 1 and 2 to the top after watching consumers scroll pa
 8. **Issues and change requests.** Visible to other consumers, which turns one person's discovery
    into everyone's knowledge.
 
+<!--
 > 🖼 **Figure 2 — A data product page.** _(image to generate)_
 >
 > - **Type:** dashboard mock
@@ -444,6 +462,7 @@ cosmetic — I moved items 1 and 2 to the top after watching consumers scroll pa
 >   no vendor logos, no real names, no PHI.
 > - **File:** `images/data-product-page-mock.png`
 > - **Size:** 1600×1100
+-->
 
 Searching by business question rather than table name matters more than it sounds. Consumers do not
 search for `claims_line_curated`. They search for "readmission" or "high cost claimant". Subject
@@ -467,7 +486,7 @@ flowchart LR
     GRANT --> AUD
 ```
 
-The registration step is the one I added late and should have had on day one. A grant tells you who
+The registration step was added late and should have been there on day one. A grant tells you who
 can read the product; registration tells you who depends on it, which is what a 90-day breaking
 change notice has to be sent to.
 
@@ -475,60 +494,62 @@ change notice has to be sent to.
 
 ## Being honest: how data mesh fails
 
-I made both of these mistakes, in this order.
+Both of these mistakes happened here, in this order.
 
-**It fails when the platform is not ready, and I announced before mine was.** I had the catalog, the
-orchestration service and a rough scaffold, and I judged that good enough to start moving ownership.
-It was not. Announcing domain ownership before the self-serve platform exists moves accountability
-without moving capability. The domains became responsible for pipelines they could not build, so
-they asked my central team, which was now a service desk with a mesh org chart — the exact thing the
-program was meant to end. I stopped the rollout, spent a quarter finishing the scaffold, the
-ingestion framework and declarative quality, and restarted with two domains instead of twelve.
+**It fails when the platform is not ready, and here it was announced too early.** The catalog, the
+orchestration service and a rough scaffold were in place, judged good enough to start moving
+ownership. It was not. Announcing domain ownership before the self-serve platform exists moves
+accountability without moving capability. The domains became responsible for pipelines they could
+not build, so they asked the central team, which was now a service desk with a mesh org chart — the
+exact thing the program was meant to end. The rollout was stopped, a quarter went on finishing the
+scaffold, the ingestion framework and declarative quality, and it restarted with two domains instead
+of twelve.
 
-The sequence I would now insist on: build the platform, prove it with two willing domains, then
-expand. I started with the domain that already had engineering capability and a real pain, because
-an early win recruits the next domain better than any mandate — and better than I could, with a
-mandate I did have.
+The sequence to insist on: build the platform, prove it with two willing domains, then expand. The
+restart began with the domain that already had engineering capability and a real pain, because an
+early win recruits the next domain better than any mandate — and better than a mandate could, even
+one that was available.
 
 **It fails when domains have no incentive to publish, and goodwill is not an incentive.** Publishing
 a governed product costs a domain real effort: a contract, SLOs, documentation, an on-call rotation,
 an owner's name on an SLA. The benefit goes to consumers in other domains. For the first two
-quarters I asked for it on the strength of the strategy, and that trade lost to the domain's own
+quarters it was requested on the strength of the strategy, and that trade lost to the domain's own
 roadmap every quarter, correctly.
 
-So I changed the economics rather than the argument. These are the five incentives I actually put in
+So the economics changed rather than the argument. These are the five incentives actually put in
 place, roughly in order of how much they moved:
 
-- **I attached platform resources to publishing.** Compute budget and platform support go to
-  certified products. A shadow extract gets neither. I control that budget, which is what made this
+- **Platform resources were attached to publishing.** Compute budget and platform support go to
+  certified products. A shadow extract gets neither. Direct control of that budget is what made this
   enforceable rather than aspirational.
-- **I charged consumption back and subsidized publishing.** The domain that publishes sees its
-  platform cost offset by consumer chargeback. Central budget carries the difference. That was my
-  call to make and it is the one that changed behaviour fastest, because it stopped publishing being
-  a tax.
-- **I wrote product ownership into the career ladder.** Owning a certified enterprise data product
-  is a recognized senior contribution on the architecture career path I documented, and I have
-  promoted against it. It is not a thankless extra duty if it is in the promotion criteria.
-- **The council kills duplicate builds, and I enforce that.** If a domain cannot build its own copy,
-  consuming someone else's product is the only route — which creates demand, which gives publishers
-  a reason.
-- **I moved executive reporting onto certified products only.** Nothing creates publishing urgency
-  like a CFO dashboard that will not accept an uncertified source. I asked for that constraint from
-  the executive committee rather than trying to create the urgency myself.
+- **Consumption was charged back and publishing subsidized.** The domain that publishes sees its
+  platform cost offset by consumer chargeback. Central budget carries the difference. That was a
+  call made from this role, and it is the one that changed behaviour fastest, because it stopped
+  publishing being a tax.
+- **Product ownership was written into the career ladder.** Owning a certified enterprise data
+  product is a recognized senior contribution on the documented architecture career path, and
+  promotions have been made against it. It is not a thankless extra duty if it is in the promotion
+  criteria.
+- **The council kills duplicate builds, enforced from the chair.** If a domain cannot build its own
+  copy, consuming someone else's product is the only route — which creates demand, which gives
+  publishers a reason.
+- **Executive reporting was moved onto certified products only.** Nothing creates publishing urgency
+  like a CFO dashboard that will not accept an uncertified source. That constraint was requested
+  from the executive committee rather than manufactured from below.
 
-One more honest note: a mesh is not right for every organization, and I have advised clients against
-it. If you have four domains and twenty engineers, the central team is not the bottleneck and a mesh
-adds ceremony to a problem you do not have. In my experience the model earns its cost somewhere
-around a dozen domains with genuine semantic depth and domain teams that can staff engineering. That
-is roughly where I was when I ran it, and it was still close.
+One more honest note: a mesh is not right for every organization, and clients have been advised
+against it. With four domains and twenty engineers, the central team is not the bottleneck and a
+mesh adds ceremony to a problem that does not exist. The model earns its cost somewhere around a
+dozen domains with genuine semantic depth and domain teams that can staff engineering. That is
+roughly the scale at which this one ran, and it was still close.
 
 ---
 
 ## Design decisions and trade-offs
 
-Each row is a call I made on this operating model, and what I accepted in exchange.
+Each row is a call made on this operating model, and what was accepted in exchange.
 
-| #   | Decision             | Options considered                                                         | What I chose and why                                                                                                                                                                                                   | What it costs                                                                                                                          |
+| #   | Decision             | Options considered                                                         | What was chosen and why                                                                                                                                                                                                | What it costs                                                                                                                          |
 | --- | -------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Sequencing           | Mesh first, platform first, both together                                  | **Platform first, with two pilot domains.** Ownership without capability produces a service desk.                                                                                                                      | Looks slow for two quarters. Faster overall, and the pilots become the reference and the advocates.                                    |
 | 2   | Domain granularity   | By source system, by business capability, by consumer                      | **By business capability.** Source systems change; capabilities persist.                                                                                                                                               | Some domains span several source systems, which is harder initially and correct long term.                                             |
@@ -543,9 +564,9 @@ Each row is a call I made on this operating model, and what I accepted in exchan
 
 ---
 
-## What I would do differently
+## Lessons learned
 
-**Register consumers from day one.** We added consumer registration after the first breaking change
+**Register consumers from day one.** Consumer registration was added after the first breaking change
 surprised a regulatory submission. Lineage shows who queried a table last month; it does not tell
 you who depends on it for a filing next quarter.
 
@@ -574,4 +595,4 @@ instead, because trust tracks the current state, not a past approval.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

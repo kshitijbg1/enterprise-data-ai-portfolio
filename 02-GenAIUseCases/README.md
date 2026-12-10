@@ -10,14 +10,14 @@ happened. The fix is to screen candidates on three axes before a single engineer
 put the first wave where unstructured text becomes structured decisions inside a workflow a human
 already owns.
 
-That is what I did. I own the enterprise AI investment portfolio for three payer and provider
-organizations: I score candidates on value, feasibility, risk and regulatory readiness, sequence the
-build, and chair the board that approves each one onto the platform. I direct a 40-person global
-organization through four direct-report leads, I set the architecture on the use cases in this
-folder, and on the first of them I wrote code before handing it to a team. **25+ GenAI capabilities
-reached production** under one approval path. The flagship cut prior authorization turnaround from
-**5 days to 24 hours across 400K annual requests**. I report the portfolio's performance and risk
-posture to the executive committee every quarter.
+That is the discipline applied here. Ownership of the enterprise AI investment portfolio for three
+payer and provider organizations covers scoring candidates on value, feasibility, risk and
+regulatory readiness, sequencing the build, and chairing the board that approves each one onto the
+platform. Direction of a 40-person global organization runs through four direct-report leads; the
+architecture on the use cases in this folder is set here, and the first of them was coded before
+being handed to a team. **25+ GenAI capabilities reached production** under one approval path. The
+flagship cut prior authorization turnaround from **5 days to 24 hours across 400K annual requests**.
+Portfolio performance and risk posture are reported to the executive committee every quarter.
 
 > **Provenance.** These are career outcomes delivered with teams at client organizations. Clients
 > are anonymous by design. Everything runnable in this repository is independent work on synthetic
@@ -25,19 +25,18 @@ posture to the executive committee every quarter.
 
 ## The screen: value, feasibility, risk
 
-This is the screen I built and still run. Three questions, asked in this order, before anything is
+This is the screen built and still run here. Three questions, asked in this order, before anything is
 funded.
 
 **Value.** Not "is this interesting" but "what line on a P&L or a quality scorecard moves, by how
 much, and who owns that line". If no named executive owns the metric, the use case has no sponsor
-and will not survive integration. I require a pre-AI baseline at intake. Without a baseline, any
+and will not survive integration. A pre-AI baseline is required at intake. Without a baseline, any
 improvement claim later is unfalsifiable, which is the same as worthless.
 
-**Feasibility.** Mostly a data question, not a model question. Can I reach the source systems? Is
+**Feasibility.** Mostly a data question, not a model question. Can the source systems be reached? Is
 the corpus curated, or is it 4TB of SharePoint with no owner? Do the permissions in the source
-survive into retrieval? In my experience the single biggest predictor of delivery date is how long
-it takes to get a service principal with read access to the clinical document store, not anything
-about the model.
+survive into retrieval? The single biggest predictor of delivery date is how long it takes to get a
+service principal with read access to the clinical document store, not anything about the model.
 
 **Risk.** Decision impact, data sensitivity, autonomy. These three factors set the tier, and the
 tier sets the depth of review. A use case that drafts an internal policy summary is not the same
@@ -74,6 +73,7 @@ and the risk tier means the human stays in the loop regardless of how good the m
 That third axis is why the Mermaid version above is only half the picture, and why this one is worth
 rendering properly.
 
+<!--
 > 🖼 **Figure 1 — The portfolio screen, with risk as a gate rather than an axis.** _(image to
 > generate)_
 >
@@ -103,6 +103,7 @@ rendering properly.
 >   client names.
 > - **File:** `images/genai-portfolio-screen.png`
 > - **Size:** 1600×1600
+-->
 
 <!-- When the image exists, replace the spec block above with:
      <p align="center"><img src="images/genai-portfolio-screen.png" alt="The portfolio screen, with risk as a gate rather than an axis" width="760"></p> -->
@@ -129,14 +130,14 @@ flowchart TD
     D --> C
 ```
 
-Two rules I enforce make this work in practice.
+Two enforced rules make this work in practice.
 
 First, **no silent pilots**. Every candidate has a kill date. A pilot with no decision date becomes
 a permanent cost centre and a permanent excuse.
 
 Second, **the eval set is frozen before the build starts**. If the team builds and then writes the
-eval, the eval will describe what the system happens to do. I have seen that happen and the number
-it produces is a marketing number, not an engineering one.
+eval, the eval will describe what the system happens to do. That pattern, seen firsthand, produces a
+marketing number, not an engineering one.
 
 The hard part of running this screen is not the scoring. It is telling a sponsor with an
 executive-level idea that it is parked, and writing down why, so the same idea does not come back
@@ -144,8 +145,8 @@ next quarter under a different name.
 
 ## What is documented here
 
-Each of these is a case study of work I designed and directed. They are written to say what I
-decided, why, what it returned, and where I was wrong. They fit together like this:
+Each of these is a case study of work designed and directed here. They are written to say what was
+decided, why, what it returned, and where the call was wrong. They fit together like this:
 
 ```mermaid
 flowchart LR
@@ -155,11 +156,13 @@ flowchart LR
     RAI --> HCC[Risk adjustment<br/>high tier]
     RAI --> HED[HEDIS and Stars<br/>moderate to high]
     RAI --> ASST[Enterprise assistants<br/>low to moderate]
+    RAI --> SC[Senior care / post-acute<br/>high, abstention-first]
     PA --> PLAT[Shared platform<br/>hybrid retrieval, eval harness,<br/>guardrails, unit-cost reporting]
     FWA --> PLAT
     HCC --> PLAT
     HED --> PLAT
     ASST --> PLAT
+    SC --> PLAT
     PLAT --> LL[Lessons learned<br/>what decided outcomes]
     PLAT --> RG[RAG, GraphRAG<br/>or neither]
 
@@ -174,6 +177,7 @@ flowchart LR
 | [Risk adjustment and HCC](risk-adjustment-and-hcc.md)   | RAG with evidence linking, coder confirms                   | High             | Evidence-linked suggestions, no auto-submit, coder throughput up             |
 | [HEDIS and CMS Stars](hedis-and-stars-quality.md)       | Deterministic measure logic + GenAI abstraction assist      | Moderate to high | Hybrid chart abstraction effort cut, certified logic untouched               |
 | [Enterprise AI assistants](enterprise-ai-assistants.md) | ACL-aware vector + BM25 hybrid RAG                          | Low to moderate  | 6,000 active users, 35K conversations/month, 25% deflection, 98% quality SLA |
+| [Senior care and post-acute](senior-care-and-post-acute.md) | Extraction + summarization, abstention, human decides   | High             | Reference design — transition summaries, readmission triage, med reconciliation |
 
 Two cross-cutting notes sit alongside the case studies.
 
@@ -190,10 +194,9 @@ documentation, a chart, and turning it into a structured, cited, reviewable clai
 acts on inside a system of record they already use.
 
 Chat is where programmes start because chat demos well. Extraction and criteria matching are where
-the money is, because they attach to a transaction with a cycle time and a cost per touch. I have
-had to decline a lot of chat proposals to keep delivery capacity on the extraction work, and that is
-most of what portfolio ownership turns out to be. If you can only fund one thing, fund the one with
-a cycle time.
+the money is, because they attach to a transaction with a cycle time and a cost per touch. Declining
+a lot of chat proposals to keep delivery capacity on the extraction work is most of what portfolio
+ownership turns out to be. If only one thing can be funded, fund the one with a cycle time.
 
 ## Built to the standards that matter
 
@@ -206,4 +209,4 @@ NIST AI RMF, ISO/IEC 42001, HTI-1 Predictive DSI and FAVES, and HIPAA.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

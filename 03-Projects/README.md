@@ -1,19 +1,19 @@
 # Agents Are a Tool, Not a Strategy
 
-**Most of the production AI value I have shipped in healthcare came from constrained extraction and
-grounded retrieval, not from autonomous agents. This folder is where I work out the exception: the
+**Most of the production AI value delivered in healthcare came from constrained extraction and
+grounded retrieval, not from autonomous agents. This folder works out the exception: the
 narrow set of problems where letting a model choose its own next step genuinely beats a pipeline.**
 
-The honest version of the last three years looks like this. The prior authorization workflow I
-designed, which cut turnaround from 5 days to 24 hours, was a tightly scoped extraction and rules
+The honest version of the last three years looks like this. The prior authorization workflow behind
+the 5-day-to-24-hour turnaround was a tightly scoped extraction and rules
 pipeline with a clinician in the loop. The fraud, waste and abuse work that cut false positives 22%
-was supervised learning plus a graph. The assistants I directed, now serving 6,000 users, are
+was supervised learning plus a graph. The assistants now serving 6,000 users are
 retrieval with hard grounding rules. None of those are agents. They are pipelines with an LLM in one
 or two steps, and that is why they passed review and stayed up.
 
 So where do agents earn their cost? When the sequence of steps cannot be known in advance, when the
 task has a cheap and reliable verifier, and when a wrong answer is caught before it reaches anyone.
-That is a real set, and it is smaller than the market claims. The one place it paid at scale for me
+That is a real set, and it is smaller than the market claims. The one place it paid at scale
 was software engineering, where the test suite is the verifier and code review is the gate.
 
 The result, in practice: driving org-wide adoption of agentic coding tools inside a secure SDLC with
@@ -21,17 +21,18 @@ automated governance gates lifted engineering throughput **45%** and cut defect 
 across **1,200 engineers**. That worked because the reward signal was already there. Most enterprise
 workflows do not have one, and that absence is the real blocker, not model capability.
 
-> **Provenance.** The 45% / 30% / 1,200-engineer numbers are career outcomes from my current role.
-> Everything in this folder is independent work: pattern sketches and reference builds on synthetic
-> data and public standards, with no client systems, proprietary code, or PHI.
+> **Provenance.** The 45% / 30% / 1,200-engineer numbers are career outcomes from a current
+> enterprise role. Everything in this folder is independent work: pattern sketches and reference
+> builds on synthetic data and public standards, with no client systems, proprietary code, or PHI.
 
-I am an architect and engineering leader twenty years in, and I still write code. The builds in this
-folder are mine rather than client work: I designed each one, wrote it, and ran it, because I wanted
-to know where agent autonomy genuinely pays before I let it near a regulated estate. My day job is
-architecture strategy and the solution-approval path for a 40-person organisation across three payer
-and provider estates, and I chair the design reviews that agentic proposals have to pass. It is hard
-to chair that review honestly without having built the thing.
+An architect and engineering leader twenty years in, still writing code. The builds in this
+folder are independent work rather than client work: each one designed, written and run first-hand,
+to establish where agent autonomy genuinely pays before it goes near a regulated estate. The
+day-to-day role is architecture strategy and the solution-approval path for a 40-person organisation
+across three payer and provider estates, and includes chairing the design reviews that agentic
+proposals have to pass. Chairing that review honestly is hard without having built the thing.
 
+<!--
 > 🖼 **Figure 1 — Pipeline with an LLM step, versus an agent.** _(image to generate)_
 >
 > - **Type:** illustration
@@ -52,13 +53,14 @@ to chair that review honestly without having built the thing.
 >   photographs.
 > - **File:** `images/pipeline-versus-agent.png`
 > - **Size:** 1600×900
+-->
 
-## How I use this folder
+## How to use this folder
 
-These are pattern-demonstration builds I did myself, not client engagements. Each write-up says
-whether I built the pattern, what surprised me when I did, and whether I would put it in production.
-Each one answers five questions in the same order, because that is the order the design review I
-chair asks them in:
+These are pattern-demonstration builds, done first-hand, not client engagements. Each write-up says
+whether the pattern was built, what surprised during the build, and whether it belongs in production.
+Each one answers five questions in the same order, because that is the order the design review asks
+them in:
 
 1. What problem does this pattern actually solve?
 2. What does the design look like, concretely?
@@ -66,12 +68,12 @@ chair asks them in:
 4. How do you evaluate it before it ships?
 5. What does it look like applied to a healthcare problem on synthetic data?
 
-One of the ten patterns I built and then rejected — multi-agent debate. That write-up is more useful
-than the ones where the pattern worked, so I left the verdict in rather than quietly dropping the
-section.
+One of the ten patterns was built and then rejected — multi-agent debate. That write-up is more
+useful than the ones where the pattern worked, so the verdict stays in rather than being quietly
+dropped.
 
-I keep framework talk generic on purpose. The pattern is the durable part; the SDK is not. Where a
-build runs on Claude, I default to the current generation (`claude-opus-5` for reasoning and
+Framework talk stays generic on purpose. The pattern is the durable part; the SDK is not. Where a
+build runs on Claude, the default is the current generation (`claude-opus-5` for reasoning and
 planning, `claude-sonnet-5` for the high-volume worker path) rather than pinning to whatever was
 current when the code was written. Model IDs age badly. Patterns do not.
 
@@ -87,10 +89,10 @@ current when the code was written. Model IDs age badly. Patterns do not.
 | [Autonomous coding agents](AdvancedProjects/autonomous-coding-agents.md)       | Test-driven agent loops, shell sandboxing, permission tiers, diff review, CI governance gates                            | The one agent class that paid off at enterprise scale            |
 | [Browser agent](AdvancedProjects/browser-agent.md)                             | DOM vs vision grounding, action-space design, and the prompt-injection problem                                           | Why reading the open web is the hardest safety problem in agents |
 
-## The decision I actually apply
+## The decision applied in review
 
-Before I approve an agentic design, it has to clear four things. Three of the four are usually fine.
-The fourth is where most proposals die.
+Before an agentic design is approved, it has to clear four things. Three of the four are usually
+fine. The fourth is where most proposals die.
 
 | Test          | Question                                                                              | Common failure                                       |
 | ------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -99,11 +101,11 @@ The fourth is where most proposals die.
 | Viability     | Is the model actually good at this task shape?                                        | Agent used to paper over a bad retrieval index       |
 | Cost of error | Is there a verifier, a reviewer, or a rollback?                                       | **No verifier. This is the one that kills designs.** |
 
-The same four tests, drawn as the path a proposal actually takes through my review:
+The same four tests, drawn as the path a proposal actually takes through review:
 
 ```mermaid
 flowchart TB
-  P["Agentic design<br/>proposed to me"] --> C{"Complexity<br/>is the step sequence<br/>genuinely unknown?"}
+  P["Agentic design<br/>proposed for review"] --> C{"Complexity<br/>is the step sequence<br/>genuinely unknown?"}
   C -->|"No, it is knowable"| W1["Write the pipeline"]
   C -->|Yes| V{"Value<br/>worth 10-100x tokens<br/>and 10x latency?"}
   V -->|No| W2["One call, or batch it"]
@@ -124,7 +126,7 @@ flowchart TB
 ```
 
 The three amber boxes are not rejections. They are the better answer, and most proposals that reach
-me belong in one of them.
+review belong in one of them.
 
 If there is no verifier, you do not have an agent. You have an unbounded generator in front of a
 production system. In a HIPAA-regulated environment that is not a technical preference, it is a
@@ -145,4 +147,4 @@ to pass.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

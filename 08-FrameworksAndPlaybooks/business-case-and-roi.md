@@ -4,22 +4,40 @@
 decides whether the program is worth doing, and the only way you will ever prove it worked. Build it
 before you start, or you will be arguing from belief for the next two years.**
 
-I build these cases and then I have to live inside them. I own a **$12M** annual budget against a
-**$25M+** delivery portfolio, I report quarterly to an executive committee and a client governance
-board on portfolio performance and investment decisions, and I won **$6M** across strategic pursuits
-whose proposals were backed by the quantified ROI cases I wrote. So I have been on both sides of the
-table: the one asking for the money, and the one explaining in quarter six why a benefit I promised
-has not arrived.
+**Challenge** — Without a business case built before you start, you argue a program from belief for
+years and can never prove it worked.
 
-That second experience is what shaped this document. A case I made optimistic in the build phase
-became a recurring quarterly conversation about a benefit that was never going to appear. I now
-write them the other way — honest about cost, conservative about benefit, and specific about how the
-result will be measured — because that is the version I can still defend three years later.
+**Industry problem** — Business cases are built to justify a program after the decision, not to
+decide it, and almost none start from a measured baseline, so the outcome can never be proven either
+way.
+
+**Approach** — Cost is modelled in five categories, four labelled benefit types are kept separate,
+the program is gated on a measured baseline, and payback, ROI and NPV are presented with a
+realization curve and three-scenario sensitivity.
+
+**Standard pattern** — A business-case discipline — payback, ROI and NPV over a benefit realization
+curve, stress-tested with sensitivity analysis — anchored to a baseline measured before any build.
+
+**Outcome** — The quantified ROI cases written this way backed $6M of won strategic pursuits (career
+outcome).
+
+These cases get built, and then lived inside. The role carries a **$12M** annual budget against a
+**$25M+** delivery portfolio, with quarterly reporting to an executive committee and a client
+governance board on portfolio performance and investment decisions, and **$6M** won across strategic
+pursuits whose proposals were backed by quantified ROI cases written here. That means both sides of
+the table: the one asking for the money, and the one explaining in quarter six why a promised
+benefit has not arrived.
+
+That second experience is what shaped this document. A case made optimistic in the build phase
+became a recurring quarterly conversation about a benefit that was never going to appear. These
+cases are now written the other way — honest about cost, conservative about benefit, and specific
+about how the result will be measured — because that is the version still defensible three years
+later.
 
 The single most common failure is not over-claiming. It is **no baseline**. You cannot prove you cut
 latency from six hours to thirty minutes unless someone measured the six hours before you touched
-anything. I have been caught by this myself, once, early, and it cost me a benefit claim I knew to
-be true and could not evidence.
+anything. Getting caught by this once, early, cost a benefit claim that was true and could not be
+evidenced.
 
 > **Provenance.** These are career outcomes used here as anchor examples. AI platform run-rate cost
 > down **40% (~$400K/yr)**. **140 hours/month** of manual reconciliation eliminated. FWA recoveries
@@ -32,7 +50,7 @@ be true and could not evidence.
 
 ## The cost model
 
-These are the five categories I model, and I split them this way because programs get approved on
+These are the five categories to model, split this way because programs get approved on
 three of them and fail on the two that were left out. Migration and change are the two that get left
 out.
 
@@ -93,7 +111,7 @@ flowchart LR
 
 ### 5. The costs people forget
 
-This list exists because I have been caught by every item on it.
+This list exists because every item on it has been missed at least once.
 
 | Forgotten cost                              | Why it bites                                                                                                   |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -115,7 +133,7 @@ This list exists because I have been caught by every item on it.
 
 ## The benefit model
 
-Four benefit types. I separate them on every case I present, because a CFO treats them very
+Four benefit types, separated on every case presented, because a CFO treats them very
 differently and knowing which is which is most of the credibility battle. Blending them into one
 number is the fastest way to lose the room.
 
@@ -128,7 +146,7 @@ number is the fastest way to lose the room.
 
 ### Benefits a CFO will actually accept
 
-This hierarchy is not theory. It is the order I have watched benefits survive or die in real
+This hierarchy is not theory. It is the order in which benefits survive or die in real
 approval and quarterly review meetings:
 
 1. **A contract you can cancel.** Unarguable. The $400K/yr AI run-rate reduction was accepted
@@ -149,28 +167,28 @@ approval and quarterly review meetings:
    utilization-management staffing. Give the consequence, not just the cycle time.
 
 What gets discounted to zero, and you should expect it: productivity percentages with no headcount
-consequence, "improved decision making," and strategic optionality. I put them in the narrative as
-context and keep them out of the payback calculation. I learned that the hard way — a case of mine
-that leaned on a productivity percentage did not survive its second quarterly review, and the
-scrutiny then landed on every other number in it.
+consequence, "improved decision making," and strategic optionality. They belong in the narrative as
+context and out of the payback calculation. That lesson came the hard way — a case that leaned on a
+productivity percentage did not survive its second quarterly review, and the scrutiny then landed on
+every other number in it.
 
 ---
 
 ## Baselining: the step everyone skips
 
 **If you measure nothing before you start, you have no business case and no way to prove the
-outcome.** Of everything in this folder, this is the step I have seen skipped most often, and it is
+outcome.** Of everything in this folder, this is the step skipped most often, and it is
 the reason good programs cannot demonstrate value they genuinely delivered.
 
-What it has cost, concretely. On one modernization I could show the new platform was fast but could
-not produce a defensible figure for how slow the old one had been, because nobody had captured
-latency per critical product before we started. The improvement was real and the claim was weak. On
-another, the **140 hours/month** of manual reconciliation was measured properly up front, by a
-two-week self-report the business owner signed off on, and it went into the case unchallenged. Same
-kind of benefit, opposite reception, and the only difference was two weeks of measurement.
+What it has cost, concretely. On one modernization the new platform was demonstrably fast, but no
+defensible figure existed for how slow the old one had been, because nobody had captured latency per
+critical product beforehand. The improvement was real and the claim was weak. On another, the
+**140 hours/month** of manual reconciliation was measured properly up front, by a two-week
+self-report the business owner signed off on, and it went into the case unchallenged. Same kind of
+benefit, opposite reception, and the only difference was two weeks of measurement.
 
-So I now make baselining a gate. No build starts until the baseline exists and the business owner
-has agreed the measurement method in writing. These are the dimensions I baseline:
+So baselining is now a gate. No build starts until the baseline exists and the business owner
+has agreed the measurement method in writing. These are the dimensions to baseline:
 
 | Dimension        | What to measure                                                                                                                    | Source                                     |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
@@ -184,7 +202,7 @@ has agreed the measurement method in writing. These are the dimensions I baselin
 | **Volume**       | Current and 24-month trend, so growth can be separated from improvement                                                            | System counts                              |
 | **Satisfaction** | A simple before-measure of the user population you intend to serve                                                                 | Short survey, same instrument reused after |
 
-Rules I hold to, each one learned from a benefit claim that was argued with:
+Rules that hold, each one learned from a benefit claim that was argued with:
 
 - **Agree the measurement method with the business owner before measuring.** Not after.
   Retro-fitting a method to a result is how a benefit claim gets rejected.
@@ -205,9 +223,9 @@ baseline beats a complete invented one.
 
 ## ROI, payback and NPV
 
-I keep the structure simple and the assumptions visible. I have built elaborate models and simple
-ones, and the simple ones were more persuasive every time. Sophistication in the model is not what
-wins the room; assumptions a CFO can trace are.
+Keep the structure simple and the assumptions visible. Elaborate models and simple ones both get
+built; the simple ones are more persuasive every time. Sophistication in the model is not what wins
+the room; assumptions a CFO can trace are.
 
 ### Structure
 
@@ -224,15 +242,19 @@ ROI (3-year)         = (Σ Net benefit − Total investment) / Total investment
 NPV                  = Σ [ Net benefit(n) / (1 + r)^n ] − Total investment
 ```
 
-Use the organization's own discount rate. I ask finance for it rather than picking one — choosing
-your own discount rate is an easy way to have the whole model questioned. And I always show
+Use the organization's own discount rate. Ask finance for it rather than picking one — choosing
+your own discount rate is an easy way to have the whole model questioned. And always show
 **payback in months**, because that is the number executives remember and compare across proposals.
 
 ### The benefit realization curve
 
-Benefits do not start on go-live day. Modelling them as if they do is the mistake I made in my first
+Benefits do not start on go-live day. Modelling them as if they do was the mistake in a first
 serious case, and it is why the first quarterly review was spent defending a timeline rather than
-discussing the program. These are the ramps I now apply by default.
+discussing the program. These are the ramps to apply by default.
+
+> **Pattern — benefit realization curve:** Benefits are ramped, not switched on at go-live —
+> decommissioning as a step change, labour and AI gains over 6–18 months of adoption — so payback is
+> modelled against when value actually lands.
 
 | Benefit type                          | Typical ramp                                                             |
 | ------------------------------------- | ------------------------------------------------------------------------ |
@@ -242,6 +264,7 @@ discussing the program. These are the ramps I now apply by default.
 | AI capability benefits                | 6–18 months. Adoption is the constraint, not the model.                  |
 | Revenue                               | 12+ months, and discount it                                              |
 
+<!--
 > 🖼 **Figure 1 — Benefit realization curve against spend.** _(image to generate)_
 >
 > - **Type:** diagram (chart)
@@ -259,6 +282,7 @@ discussing the program. These are the ramps I now apply by default.
 >   on the cumulative-net line, legible at 1600px wide, light background, no vendor logos.
 > - **File:** `images/benefit-realization-curve.png`
 > - **Size:** 1600×900
+-->
 
 ### Worked illustration
 
@@ -277,13 +301,13 @@ constructed to show the method and is not a client result.
 | Net _(illustrative)_                                                                                | ($4,500K) | ($450K)   | $1,250K   | $1,300K   |
 | Cumulative _(illustrative)_                                                                         | ($4,500K) | ($4,950K) | ($3,700K) | ($2,400K) |
 
-Read that table carefully, because it is making a point I have made in a real approval meeting. **On
+Read that table carefully, because it makes a point worth making in a real approval meeting. **On
 these illustrative numbers the program does not pay back inside three years on hard savings and cost
-avoidance alone.** That is a common and honest result for a platform modernization. I used to think
-a case like this could not be approved. It can, and the version that gets approved is the one
-presented straight — dressing it up is what gets it rejected.
+avoidance alone.** That is a common and honest result for a platform modernization. A case like this
+looks unapprovable, and is not: the version that gets approved is the one presented straight —
+dressing it up is what gets it rejected.
 
-What makes the case anyway, and this is how I would actually present it:
+What makes the case anyway, and how it should actually be presented:
 
 - The **FWA recoveries at $4M annually** and the **prior authorization turnaround from 5 days to 24
   hours across 400K requests** are business-outcome benefits that dwarf the platform arithmetic —
@@ -301,9 +325,13 @@ rate and calling it cash is the kind of move that gets the whole case audited.
 
 ## Sensitivity analysis
 
-Every case has three or four assumptions that actually drive the answer. I find them, test them, and
+Every case has three or four assumptions that actually drive the answer. Find them, test them, and
 show the test in the pack. A case with no sensitivity analysis reads to a CFO as a case nobody has
 stress-tested, which is usually correct.
+
+> **Pattern — sensitivity analysis:** The three or four assumptions that move the answer are tested
+> openly — benefit timing, build effort, the decommissioning date — and presented as three
+> scenarios, not a single point estimate.
 
 | Variable                                 | Test range                  | Typically affects                                                    |
 | ---------------------------------------- | --------------------------- | -------------------------------------------------------------------- |
@@ -317,7 +345,7 @@ stress-tested, which is usually correct.
 | Model / inference cost                   | 2x, and 0.5x                | AI capability economics; model pricing moves fast in both directions |
 | Discount rate                            | ±2 points                   | NPV, modestly                                                        |
 
-I present three scenarios, never nine. Nine scenarios is a way of avoiding a recommendation:
+Present three scenarios, never nine. Nine scenarios is a way of avoiding a recommendation:
 
 | Scenario     | Construction                                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -325,22 +353,22 @@ I present three scenarios, never nine. Nine scenarios is a way of avoiding a rec
 | **Downside** | Benefits 6 months late, build +30%, decommissioning 6 months late. If the program is still worth doing here, you have a strong case. |
 | **Upside**   | Faster adoption, decommissioning on time. Mention it; never lead with it.                                                            |
 
-**Name the one assumption the whole case rests on.** In almost every modernization case I have
-built, it is the decommissioning date. If the legacy platform does not get turned off, the hard
-savings do not arrive and the program runs two platforms indefinitely. Saying this out loud in the
-approval meeting does two things: it is honest, and it makes decommissioning someone's explicit
-commitment rather than an assumption buried in a spreadsheet.
+**Name the one assumption the whole case rests on.** In almost every modernization case, it is the
+decommissioning date. If the legacy platform does not get turned off, the hard savings do not arrive
+and the program runs two platforms indefinitely. Saying this out loud in the approval meeting does
+two things: it is honest, and it makes decommissioning someone's explicit commitment rather than an
+assumption buried in a spreadsheet.
 
 ---
 
 ## How to present it
 
-This is the order I use in the room, and I have not needed to vary it much across CFOs, CIOs and
+This is the order that works in the room, and it has not needed much variation across CFOs, CIOs and
 client governance boards:
 
 1. **The decision you are asking for.** Amount, duration, what they get. One slide, first slide.
-2. **The problem in their numbers.** Not "our platform is legacy." Rather: client onboarding takes
-   ten weeks, analytics are six hours stale, we spend 140 hours a month reconciling by hand, and the
+2. **The problem in their numbers.** Not "the platform is legacy." Rather: client onboarding takes
+   ten weeks, analytics are six hours stale, 140 hours a month go to reconciling by hand, and the
    cost curve is rising.
 3. **Do-nothing cost.** The alternative is never zero. Model it with the same rigour as the
    proposal, including rising run cost, growing audit exposure, and the capabilities you cannot
@@ -356,10 +384,10 @@ client governance boards:
 10. **How you will prove it.** The baseline, the measurement method, and the reporting cadence. This
     slide earns more trust than any benefit number on it.
 
-What has worked for me in these rooms: showing the downside case before being asked. Naming the
+What has worked in these rooms: showing the downside case before being asked. Naming the
 costs people usually hide. Giving capacity-released and cash-saving as separate numbers. Committing
-to a measurement method up front. The first time I led with the downside I expected to lose the
-decision; it was the meeting where I got the least pushback on the rest of the model.
+to a measurement method up front. The first time the pitch led with the downside, losing the
+decision seemed likely; it was the meeting with the least pushback on the rest of the model.
 
 What does not work: a single blended ROI percentage; productivity benefits with no headcount
 consequence; a benefit curve that starts at go-live; and claiming certainty about anything 24 months
@@ -370,9 +398,9 @@ and it is the one you can still defend in quarter six.
 
 ## After approval: prove it
 
-A business case is a commitment, not a sales document. I report against mine monthly on spend and
-quarterly on benefit, to an executive committee and a client governance board, which is the single
-biggest reason I write them conservatively in the first place.
+A business case is a commitment, not a sales document. Reporting against it runs monthly on spend
+and quarterly on benefit, to an executive committee and a client governance board — the single
+biggest reason these cases are written conservatively in the first place.
 
 | Cadence              | Content                                                                                       |
 | -------------------- | --------------------------------------------------------------------------------------------- |
@@ -381,10 +409,10 @@ biggest reason I write them conservatively in the first place.
 | At each decommission | Hard saving confirmed in the ledger, not asserted in a deck.                                  |
 | Annually             | Re-baseline, re-forecast, and retire benefits that are not going to materialize               |
 
-**Retire benefits that are not appearing, early and explicitly.** I have done this and I have
-avoided doing it, and avoiding it is much worse. A benefit you quietly keep claiming costs you the
+**Retire benefits that are not appearing, early and explicitly.** Both doing this and avoiding it
+have happened here, and avoiding it is much worse. A benefit quietly kept in the plan costs the
 credibility of every other number in the case. Saying "this one is not going to land, here is why,
-and here is what we are doing instead" in quarter three buys you the benefit of the doubt on
+and here is the plan instead" in quarter three buys the benefit of the doubt on
 everything else. Defending it in quarter eight spends it.
 
 ---
@@ -401,4 +429,4 @@ everything else. Defending it in quarter eight spends it.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

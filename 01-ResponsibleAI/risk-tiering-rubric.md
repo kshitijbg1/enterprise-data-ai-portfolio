@@ -3,27 +3,43 @@
 **Tier 1 is the highest risk. Tier 3 is the lowest. Say that out loud in every meeting, because half
 the room will assume the opposite.**
 
-I wrote this rubric and then applied it to every candidate use case in an enterprise AI portfolio I
-owned, in a HIPAA-regulated payer environment, as the first gate on the approval path I chaired. It
-is the instrument I used to decide how much scrutiny each of 25-plus production use cases got, and
-the one I defended in front of sponsors who disagreed with their score. The three factors and the
-override list below are mine; so are the arguments in the worked examples, because the arguments are
-what I actually had in the room.
+**Challenge** — Treating every AI use case as equally risky turns review into a queue that teams
+route around, so scrutiny has to scale to actual risk.
+
+**Industry problem** — AI risk classification: deciding how much governance each use case warrants,
+defensibly and consistently.
+
+**Approach** — Score each use case on three factors — decision impact, data sensitivity, autonomy —
+1 to 4, map the total to a tier, and apply an override list that forces Tier 1 for named high-risk
+conditions.
+
+**Standard pattern** — risk tiering, NIST AI RMF, risk-based scrutiny, human-in-the-loop (HITL)
+autonomy caps, control-to-regulation crosswalk.
+
+**Outcome** — A mechanical rubric that sorted 25-plus production use cases into proportionate review
+paths (career outcome).
+
+This rubric was written and then applied to every candidate use case in an enterprise AI portfolio
+under direct ownership, in a HIPAA-regulated payer environment, as the first gate on the chaired
+approval path. It is the instrument used to decide how much scrutiny each of 25-plus production use
+cases got, and the one defended in front of sponsors who disagreed with their score. The three
+factors and the override list below are original work; so are the arguments in the worked examples,
+because the arguments are what actually came up in the room.
 
 The first thing a governance framework has to do is stop treating a document summarizer and a prior
 authorization recommender as the same problem. If every use case gets the same review, the review
-becomes a queue, and the queue becomes the reason teams route around you. Tiering is how I bought
-back time: most of the portfolio is genuinely low risk and should move in days, which is only
-affordable if you can defend why it is low risk.
+becomes a queue, and the queue becomes the reason teams route around you. Tiering is how the
+framework bought back time: most of the portfolio is genuinely low risk and should move in days,
+which is only affordable if you can defend why it is low risk.
 
-What surprised me is that tiering is a **political** exercise before it is a technical one. Sponsors
-read a Tier 1 label as "my project is in trouble" and a Tier 3 label as "I won". One team escalated
-to my leadership on the grounds that the tier was a judgement on them. So I designed the rubric to
-be mechanical enough that nobody can argue with the arithmetic, and I changed how I presented the
-output: a tier is a service level, not a verdict. Tier 1 means you get the board's attention and a
-validation budget. That reframing did more for adoption than any control I wrote.
+The surprise was that tiering is a **political** exercise before it is a technical one. Sponsors read
+a Tier 1 label as "my project is in trouble" and a Tier 3 label as "I won". One team escalated to
+senior leadership on the grounds that the tier was a judgement on them. So the rubric was designed
+to be mechanical enough that nobody can argue with the arithmetic, and the output was reframed: a
+tier is a service level, not a verdict. Tier 1 means you get the board's attention and a validation
+budget. That reframing did more for adoption than any control in the framework.
 
-> **Provenance.** This rubric reflects the framework I built and chaired in a HIPAA-regulated payer
+> **Provenance.** This rubric reflects the framework built and chaired in a HIPAA-regulated payer
 > environment. The worked examples below are generic healthcare use cases with illustrative scoring,
 > not descriptions of any client's system. No client names, systems, or PHI.
 
@@ -33,13 +49,17 @@ validation budget. That reframing did more for adoption than any control I wrote
 
 Score each factor 1 to 4. Add them. The total is 3 to 12.
 
-Three factors, not fifteen. My first version was a weighted questionnaire with more than a dozen
+Three factors, not fifteen. The first version was a weighted questionnaire with more than a dozen
 dimensions, and it produced worse decisions than three, because scorers satisficed and the signal
-got diluted across items that mostly moved together. I cut it by asking what actually changed my
-mind in a review. It was always one of three things: what happens to a person if this is wrong, what
-this system can touch and emit, and whether a human is genuinely in the path. Everything else I had
-been scoring was a proxy for one of those. Three factors that people can hold in their head beat
-twelve that they fill in from memory.
+got diluted across items that mostly moved together. It was cut down by asking what actually changed
+a decision in a review. It was always one of three things: what happens to a person if this is
+wrong, what this system can touch and emit, and whether a human is genuinely in the path. Everything
+else being scored was a proxy for one of those. Three factors that people can hold in their head
+beat twelve that they fill in from memory.
+
+> **Pattern — Risk tiering:** Scoring impact, data sensitivity, and autonomy and mapping the total
+> to an obligation set is the risk-based scrutiny NIST AI RMF's MAP function calls for — scrutiny
+> proportioned to risk, not spread evenly across the portfolio.
 
 ### Factor 1 — Decision impact
 
@@ -52,10 +72,10 @@ _What happens to a person if the output is wrong, and how easily is it caught an
 | 3     | Financial or administrative | A wrong output affects payment, a regulatory submission, or a provider's standing. Recoverable, but with real cost and an audit trail. | Claim adjudication support, HCC coding suggestions, FWA flags, provider directory updates.                         |
 | 4     | Clinical or coverage        | A wrong output can deny, delay, or limit care, or can influence a clinical decision about an individual. Harm may be irreversible.     | Prior authorization and medical necessity, utilization management, triage or acuity scoring, care escalation.      |
 
-I wrote the second half of each definition in deliberately, and it matters as much as the first.
+The second half of each definition is deliberate, and it matters as much as the first.
 **Reversibility is part of impact.** A wrong internal forecast is a 1. A wrong forecast that
-auto-executes a provider network change is not. I added that clause after scoring a forecasting use
-case a 1 and then discovering, at design review, that its output fed an automated job.
+auto-executes a provider network change is not. That clause was added after a forecasting use case
+scored a 1 and then turned out, at design review, to feed an automated job.
 
 ### Factor 2 — Data sensitivity
 
@@ -68,13 +88,13 @@ _What does the system read, what can it emit, and who can see the output?_
 | 3     | De-identified or limited PHI           | De-identified data, a limited data set, or PHI confined to a narrow field set, with no egress outside the controlled boundary.            | Aggregate claims analytics, HEDIS denominators, cohort-level risk models.                                                         |
 | 4     | Identifiable PHI or sensitive category | Identifiable PHI, or data in a heightened-sensitivity category, or any path where generated output reaches a member or an external party. | Clinical notes, prior auth packets, behavioral health, substance use disorder (42 CFR Part 2), HIV, genetic, reproductive health. |
 
-Two rules I added to this factor push the score up more often than people expect. First, **egress is
+Two rules on this factor push the score up more often than people expect. First, **egress is
 sensitivity.** A system that reads only plan documents but writes directly to a member is a 4 on the
 output side even if its inputs are tame, because the generated text is now a communication from the
-health plan. I did not have that rule in the first draft, and the first member-facing assistant
+health plan. That rule was missing from the first draft, and the first member-facing assistant
 scored far too low because of it. Second, **a special category overrides a narrow field set.** Part
-2 data does not become less sensitive because you only pulled three columns, and I would not accept
-that argument again.
+2 data does not become less sensitive because you only pulled three columns, and that argument does
+not hold.
 
 ### Factor 3 — Autonomy
 
@@ -89,10 +109,14 @@ disagree?_
 | 4     | Fully autonomous                       | The output takes effect with no human in the path and no practical reversal before impact.                | Not approvable above Tier 3 impact without board-level acceptance and a kill switch.                                              |
 
 Autonomy is the factor people game. "Human in the loop" gets written into every intake form and
-means almost nothing on its own. I ended up scoring **Level 2 only when four things are specified**:
-what the reviewer sees, who the reviewer is by role and qualification, how long they have, and what
-happens when they disagree. If a reviewer gets 90 seconds and 400 outputs an hour, that is not
-Level 2. That is Level 3 with a rubber stamp, and scoring it honestly is the whole point.
+means almost nothing on its own. **Level 2 is scored only when four things are specified**: what the
+reviewer sees, who the reviewer is by role and qualification, how long they have, and what happens
+when they disagree. If a reviewer gets 90 seconds and 400 outputs an hour, that is not Level 2. That
+is Level 3 with a rubber stamp, and scoring it honestly is the whole point.
+
+> **Pattern — Human-in-the-loop (HITL) oversight:** Autonomy counts as genuine review only when the
+> reviewer, what they see, their time budget, and the disagreement path are all specified;
+> otherwise it is autonomy one level higher with a rubber stamp.
 
 ---
 
@@ -104,6 +128,7 @@ Level 2. That is Level 3 with a rubber stamp, and scoring it honestly is the who
 | 6 – 8  | **Tier 2** | Moderate risk |
 | 3 – 5  | **Tier 3** | Low risk      |
 
+<!--
 > 🖼 **Figure 1 — The tiering matrix.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -128,12 +153,13 @@ Level 2. That is Level 3 with a rubber stamp, and scoring it honestly is the who
 
 When the image exists, replace the block above with:
 `<p align="center"><img src="images/tiering-matrix.png" alt="The three-factor tiering matrix" width="900"></p>`
+-->
 
 ### Tier 1 overrides
 
-Score is a floor, not a ceiling. Any one of these forces Tier 1 regardless of the arithmetic. I
-added the override list in the second revision, because a scoring model will always have edge cases
-and I wanted the edge cases to fail safe rather than argue. Each entry on this list is here because
+Score is a floor, not a ceiling. Any one of these forces Tier 1 regardless of the arithmetic. The
+override list was added in the second revision, because a scoring model will always have edge cases
+and the edge cases should fail safe rather than argue. Each entry on this list is here because
 something nearly got through on arithmetic.
 
 - The output can **deny, delay, or limit a covered benefit or service**, at any level of autonomy.
@@ -148,7 +174,7 @@ something nearly got through on arithmetic.
 
 ### What each tier demands
 
-This table is the obligation set I wrote and enforced. The column a sponsor cares about is their
+This table is the obligation set written and enforced. The column a sponsor cares about is their
 own; the column that made the framework affordable is Tier 3.
 
 |                         | **Tier 1 — High**                                                                                                                                                                                                      | **Tier 2 — Moderate**                                                                                                   | **Tier 3 — Low**                                                                   |
@@ -166,20 +192,20 @@ own; the column that made the framework affordable is Tier 3.
 | **Rollback**            | Tested rollback plus a kill switch that a named on-call role can pull without an approval chain                                                                                                                        | Documented and tested rollback                                                                                          | Documented rollback                                                                |
 | **Incident handling**   | Named incident owner, defined notification path including privacy and clinical leadership, post-incident review at the board                                                                                           | Named incident owner, post-incident review at the domain level                                                          | Standard production incident process                                               |
 
-**What "material change" means.** I wrote this definition down after losing an argument about it,
-and it is the one that stops the argument later: a change to the base model or its version, the
+**What "material change" means.** This definition was written down after losing an argument about
+it, and it is the one that stops the argument later: a change to the base model or its version, the
 system prompt or decision logic, the grounding corpus or training data, a decision threshold, the
 population served, the autonomy level, or the integration surface. A prompt whitespace fix is not
 material. Swapping a model tier to cut cost is, even when the evals pass, because the failure modes
-move. I had to insist on that last clause against a cost-reduction programme I was also accountable
-for, which is the clearest case I can give that the definition has to be written before you need it.
+move. That last clause had to be insisted on against a cost-reduction programme under the same
+accountability, which is the clearest case for writing the definition before you need it.
 
 ---
 
 ## Six worked examples
 
-Each of these is a generic healthcare use case, scored the way I would score it at intake. I have
-included the arguments, because the arguments are what the rubric is actually for.
+Each of these is a generic healthcare use case, scored the way it would be scored at intake. The
+arguments are included, because the arguments are what the rubric is actually for.
 
 Plotted on two of the three factors, they look like this:
 
@@ -203,8 +229,8 @@ quadrantChart
 Two things in that picture are worth more than the picture. **FWA flagging and HCC suggestion sit on
 top of each other** — same impact, same autonomy — and land in different tiers, because the third
 factor and the override list do the work a 2D plot cannot show. And **prior auth sits on the left,
-not the right**, because its autonomy is capped at 2 by CMS rather than by my framework. If you plot
-your own portfolio this way, the useful cases are the ones that look misplaced.
+not the right**, because its autonomy is capped at 2 by CMS rather than by this framework. If you
+plot your own portfolio this way, the useful cases are the ones that look misplaced.
 
 ### 1. Member-facing benefits Q&A assistant
 
@@ -244,11 +270,15 @@ explicit that an algorithm may assist but the determination must rest on the ind
 circumstances, so autonomy 3 or 4 is not a governance choice here, it is non-compliant. That makes
 the real governance work the **oversight design**: the reviewer sees the recommendation, the cited
 policy text, the specific chart evidence, and the confidence, with a one-click disagree that
-captures a structured reason. Those disagree reasons became our best drift signal, better than any
-statistical monitor. Approval rate parity across lines of business and across member demographic
-cohorts is a standing fairness gate. The honest trade-off: cutting turnaround from days to hours is
-only defensible if the clinician's review time did not shrink to nothing, so we monitored review
-dwell time as a control, not just a metric.
+captures a structured reason. Those disagree reasons became the best drift signal available, better
+than any statistical monitor. Approval rate parity across lines of business and across member
+demographic cohorts is a standing fairness gate. The honest trade-off: cutting turnaround from days
+to hours is only defensible if the clinician's review time did not shrink to nothing, so review
+dwell time was monitored as a control, not just a metric.
+
+> **Pattern — HITL autonomy cap:** CMS rules fix this use case at mandatory human review; the
+> autonomy ceiling comes from regulation, not framework preference, so the real governance work is
+> the oversight design, not the model.
 
 ### 3. FWA claim flagging for investigation
 
@@ -265,11 +295,11 @@ ranked worklist for the special investigations unit.
 **This is the example that proves tiering is about deployment, not the model.** The same model with
 auto-pend enabled, holding payment before any human looks, scores autonomy 4, totals 10, and is Tier
 1 — plus it trips the override, because withholding payment limits a benefit. Nothing about the
-mathematics changed. The decision we made was to keep the model at Tier 2 and invest the saved
-review effort in precision, which is also what drove false positives down and recoveries up: a
-ranked worklist an investigator trusts is worth more than an automated hold they have to unwind.
-Fairness testing here is not optional even at Tier 2, because the output allocates scrutiny. We
-tested flag rates by provider specialty, practice size, and geography, because a model trained on
+mathematics changed. The decision made was to keep the model at Tier 2 and invest the saved review
+effort in precision, which is also what drove false positives down and recoveries up: a ranked
+worklist an investigator trusts is worth more than an automated hold they have to unwind. Fairness
+testing here is not optional even at Tier 2, because the output allocates scrutiny. Flag rates were
+tested by provider specialty, practice size, and geography, because a model trained on
 historical investigations will happily rediscover which providers were investigated before.
 
 ### 4. HCC code suggestion for risk adjustment
@@ -288,10 +318,10 @@ certified coder to validate before submission.
 to find codes that raise the risk score, because that is the direction the training labels point. A
 model that only ever suggests upward is a compliance problem dressed as a performance win. So the
 eval gate tests **symmetry**: the system must surface candidate deletions and unsupported existing
-codes at a measured rate, not only additions, and we track suggestion acceptance rate by direction.
-The coder's rejection reasons are logged and are the primary input to the next retraining cycle.
-This is the use case where I most strongly recommend an independent review of the eval design,
-because the party that benefits from the model's errors is the party that owns the model.
+codes at a measured rate, not only additions, and suggestion acceptance rate is tracked by
+direction. The coder's rejection reasons are logged and are the primary input to the next retraining
+cycle. This is the use case where an independent review of the eval design matters most, because the
+party that benefits from the model's errors is the party that owns the model.
 
 ### 5. Internal engineering coding assistant
 
@@ -301,7 +331,7 @@ repositories within a secure SDLC.
 | Factor           | Score | Why                                                                                                                                                  |
 | ---------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Decision impact  | 1     | Wrong code is caught by review, tests, and CI. Obvious to the user and trivially discarded.                                                          |
-| Data sensitivity | 2     | Internal source code and architecture. No PHI. Secret-scanning and no-training-on-our-code terms are contractual prerequisites, not scoring factors. |
+| Data sensitivity | 2     | Internal source code and architecture. No PHI. Secret-scanning and no-training-on-code terms are contractual prerequisites, not scoring factors. |
 | Autonomy         | 2     | The engineer accepts or rejects every suggestion; agent-opened pull requests still go through mandatory human review.                                |
 | **Total**        | **5** | **Tier 3**                                                                                                                                           |
 
@@ -334,16 +364,16 @@ improves. Nobody files a complaint, because nobody knows they were not called.
 
 The control is to **change the objective, not just measure the output**: rank on expected gap
 closure with a floor on outreach coverage per cohort, and gate on coverage parity across cohorts in
-addition to overall lift. We accepted a lower top-line response rate for a more even distribution of
-contact. That was a business decision made at the board with the quality team in the room, and
+addition to overall lift. A lower top-line response rate was accepted for a more even distribution
+of contact. That was a business decision made at the board with the quality team in the room, and
 documenting that trade-off in the model card was more useful than any metric in it.
 
 ---
 
 ## Scoring in practice
 
-These are the operating rules I ran the tiering sessions by. Each one replaced a habit that was
-costing me time or credibility.
+These are the operating rules the tiering sessions ran by. Each one replaced a habit that was
+costing time or credibility.
 
 - **Score at intake, in the room, in ten minutes.** If scoring takes a week you have built another
   gate. Two people, the rubric, and a rationale sentence per factor.
@@ -351,7 +381,7 @@ costing me time or credibility.
   because a certified coder validates every suggestion" is what lets you re-tier correctly when
   somebody later proposes to remove the coder.
 - **Re-tier on material change.** Tier is a property of the deployed system, not of the idea. Most
-  re-tiering events in my experience were autonomy increases driven by a cost or throughput target.
+  re-tiering events in practice were autonomy increases driven by a cost or throughput target.
 - **Let the owner appeal, to a person, with a written reason.** An appeal path that gets used a
   couple of times a quarter is healthy. An appeal path that never gets used means people are routing
   around you instead.
@@ -364,4 +394,4 @@ Next: [`use-case-intake.md`](use-case-intake.md) for the intake instrument that 
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

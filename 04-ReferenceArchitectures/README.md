@@ -11,7 +11,7 @@ governance plane or per-engine permissions, Terraform or Bicep, when a graph ear
 much autonomy an agent gets. Each round costs weeks and arrives at a slightly different answer, so
 nothing is reusable.
 
-I run the practice the other way round. A reference architecture is written before it is needed,
+This practice runs the other way round. A reference architecture is written before it is needed,
 carries its decision rationale and its trade-offs in the same document, and is the thing a design
 review reviews _against_. The architect's job in review becomes narrow and useful: show where this
 solution follows the reference, show where it deviates, and justify the deviation. That is a
@@ -25,15 +25,16 @@ same designs were reused rather than rediscovered.
 > **Provenance.** These are career outcomes. Everything in this folder is independent reference work
 > built on public standards and synthetic data, with no client systems, proprietary code, or PHI.
 
-I own this practice. In my current role I set the architecture standards, patterns and reference
-designs for a large-scale multi-cloud data and platform program across Azure, AWS and GCP, and I am
-the approver on the path that takes a solution from intake to build. I wrote the seven references
-below, I chair the weekly design review that holds solutions against them, and I am the person who
-grants or refuses a variance. The organisation behind them is 40 engineers and architects across 4
+Ownership of this practice is direct. The current role sets the architecture standards, patterns and
+reference designs for a large-scale multi-cloud data and platform program across Azure, AWS and GCP,
+with approver authority on the path that takes a solution from intake to build. Authored the seven
+references below, chairs the weekly design review that holds solutions against them, and grants or
+refuses every variance. The organisation behind them is 40 engineers and architects across 4
 teams and 3 geographies, run through 4 direct-report leads on a **$12M** annual budget, serving
-three payer and provider organisations. I report quarterly to the executive committee and the client
-governance board on this portfolio.
+three payer and provider organisations. Reporting to the executive committee and the client
+governance board on this portfolio runs quarterly.
 
+<!--
 > 🖼 **Figure 1 — The reference architecture stack.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -53,6 +54,7 @@ governance board on this portfolio.
 >   background, no vendor logos.
 > - **File:** `images/reference-architecture-stack.png`
 > - **Size:** 1600×900
+-->
 
 _When an image in this folder is ready, it replaces its spec block with:_
 `<p align="center"><img src="images/name.png" alt="..." width="900"></p>`
@@ -69,6 +71,7 @@ _When an image in this folder is ready, it replaces its spec block with:_
 | [`healthcare-interoperability.md`](healthcare-interoperability.md) | Azure, AWS      | FHIR facade over a governed lakehouse; HL7v2, EDI/X12, terminology, MPI                                  | Standards-based exchange. CMS Interoperability rules, Da Vinci IGs, legacy flat-file and EHR reporting modernization. |
 | [`rag-and-graphrag-platform.md`](rag-and-graphrag-platform.md)     | Azure, AWS      | Hybrid retrieval, reranking, knowledge graph, citation enforcement, permission-aware retrieval           | Production RAG and GraphRAG. Prior auth, UM, risk adjustment, HEDIS/Stars, enterprise assistants.                     |
 | [`agentic-ai-platform.md`](agentic-ai-platform.md)                 | Azure, AWS      | Control plane / data plane split, tool registry and permissioning, approval workflow, budget enforcement | Running agents in an enterprise under least privilege, with an audit trail and a spend ceiling.                       |
+| [`payer-provider-network-digital-twin.md`](payer-provider-network-digital-twin.md) | Azure, AWS      | Network digital twin — governed data foundation, behavioural + deterministic simulation, constrained optimization, GenAI scenario copilot | Simulating and optimizing the provider network — adequacy, access, quality (HEDIS/Stars) and total cost — before a contract or a filing. |
 | [`adr-template.md`](adr-template.md)                               | —               | Architecture decision records                                                                            | The standard ADR format, how ADRs drive design review, and two worked examples on real decisions.                     |
 
 How they fit together:
@@ -130,23 +133,23 @@ they do not help the person who has a deadline.
 
 ---
 
-## The C4 levels I use, and why not all of them
+## The C4 levels in use, and why not all of them
 
-C4 gives four levels. I use the first three selectively and almost never the fourth.
+C4 gives four levels. The first three earn their place selectively; the fourth almost never does.
 
-| Level             | What it shows                                                                 | When I draw it                                                                                                                                                                                                                                                        |
+| Level             | What it shows                                                                 | When to draw it                                                                                                                                                                                                                                                       |
 | ----------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **1 — Context**   | The system, its users, and the systems it talks to                            | **Almost always.** It is the cheapest diagram to draw and the one that surfaces missing scope. More design review disagreements are resolved at level 1 than anywhere else, because they turn out to be scope disagreements, not design disagreements.                |
-| **2 — Container** | The deployable and runtime pieces inside the system, and how they communicate | **Almost always.** This is the working diagram. It is what gets reviewed, what the security team reads, and what the build is organized around. If I draw one diagram, it is this.                                                                                    |
+| **2 — Container** | The deployable and runtime pieces inside the system, and how they communicate | **Almost always.** This is the working diagram. It is what gets reviewed, what the security team reads, and what the build is organized around. If only one diagram is drawn, it is this.                                                                              |
 | **3 — Component** | The internals of one container                                                | **Selectively.** Only where the internals carry a decision worth reviewing — a permission filter that must run pre-ranking, an orchestrator's failure handling, an identity resolution flow. Drawing level 3 for every container produces documentation nobody reads. |
 | **4 — Code**      | Classes and relationships                                                     | **Essentially never.** The code is the truth and it changes weekly. A level 4 diagram is stale before the sprint ends. Generate it from code if you need it.                                                                                                          |
 
-I also use sequence diagrams more than C4 strictly calls for, because some decisions are only
+Sequence diagrams appear here more than C4 strictly calls for, because some decisions are only
 legible as a flow: a private endpoint resolution path, an approval suspension and resume, a
 permission filter applied before reranking. A box diagram cannot show ordering, and in those cases
 ordering _is_ the control.
 
-**The rule I hold the practice to: do not force all three levels for every architecture.** A level-3
+**The rule the practice holds to: do not force all three levels for every architecture.** A level-3
 diagram drawn out of completeness is a maintenance liability. Draw the level that carries a
 decision. Skip the rest.
 
@@ -184,22 +187,22 @@ flowchart TD
     UPDATE -.-> TRIAGE
 ```
 
-**I separated the two boards because conflating them wastes everybody's time.**
+**The two boards are separated deliberately, because conflating them wastes everybody's time.**
 
 _Design review_ asks: is this technically sound, does it follow the reference, are the deviations
-justified, are the decisions recorded, is it operable and secure. I chair it. Membership is
+justified, are the decisions recorded, is it operable and secure. Chaired directly. Membership is
 architecture, security, platform engineering and the owning domain lead. It meets weekly and runs on
 pre-reads.
 
-_Solution approval_ asks: do we fund this, do we accept the residual risk, does it fit the portfolio
-and do we have the capacity. I sit on it alongside the budget owner — on my own program I am the
-budget owner. It meets less often and it does not re-run the technical review; it reads the design
-review's outcome. Splitting them was my call, and it came from watching one board try to do both and
-spend an hour on funding while the security question went unasked.
+_Solution approval_ asks: fund this or not, accept the residual risk or not, does it fit the
+portfolio, is there capacity. The seat here sits alongside the budget owner — on this program the
+two are the same person. It meets less often and does not re-run the technical review; it reads the
+design review's outcome. Splitting the two boards was a deliberate call, prompted by watching one
+board try to do both and spend an hour on funding while the security question went unasked.
 
-**The pre-read rule is what makes review work, and it is the rule I enforce hardest.** Material
-circulates 48 hours ahead, ADRs included. No pre-read, no slot — I have rescheduled reviews on
-senior people for this. It was unpopular for about a month and then became the thing people valued
+**The pre-read rule is what makes review work, and it is the rule enforced hardest.** Material
+circulates 48 hours ahead, ADRs included. No pre-read, no slot — reviews on senior people have been
+rescheduled for this. It was unpopular for about a month and then became the thing people valued
 most, because reviews stopped being presentations and became decisions.
 
 **The feedback loop at the bottom is the part most practices skip.** A reference architecture that
@@ -209,8 +212,8 @@ superseded rather than edited away.
 
 ### Environment handoff criteria
 
-A design is not done when it is approved. It is done when it meets the handoff criteria I set, which
-are the same for every program and which I will hold a go-live on:
+A design is not done when it is approved. It is done when it meets the handoff criteria set here,
+which are the same for every program and which will hold a go-live:
 
 - Infrastructure defined in code, deployed through the pipeline, drift detection on
 - Data quality SLOs declared in the contract and enforced in the pipeline
@@ -228,8 +231,8 @@ Deviation is normal and has to be easy, or teams stop asking and just do it quie
 architecture that cannot be deviated from becomes a thing people route around, and then you have
 neither consistency nor visibility.
 
-**The variance request** is a one-page form I wrote and still use. It goes to design review with the
-solution, and these are the fields I ask a team to fill in:
+**The variance request** is a one-page form, authored here and still in use. It goes to design
+review with the solution, and these are the fields a team fills in:
 
 | Field                                    | What it must say                                                                                                                                                                                                                        |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -241,7 +244,7 @@ solution, and these are the fields I ask a team to fill in:
 | **Duration**                             | Permanent, or time-boxed with a convergence plan and a date. Most variances should be time-boxed.                                                                                                                                       |
 | **Owner**                                | Who carries the operational cost of being non-standard.                                                                                                                                                                                 |
 
-This is the test I actually apply when the request reaches the board:
+This is the test applied when the request reaches the board:
 
 ```mermaid
 flowchart TD
@@ -259,31 +262,31 @@ flowchart TD
     LOG -->|"same deviation from<br/>three programs"| FIX["My reference is wrong.<br/>Update it, new ADR."]
 ```
 
-**What I approve readily.** Performance-driven deviations with evidence — a materialized gold table
-instead of row filters for a latency-critical read. Source-constrained deviations — a flat-file feed
-because the source system genuinely cannot do CDC. Time-boxed deviations with a real convergence
-plan.
+**What gets approved readily.** Performance-driven deviations with evidence — a materialized gold
+table instead of row filters for a latency-critical read. Source-constrained deviations — a
+flat-file feed because the source system genuinely cannot do CDC. Time-boxed deviations with a real
+convergence plan.
 
-**What I refuse.** Deviations in the governance plane — one catalog, one grant model, one audit
+**What gets refused.** Deviations in the governance plane — one catalog, one grant model, one audit
 path, no exceptions. Deviations in the identity model, including the member and provider MPI;
 federated identity resolution breaks the ability to join products, which destroys the value of the
 whole estate. Deviations in PHI handling and private connectivity, which are regulatory floors, not
 design choices. And convenience deviations dressed as constraints, which is the most common category
-and the easiest to spot: I ask what breaks if they follow the reference, and a convenience deviation
-has no answer.
+and the easiest to spot: the question is what breaks if they follow the reference, and a convenience
+deviation has no answer.
 
-I refuse a minority of requests, and I write the reason down every time. The ones I regret are the
-early cases where I let a governance-plane exception through to keep a date — they came back as
-audit findings, and unwinding them took longer than the delay would have cost.
+A minority of requests get refused, and the reason is written down every time. The regrettable ones
+are the early cases where a governance-plane exception went through to keep a date — they came back
+as audit findings, and unwinding them took longer than the delay would have cost.
 
-**I track variances and read the log quarterly.** An untracked variance becomes permanent by
-accident. A quarterly read tells me two useful things: which time-boxed variances are quietly
-becoming permanent, and which deviation keeps recurring — because that one means my reference is
+**Variances are tracked and the log is read quarterly.** An untracked variance becomes permanent by
+accident. A quarterly read surfaces two useful things: which time-boxed variances are quietly
+becoming permanent, and which deviation keeps recurring — because that one means the reference is
 wrong, not the team.
 
 ---
 
-## How I keep these from going stale
+## How these are kept from going stale
 
 The failure mode of an architecture practice is a library of beautiful documents describing a
 platform that changed eighteen months ago. Four habits:
@@ -293,7 +296,7 @@ diagram. A reader can tell what was considered and rejected, which is what makes
 reviewable rather than merely readable.
 
 **Every reference says what it would do differently.** A reference architecture with no stated
-regrets is either new or dishonest. The "what I would do differently" section is the part senior
+regrets is either new or dishonest. The "Lessons learned" section is the part senior
 engineers read first, and it is where most of the transferable knowledge actually is.
 
 **References are backed by something executable.** Terraform modules, a pipeline scaffold, an
@@ -317,4 +320,4 @@ a 2022 trade-off being defended in 2026 because nobody remembered it was a trade
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

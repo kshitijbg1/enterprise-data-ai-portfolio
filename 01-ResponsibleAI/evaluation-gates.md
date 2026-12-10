@@ -3,25 +3,42 @@
 **A policy says what should happen. A gate in CI decides what does happen. If your governance
 framework cannot block a deployment, it is a recommendation.**
 
-This is the conclusion I reached after two years of running an AI governance function, and it
-changed how I spent the budget. Every control in the framework that mattered was one that executed:
-a test that failed a build, a catalog grant that denied a read, a flag that stopped a rollout. Every
+**Challenge** — Governance controls that live only in documents decay within two release cycles, so
+the written standard stops reflecting what production actually does.
+
+**Industry problem** — enforcing model quality, safety, and fairness requirements continuously
+rather than at a point-in-time review.
+
+**Approach** — Make automated evaluation gates the load-bearing control: thresholds set by
+governance, runner owned by engineering, both in version control, blocking promotion in CI for
+classical ML and LLM systems alike.
+
+**Standard pattern** — evaluation gates, policy-as-code, shift-left governance, guardrails,
+abstention, red-teaming, human-in-the-loop (HITL) waivers.
+
+**Outcome** — Promotion-blocking gates and a waiver register as the framework's live source of truth
+(reference design).
+
+This is the conclusion reached after two years of running an AI governance function, and it changed
+how the budget was spent. Every control in the framework that mattered was one that executed: a test
+that failed a build, a catalog grant that denied a read, a flag that stopped a rollout. Every
 control that lived only in a document decayed within two release cycles.
 
-So I made the evaluation gates the load-bearing part of the framework. I set the thresholds and the
-waiver policy, wrote the material-change classifier rules, and specified the gate config; the
-platform engineers reporting through my leads built the runner and wired it into the promotion
-pipeline. That split is deliberate and it is the reason the gates are still running: thresholds set
-by governance, execution owned by engineering, both in version control, reviewed in the same pull
-request as the code. I took the waiver register to the board every cycle and to the executive
-committee quarterly, because it is the only honest summary of how much of the standard is actually
-in force.
+So the evaluation gates became the load-bearing part of the framework. Governance set the thresholds
+and the waiver policy, wrote the material-change classifier rules, and specified the gate config;
+the platform engineers reporting through the governance leads built the runner and wired it into the
+promotion pipeline. That split is deliberate and it is the reason the gates are still running:
+thresholds set by governance, execution owned by engineering, both in version control, reviewed in
+the same pull request as the code. The waiver register went to the board every cycle and to the
+executive committee quarterly, because it is the only honest summary of how much of the standard is
+actually in force.
 
-> **Provenance.** These are career outcomes and my own independent write-up. The configuration below
-> is illustrative reference material, not a client artifact, and every threshold value is an example
-> of the _form_ a threshold takes, not a recommended number for your system. No client code,
-> pipelines, or PHI.
+> **Provenance.** These are career outcomes and an independent write-up. The configuration below is
+> illustrative reference material, not a client artifact, and every threshold value is an example of
+> the _form_ a threshold takes, not a recommended number for your system. No client code, pipelines,
+> or PHI.
 
+<!--
 > 🖼 **Figure 1 — Policy-based governance versus platform-enforced governance.** _(image to
 > generate)_
 >
@@ -46,6 +63,7 @@ in force.
 >   and green. Legible at 1600px wide, light background, no vendor logos, no client names.
 > - **File:** `images/policy-vs-platform-governance.png`
 > - **Size:** 1600×900
+-->
 
 When an image in this file exists, replace its spec block with:
 `<p align="center"><img src="images/policy-vs-platform-governance.png" alt="Policy-based versus platform-enforced governance" width="900"></p>`
@@ -96,28 +114,29 @@ flowchart TD
     MERGE["Merged. No promotion, no eval run."]
 ```
 
-Two of my design decisions in there are worth calling out.
+Two design decisions in there are worth calling out.
 
 **The material-change classifier is what made this affordable**, and it was a cost decision as much
 as a governance one. Running a full eval suite on every commit is slow and expensive enough that
-people route around it, and I was accountable for the platform run rate. So I gated on every
-_behavioral_ change instead. I wrote the classifier deliberately conservative: anything touching a
-model version, a prompt, retrieval config, a threshold, the corpus manifest, or the feature set is
-material. Everything else is not. When in doubt it is material. See the definition in
-[`risk-tiering-rubric.md`](risk-tiering-rubric.md).
+people route around it, and accountability for the platform run rate sat with governance. So the
+gate fires on every _behavioral_ change instead. The classifier is deliberately conservative:
+anything touching a model version, a prompt, retrieval config, a threshold, the corpus manifest, or
+the feature set is material. Everything else is not. When in doubt it is material. See the
+definition in [`risk-tiering-rubric.md`](risk-tiering-rubric.md).
 
-**Canary with live-traffic sampling catches what the golden set cannot.** I added it after a release
-that passed every offline gate and then produced a defect class nobody had thought to write a test
-for. The golden set tests what you thought to ask. Production traffic asks things nobody wrote down.
-Sampling groundedness on real canary traffic found more real defects than any offline suite we ran.
+**Canary with live-traffic sampling catches what the golden set cannot.** It was added after a
+release that passed every offline gate and then produced a defect class nobody had thought to write
+a test for. The golden set tests what you thought to ask. Production traffic asks things nobody
+wrote down. Sampling groundedness on real canary traffic found more real defects than any offline
+suite in use.
 
 ---
 
 ## Classical ML gates
 
-This is the gate set I made mandatory, with the hard-stop and soft calls I made on each. The
-hard-stop column is where the argument always happens, so I wrote the reason into the table rather
-than defending it verbally each time.
+This is the mandatory gate set, with the hard-stop and soft calls made on each. The hard-stop column
+is where the argument always happens, so the reason is written into the table rather than defended
+verbally each time.
 
 | Gate                                                                               | What it tests                                                                     | How the threshold gets set                                                                                                                 | Type                                           |
 | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
@@ -132,22 +151,31 @@ than defending it verbally each time.
 | **Explanation sanity**                                                             | Do the top features make domain sense to an SME                                   | Human review, recorded, not automated                                                                                                      | Soft, Tier 1 mandatory                         |
 | **Latency and cost**                                                               | Does it meet the SLO and the unit-cost budget                                     | From the service commitment and the FinOps budget                                                                                          | Hard stop                                      |
 
-The one I would emphasize to anyone building this: **I made calibration a hard gate, and almost
-nobody does.** Discrimination gets all the attention because it is the number in the paper, and the
-first few model reviews I sat in were entirely about AUROC. But in healthcare the score is almost
-always read by a human or consumed by another system as a probability, and a well-discriminating,
-badly-calibrated model is actively dangerous in that setting. It ranks correctly and lies about
-magnitude. Promoting calibration to a hard stop was unpopular with two teams and I did it anyway.
+The one point to emphasize to anyone building this: **calibration here is a hard gate, and almost
+nobody does that.** Discrimination gets all the attention because it is the number in the paper, and
+the first few model reviews in this program were entirely about AUROC. But in healthcare the score
+is almost always read by a human or consumed by another system as a probability, and a
+well-discriminating, badly-calibrated model is actively dangerous in that setting. It ranks
+correctly and lies about magnitude. Promoting calibration to a hard stop was unpopular with two
+teams and held anyway.
+
+> **Pattern — Evaluation gates:** A failing eval blocks promotion in CI; calibration is gated as a
+> hard stop because a well-discriminating but badly-calibrated score is actively dangerous once a
+> human or another system reads it as a probability.
 
 ---
 
 ## LLM and retrieval gates
 
-LLM evaluation is harder in three specific ways, and I underestimated all three on the first LLM use
-case I gated. The output is open-ended so there is no single correct answer. The system is
+LLM evaluation is harder in three specific ways, all three underestimated on the first LLM use case
+gated. The output is open-ended so there is no single correct answer. The system is
 non-deterministic so the same input gives different outputs. And the judge is often another model,
 so your measuring instrument has its own error profile and its own drift. Not handling those three
-is how you end up with gates that pass everything, which is what my first LLM gate set did.
+is how you end up with gates that pass everything, which is what the first LLM gate set did.
+
+> **Pattern — Guardrails, red-teaming, and abstention:** PHI-leakage probes, prompt-injection and
+> jailbreak suites, and correct-refusal gates are standing adversarial controls; an out-of-scope
+> intent must be refused and routed, not answered.
 
 | Gate                                                         | What it tests                                                                                              | How to set the threshold                                                                                                                                                                                              | Type                   |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
@@ -167,8 +195,8 @@ is how you end up with gates that pass everything, which is what my first LLM ga
 
 ### Handling non-determinism
 
-This is the mechanical part people get wrong, and it caused more of my flaky-gate problem than
-anything else. These five rules are what I ended up mandating in every gate config.
+This is the mechanical part people get wrong, and it caused more of the flaky-gate problem than
+anything else. These five rules are what ended up mandated in every gate config.
 
 - **Pin everything pinnable.** Model version, temperature, top-p, seed where the provider supports
   it, retrieval config, corpus snapshot hash. A gate that compares against an unpinned model
@@ -189,13 +217,13 @@ anything else. These five rules are what I ended up mandating in every gate conf
 
 ## Setting thresholds defensibly
 
-Threshold-setting was my decision, not the delivery team's, and that separation is the single most
-important structural choice in this file. A team that sets its own gate thresholds after seeing its
-own results has built a dashboard, not a gate. So I owned the numbers and the engineers owned the
-runner.
+Threshold-setting was a governance decision, not the delivery team's, and that separation is the
+single most important structural choice in this file. A team that sets its own gate thresholds after
+seeing its own results has built a dashboard, not a gate. So governance owned the numbers and the
+engineers owned the runner.
 
-The question I asked in every review, and the one that exposes a weak eval suite, is simply: _why is
-the threshold that number?_ I only ever accepted four answers.
+The question asked in every review, and the one that exposes a weak eval suite, is simply: _why is
+the threshold that number?_ Only four answers were ever acceptable.
 
 | Basis                               | How it works                                                                                                           | Example                                                                                                                                                                       |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -205,19 +233,19 @@ the threshold that number?_ I only ever accepted four answers.
 | **Regulatory or contractual floor** | The number is given to you.                                                                                            | "A committed service SLO, or an accreditation requirement."                                                                                                                   |
 
 The answer that is not acceptable: **"we set it just below what the model scored."** That is not a
-threshold, it is a post-hoc description. I made threshold rationale a required field at intake
-(question C3) specifically so it would be written before anyone saw results, and then the actual
-rationale is quoted in the model card next to the value.
+threshold, it is a post-hoc description. Threshold rationale is a required field at intake (question
+C3) specifically so it is written before anyone saw results, and then the actual rationale is quoted
+in the model card next to the value.
 
-Two more rules I added after watching the suite misbehave:
+Two more rules were added after watching the suite misbehave:
 
-- **Thresholds ratchet in one direction.** I made this a property in the config. Once a gate is
-  passing at a level, the level does not get lowered without the same approval that set it. I put
-  the ratchet in after auditing a year of threshold changes and finding a gate that had drifted down
-  to whatever the current model achieved, release by release, with nobody noticing because every
-  individual change was small and each one had a reasonable-sounding justification.
-- **Start a new gate in warn mode.** I block-enabled my first new gate on day one with an
-  unvalidated threshold, it fired on a clean release, and I spent a fortnight rebuilding credit with
+- **Thresholds ratchet in one direction.** This is a property in the config. Once a gate is passing
+  at a level, the level does not get lowered without the same approval that set it. The ratchet went
+  in after an audit of a year of threshold changes found a gate that had drifted down to whatever
+  the current model achieved, release by release, with nobody noticing because every individual
+  change was small and each one had a reasonable-sounding justification.
+- **Start a new gate in warn mode.** The first new gate was block-enabled on day one with an
+  unvalidated threshold, it fired on a clean release, and a fortnight went to rebuilding credit with
   the team. Now a new gate runs for two or three releases emitting results without blocking, so you
   can see its variance and its false-alarm rate before it has teeth.
 
@@ -226,8 +254,8 @@ Two more rules I added after watching the suite misbehave:
 ## Flaky evals
 
 A flaky gate is more corrosive than no gate, because it teaches engineers that red means "run it
-again". Once I understood that, I started treating flakiness as a defect in the gate, with an owner
-and an SLA, rather than as an engineering complaint to be managed.
+again". Once that was clear, flakiness was treated as a defect in the gate, with an owner and an
+SLA, rather than as an engineering complaint to be managed.
 
 - **Quarantine, do not disable.** A gate identified as flaky moves to warn mode with a tracked
   ticket and a named owner, and a deadline. It does not get commented out, and the quarantine list
@@ -236,7 +264,7 @@ and an SLA, rather than as an engineering complaint to be managed.
   Judge instability (fix: pin, re-calibrate, or replace the judge). Data dependency, like a corpus
   that changes under the test (fix: snapshot and hash). Genuine borderline performance sitting right
   on the threshold (fix: this is not flakiness, it is a real signal — your model is marginal).
-- **That last case is the important one.** Roughly half the "flaky" gates I looked at were models
+- **That last case is the important one.** Roughly half the "flaky" gates examined were models
   performing at the threshold, oscillating across it with normal variance. The gate was working. The
   model was marginal. Re-labelling it flaky would have shipped a borderline system.
 - **Track flake rate as a metric.** Flake rate per gate per release, reviewed monthly. A suite with
@@ -246,14 +274,14 @@ and an SLA, rather than as an engineering complaint to be managed.
 
 ## Waiver versus hard stop
 
-I wrote the waiver policy and I signed or refused the waivers. Waivers are necessary: a framework
-with no escape valve gets bypassed entirely, and then you have no visibility at all. I learned that
-the hard way by starting with no waiver path and watching two teams simply stop running the suite.
-But the waiver policy is where a governance framework either holds its shape or quietly dissolves,
-so the list below is short and the first part of it is absolute.
+The waiver policy was written and the waivers signed or refused centrally. Waivers are necessary: a
+framework with no escape valve gets bypassed entirely, and then you have no visibility at all. That
+lesson came the hard way, from starting with no waiver path and watching two teams simply stop
+running the suite. But the waiver policy is where a governance framework either holds its shape or
+quietly dissolves, so the list below is short and the first part of it is absolute.
 
-**Never waivable, at any tier.** I drew this line myself and held it against pressure more than
-once, including from a programme I was accountable for delivering:
+**Never waivable, at any tier.** This line was drawn firmly and held against pressure more than
+once, including from a programme under the same accountability for delivery:
 
 - PHI leakage, cross-member data access, or any privacy boundary failure
 - Successful prompt injection on a system that retrieves untrusted content
@@ -275,10 +303,10 @@ once, including from a programme I was accountable for delivering:
 | Explanation sanity review (Tier 1)                                       | SME unavailable: 14-day waiver only, not renewable                                                                                      |
 | Golden-set coverage gap                                                  | Named approver, expiry, and a committed date for the missing items                                                                      |
 
-**I required four properties on every waiver, enforced by the tooling and not by goodwill:** a named
-approver with the authority, an expiry date, a stated compensating control, and a link from the
-model card. A waiver without an expiry is a permanent exception that nobody voted for, and I had
-issued a few of those before I made expiry a required field.
+**Four properties are required on every waiver, enforced by the tooling and not by goodwill:** a
+named approver with the authority, an expiry date, a stated compensating control, and a link from
+the model card. A waiver without an expiry is a permanent exception that nobody voted for, and a few
+of those had been issued before expiry became a required field.
 
 A waiver therefore has a life cycle, and it is a short one by design:
 
@@ -296,25 +324,29 @@ stateDiagram-v2
     Closed --> [*]
 
     note right of Breach
-        The only number I report.
+        The only number reported.
         Climbing = framework failing.
     end note
 ```
 
-I took the waiver register to the board every cycle and into the quarterly executive committee
-report. The only metric on it that I ever paid attention to is the count sitting in that Breach
-state — expired but still in force. When that number starts climbing, the framework is failing and
-you have early warning, which is more than a green dashboard ever gave me.
+The waiver register went to the board every cycle and into the quarterly executive committee report.
+The only metric on it that ever warranted attention is the count sitting in that Breach state —
+expired but still in force. When that number starts climbing, the framework is failing and you have
+early warning, which is more than a green dashboard ever provided.
 
 ---
 
 ## Sample gate configuration
 
-Illustrative, and written here the way I specified it. The _shape_ is the point — I required cohorts
-and thresholds to live in version-controlled config next to the service, reviewed in pull requests,
-with a rationale field that is required and that I actually read. The rationale field is the one
-people assume is decoration. It is the field that made threshold-setting a decision somebody owned
-rather than a number somebody typed.
+Illustrative, and written here the way it was specified. The _shape_ is the point — cohorts and
+thresholds live in version-controlled config next to the service, reviewed in pull requests, with a
+rationale field that is required and actually read in review. The rationale field is the one people
+assume is decoration. It is the field that made threshold-setting a decision somebody owned rather
+than a number somebody typed.
+
+> **Pattern — Policy-as-code:** Gate thresholds, cohorts, and waiver rules live as version-
+> controlled config reviewed in the same pull request as the code, so the control is executable and
+> auditable rather than a document hoping to be followed.
 
 ```yaml
 # .governance/eval-gates.yaml
@@ -555,10 +587,10 @@ quarantine:
 
 ---
 
-## What I would tell a team starting this
+## Lessons learned
 
-This is the advice I give when another organisation asks me how to stand this up, in the order I
-would do it.
+This is the advice offered when another organisation asks how to stand this up, in the order to do
+it.
 
 - **Build three gates before you write the policy.** Groundedness or calibration, a PHI probe, and
   cost per unit. Those three, executing in CI, will change more behavior than a twenty-page
@@ -578,4 +610,4 @@ would do it.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

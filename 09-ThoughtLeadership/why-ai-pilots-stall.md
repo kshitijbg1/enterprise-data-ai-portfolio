@@ -1,27 +1,26 @@
 # Healthcare AI Pilots Fail for Organizational Reasons That Look Technical
 
 **When a healthcare AI pilot dies, the post-mortem almost always blames accuracy, data quality or
-model limitations. In my experience the real cause was usually decided before any code was written,
+model limitations. The real cause was usually decided before any code was written,
 and it was never technical.**
 
-I have sat in a lot of rooms where a working model was declared not good enough. Sometimes that was
+Plenty of rooms have declared a working model not good enough. Sometimes that was
 true. More often the model was fine and the organization had no path to put it anywhere. The
 technical explanation survives because it is comfortable: it blames a vendor, a model generation, or
 the state of the art, none of which anybody in the room is accountable for. The organizational
 explanation blames the room.
 
-I have been the person in that room with the decision. I own the enterprise AI investment portfolio
-for a payer and provider estate: I evaluate and sequence candidate use cases against value,
-feasibility, risk and regulatory readiness, and 25+ have reached production under that process.
-Which also means I have killed candidates, deferred candidates, and kept candidates alive longer
-than I should have. The six causes below are not a survey of the market. They are what I screen for
-when I decide what to fund, and I built that screen because at least two of them had already caught
-me.
+This is written from the seat with the decision. The role owns the enterprise AI investment
+portfolio for a payer and provider estate: evaluating and sequencing candidate use cases against
+value, feasibility, risk and regulatory readiness, with 25+ reaching production under that process.
+Which also means candidates killed, candidates deferred, and candidates kept alive too long. The six
+causes below are not a survey of the market. They are the screen applied when deciding what to fund,
+built because at least two of them had already caught this portfolio.
 
-> **Provenance.** These are career outcomes from programs I led in HIPAA-regulated payer and
+> **Provenance.** These are career outcomes from programs led in HIPAA-regulated payer and
 > provider environments. Nothing here reproduces client systems, proprietary code, or PHI.
 
-## The six causes I screen for
+## The six causes to screen for
 
 ### 1. No named production owner
 
@@ -50,9 +49,9 @@ So a successful pilot produces a request for money that nobody planned for, at a
 there is none. The pilot does not get killed. It gets deferred, which is the same thing with better
 manners.
 
-This is the one I got wrong myself. I funded a pilot on its merits, it worked, and I had made no
-claim on integration money in the following year's plan. I now negotiate both in the same
-conversation with the same leader, and I would rather lose the pilot there than win it and find the
+This is the one that went wrong here. A pilot funded on its merits worked, with no claim staked on
+integration money in the following year's plan. Both now get negotiated in the same
+conversation with the same leader — better to lose the pilot there than win it and find the
 ceiling twelve months later.
 
 ### 3. No pre-AI baseline
@@ -71,10 +70,10 @@ Measure the baseline before you build anything. It takes two weeks and it is the
 in the entire program. If the current process is unmeasured, that is your first deliverable, not an
 inconvenience on the way to the interesting part.
 
-I treat a missing baseline as a blocking condition at intake now. A sponsor who arrives with an
-approved idea leaves with a measurement assignment, which is not popular. I made it blocking after
-watching a working system lose its funding argument to one sentence from a finance lead, with no
-number on my side to answer it.
+A missing baseline is a blocking condition at intake now. A sponsor who arrives with an
+approved idea leaves with a measurement assignment, which is not popular. It became blocking after
+a working system lost its funding argument to one sentence from a finance lead, with no
+number to answer it.
 
 ### 4. Source-system access and permissions underestimated
 
@@ -112,11 +111,13 @@ touch, no idempotency, no backpressure and no answer for the inputs that do not 
 properties are not polish added later; they determine the architecture. A system built for a queue
 looks different from the first design review.
 
-I have approved a design that failed this test. It read well because every question I asked was
+> **Pattern — Abstention and routing:** A system built for a queue has an explicit "do not answer" path and routes the cases it should not touch, which is what separates a pilot that survives real traffic from one tuned for a demo.
+
+One approved design failed this test. It read well because every question in review was
 about the decision logic and none were about what arrives in the queue. It met real traffic, hit
 malformed and out-of-scope submissions it had no route for, and the degradation was written up as a
 model problem for weeks before anyone looked at the inputs. Abstention and malformed-input behaviour
-are standing questions in the design reviews I chair now.
+are standing questions in the design reviews now.
 
 Taken together, the six are an attrition map. Pilots do not usually die at the model; they die at
 the handoffs on either side of it.
@@ -136,40 +137,40 @@ flowchart LR
 
 ## What shipping looks like instead
 
-The three programs I directed that reached production had all six handled before the model work
+The three programs that reached production had all six handled before the model work
 started. Technically they had nothing else in common — they spanned LLM, RAG and GraphRAG
 architectures over quite different data. The organizational preconditions were the constant.
 
 **Prior authorization.** Turnaround moved from **5 days to 24 hours across 400K annual requests**.
-What made it work was not the model. The baseline was measured first. I required the utilization
-management team to name the person who would own the production outcome before design started. I had
-the X12 278 and clinical-criteria data paths run as integration projects with their own schedule and
+What made it work was not the model. The baseline was measured first. The utilization
+management team had to name the person who would own the production outcome before design started.
+The X12 278 and clinical-criteria data paths ran as integration projects with their own schedule and
 their own leads, rather than as tasks inside the AI workstream. And the reviewer screen was
 redesigned so that approving a clean case took one action and disagreeing took one action. The
 model's job was narrow: assemble the evidence, cite it, and decline to answer when the criteria were
 not met in the record.
 
 **Fraud, waste and abuse.** False positives fell **22%** and recoveries rose to **$4M annually**.
-The thing that mattered here was the unit of value, and changing it was the decision I made that
+The thing that mattered here was the unit of value, and changing it was the decision that
 moved the number. Investigators do not want more alerts, they want fewer bad alerts, because their
-constraint is investigation hours. So I had the team optimize against
+constraint is investigation hours. So the team optimized against
 investigator-hours-per-recovered-dollar — a workflow metric, not a model metric. A graph
 representation of provider, member and billing relationships helped, but it helped because the
 metric pointed at the right problem.
 
 **Enterprise AI assistants.** **6,000 active users, 35K conversations per month, 25% ticket
 deflection** at a **98% quality SLA**. Deflection is the number that made this fundable, and it is
-only measurable because I held the launch until the pre-AI ticket volume and resolution mix were
+only measurable because the launch was held until the pre-AI ticket volume and resolution mix were
 measured. That was an unpopular three weeks. Without it the assistant would have been a popular tool
 with no provable value, which is a tool that loses its budget in year two.
 
 The pattern: in each case the provable business metric existed before the model did, somebody's name
 was on the production outcome, and the workflow changed.
 
-## The diagnostic I run at intake
+## The diagnostic applied at intake
 
-This is the screen I apply to candidate use cases before they get funded, assembled out of the ones
-that got away from me. Go through it honestly. Any answer in the right column is a stall risk, and
+This is the screen applied to candidate use cases before they get funded, assembled out of the ones
+that got away. Go through it honestly. Any answer in the right column is a stall risk, and
 three or more means the pilot is unlikely to reach production regardless of how well the model
 performs.
 
@@ -194,10 +195,10 @@ the production owner, you do not have a pilot, you have a study.
 
 The honest counter-argument is that some pilots should fail, and organizational friction is a crude
 but functional filter: the use cases that cannot attract an owner, a budget and a workflow change
-probably were not worth much. There is something to that. I have killed pilots for exactly that
-reason and been right. I have also kept one alive for two extra quarters because its sponsor was
-senior and persuasive, and it never produced a measurable outcome. The filter was telling me
-something and I overrode it.
+probably were not worth much. There is something to that. Pilots have been killed here for exactly
+that reason, correctly. And one was kept alive for two extra quarters because its sponsor was
+senior and persuasive, and it never produced a measurable outcome. The filter was saying
+something, and it got overridden.
 
 But crude filters fail in both directions, and this one fails expensively. It kills the valuable use
 case whose owner happened to be reorganized, and it protects the well-sponsored use case with no
@@ -215,4 +216,4 @@ technical.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

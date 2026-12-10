@@ -1,14 +1,30 @@
 # The Most Expensive Thing in an AI Platform Is a GPU Doing Nothing
 
-**Idle reserved GPU capacity is the single largest category of waste I have measured in AI
-infrastructure. Not read about. Measured, on an hourly utilisation chart of my own platform, and it
+**Idle reserved GPU capacity is the single largest category of waste measured in AI
+infrastructure. Not read about. Measured, on an hourly utilisation chart of a real platform, and it
 was almost entirely the result of sizing for peak and never revisiting it.**
 
-The pattern is consistent, and my platform followed it exactly. A team benchmarks peak concurrency,
+**Challenge** — Compute, storage and orchestration sized for peak and never revisited leaves idle
+reserved capacity as the largest category of waste in an AI and data platform.
+
+**Industry problem** — Capacity gets benchmarked for peak, reserved with headroom and never looked
+at again, so diurnal workloads run far below their reservation while the bill stays a single line
+item nobody owns.
+
+**Approach** — Measure utilisation hourly and apply right-sizing, scheduling, batching, caching
+and cluster, warehouse and storage lifecycle policies enforced as code.
+
+**Standard pattern** — Right-sizing and reserved-vs-on-demand discipline: scale to real duty cycle,
+commit only to the optimised floor.
+
+**Outcome** — Infrastructure cost down 30% while absorbing 3x data volume growth, a GPU right-sizing
+lever behind AI platform run-rate cost down 40%, roughly $400K annually (career outcome).
+
+The pattern is consistent, and this platform followed it exactly. A team benchmarks peak concurrency,
 reserves capacity to serve it with headroom, and ships. Traffic turns out to be strongly diurnal
 with a sharp morning peak, so average utilisation sits far below the reservation. Nobody looks
-again, because the platform is working and the bill is a single line item nobody owns. I was the
-person who did not look for longer than I would like to admit.
+again, because the platform is working and the bill is a single line item nobody owns. Here, that
+not-looking went on longer than it should have.
 
 The same pattern repeats on the data side with different names: clusters with no auto-termination,
 warehouses sized for the worst query, nightly pipelines feeding dashboards nobody opens, and a
@@ -19,21 +35,21 @@ an enterprise platform, **15% cloud and infrastructure spend reduction** in a pr
 right-sizing as one of the four levers behind **AI platform run-rate cost down 40%, roughly $400K
 annually**.
 
-This is my accountability rather than an observation about other people's estates. FinOps cost
-accountability across compute, storage and orchestration sits in my role, against a $12M annual
-budget. I pulled the hourly GPU telemetry myself when the bill stopped matching the story we were
-telling about it, wrote the cluster and warehouse policies that enforce most of this page, and led
-the four teams who implemented it while the data platform absorbed 3x volume growth.
+This is direct accountability rather than an observation about other people's estates. FinOps cost
+accountability across compute, storage and orchestration sits with this role, against a $12M annual
+budget. The hourly GPU telemetry was pulled in role when the bill stopped matching the story being
+told about it, the cluster and warehouse policies that enforce most of this page written, and the
+four teams who implemented it led while the data platform absorbed 3x volume growth.
 
-> **Provenance.** These are career outcomes from platform and FinOps work I led. Settings and
+> **Provenance.** These are career outcomes from platform and FinOps work. Settings and
 > thresholds below are illustrative reference values, not client configuration.
 
 ## GPU right-sizing and utilisation
 
 ### Measure the right thing first
 
-Most GPU cost decisions are made on the wrong metric, including the ones I signed off on for the
-first year of the platform.
+Most GPU cost decisions are made on the wrong metric, including the ones signed off for the
+first year of this platform.
 
 - **GPU utilisation percentage is misleading.** It can read high while memory-bound and
   throughput-poor. Measure tokens per second per GPU, and queue wait time, alongside it.
@@ -45,6 +61,7 @@ first year of the platform.
 - **Memory is usually the binding constraint, not compute.** A model that barely fits leaves compute
   idle. Right-sizing often means a different accelerator class, not fewer of the same one.
 
+<!--
 > 🖼 **Figure 1 — Reserved GPU capacity against actual hourly utilisation.** _(image to generate)_
 >
 > - **Type:** diagram (chart mock)
@@ -64,6 +81,7 @@ first year of the platform.
 >   values visibly synthetic.
 > - **File:** `images/gpu-utilisation-vs-reservation.png`
 > - **Size:** 1600×900
+-->
 
 ### The levers, in order of what they returned
 
@@ -80,17 +98,21 @@ first year of the platform.
 
 The two at the top of that list were most of the GPU saving, and neither required new technology.
 They required someone to look at an hourly utilisation chart and ask why capacity was reserved at
-3am. That someone was me, the question took an afternoon, and the answer was that the number had
-been set during a load test eighteen months earlier and nobody owned revisiting it. I now put that
-chart in the weekly engineering report, because no policy I have written moved capacity as fast as
+3am. The question took an afternoon, and the answer was that the number had
+been set during a load test eighteen months earlier and nobody owned revisiting it. That
+chart now sits in the weekly engineering report, because no written policy moved capacity as fast as
 the chart did.
+
+> **Pattern — GPU right-sizing:** Capacity is sized to the real diurnal baseline from hourly
+> utilisation, with scheduled pre-warm for peaks, rather than reserved for a peak that lasts two
+> hours.
 
 **The counterintuitive one:** for spiky low-volume workloads, a hosted provider at per-token pricing
 is frequently cheaper than owned capacity, even at a higher unit price, because you pay nothing for
-the trough. This reversed a decision I had made. I had argued for owned capacity on the grounds of
-unit price, then moved several low-volume use cases off owned GPUs onto hosted endpoints through the
-gateway and watched the bill fall. Owned capacity wins on sustained high volume. Know which one you
-have before you buy, and be willing to change your mind once you do.
+the trough. This reversed an earlier decision. The case for owned capacity had rested on
+unit price; moving several low-volume use cases off owned GPUs onto hosted endpoints through the
+gateway dropped the bill. Owned capacity wins on sustained high volume. Know which one you
+have before you buy, and be willing to change the call once you do.
 
 ## Inference batching and concurrency tuning
 
@@ -120,12 +142,12 @@ The decision that gets made once and never revisited, which is how it becomes ex
 | Operational capacity | Small team, no platform engineers       | Platform team exists            |
 | Cost shape           | Pay per use, scales to zero             | Fixed, amortised over volume    |
 
-The practical rule I use: **start serverless, move to provisioned when sustained utilisation would
+The practical rule: **start serverless, move to provisioned when sustained utilisation would
 exceed about 60%, and re-check quarterly.** Both directions happen. A use case that grew into
-provisioned capacity can shrink back out of it, and nobody ever looks. I made the quarterly re-check
-a standing agenda item for exactly that reason.
+provisioned capacity can shrink back out of it, and nobody ever looks. The quarterly re-check
+is a standing agenda item for exactly that reason.
 
-This is the decision as I run it, and the third branch is the one teams forget exists:
+This is the decision as run here, and the third branch is the one teams forget exists:
 
 ```mermaid
 flowchart LR
@@ -140,6 +162,10 @@ flowchart LR
     BATCH --> REV
     RECHECK --> REV
 ```
+
+> **Pattern — Reserved vs on-demand:** Provisioned capacity for a sustained, predictable baseline;
+> serverless or hosted per-token for spiky and low-duty-cycle work, re-checked quarterly in both
+> directions.
 
 This applies identically to Databricks SQL warehouses, Snowflake warehouses, and model serving
 endpoints. The arithmetic is the same: compare the provisioned unit cost against metered usage at
@@ -166,17 +192,21 @@ Rules learned the hard way:
 - **Invalidate on corpus change.** A cached answer grounded in a document that has since changed is
   a stale-but-plausible answer, which is the hardest failure mode to detect.
 - **Semantic caching needs a tight threshold and a quality check.** A near-miss served from cache is
-  a wrong answer. In a benefits context, a wrong answer about coverage has consequences. I would
-  rather take a lower hit rate.
+  a wrong answer. In a benefits context, a wrong answer about coverage has consequences. A lower
+  hit rate is the better trade.
 - **Monitor the hit rate as a first-class metric.** A prompt change that breaks prefix caching looks
   exactly like an unexplained cost spike, and it is the most common cause of one.
+
+> **Pattern — Caching:** Exact, semantic, prompt-prefix and retrieval caches cut cost hardest on
+> repetitive assistant traffic, keyed by tenant and bundle version so they stay a compliance-safe
+> optimisation.
 
 ## Databricks cost control
 
 Most Databricks waste is cluster lifecycle, not query efficiency.
 
 **Cluster policies, enforced, not suggested.** Policies are the control that makes everything else
-stick, and I learned that only after a quarter of asking politely in a standards document. Mine
+stick, a lesson that landed only after a quarter of asking politely in a standards document. They
 constrain: maximum node count and instance families, mandatory auto-termination, mandatory
 cost-allocation tags, no all-purpose clusters for scheduled jobs, and runtime version floors.
 Enforced through policy-as-code in Terraform, as described in
@@ -200,7 +230,7 @@ self-service users had bursty query patterns that suited serverless well — and
 high-concurrency load.
 
 **Spot or preemptible workers for fault-tolerant batch, on-demand for the driver.** A spot driver
-loses the whole job. Mixed-mode clusters are the default I set.
+loses the whole job. Mixed-mode clusters are the default here.
 
 **File sizing and compaction.** The small-file problem is the most expensive data-engineering defect
 there is: a table with hundreds of thousands of small files spends most of its query time on
@@ -212,7 +242,7 @@ nobody filters on costs compute and returns nothing. Derive the column list from
 from the data model. Liquid clustering where available, because it avoids the full-rewrite cost of
 Z-order maintenance.
 
-**Pipelines nobody consumes.** I queried the access logs during a storage review and found scheduled
+**Pipelines nobody consumes.** A query of the access logs during a storage review found scheduled
 jobs feeding dashboards that had not been opened in six months. Publish the list of unconsumed data
 products, then retire them with the owner's agreement rather than unilaterally, because the one
 dashboard that mattered to a regulator will be on that list. This is unglamorous and it was a
@@ -302,8 +332,8 @@ Small per unit and large in aggregate, because orchestration runs constantly.
 
 ## How 3x volume growth landed at 30% lower cost
 
-This is the number I prefer to be asked about, because cost reduction during flat growth is easy and
-cost reduction during 3x growth is not. I owned the target and sequenced the work. Where it came
+This is the number worth being asked about, because cost reduction during flat growth is easy and
+cost reduction during 3x growth is not. The target was owned and the work sequenced in role. Where it came
 from, in rough order:
 
 1. **Storage tiering and lifecycle.** The largest single contributor. Most of a 3x volume increase
@@ -320,12 +350,13 @@ from, in rough order:
 7. **Commitment strategy on the predictable baseline.** Last, deliberately — commit only to what the
    optimised baseline actually needs, or you lock in the waste.
 
-The sequencing is the lesson, and it is the part I would get right faster if I started again.
+The sequencing is the lesson, and it is the part most worth getting right faster next time.
 **Optimise before you commit.** Buying reserved capacity for an unoptimised workload locks in the
-inefficiency for one to three years. It is the most common FinOps mistake I see, I have been pushed
-hard to make it by people acting in good faith on a discount, and resisting it is worth more than
+inefficiency for one to three years. It is the most common FinOps mistake around, and the push to
+make it comes from people acting in good faith on a discount; resisting it is worth more than
 any discount on the table.
 
+<!--
 > 🖼 **Figure 2 — Cost down 30% while volume grew 3x.** _(image to generate)_
 >
 > - **Type:** diagram (chart mock)
@@ -344,6 +375,7 @@ any discount on the table.
 >   visibly synthetic.
 > - **File:** `images/cost-down-volume-up-trend.png`
 > - **Size:** 1600×900
+-->
 
 ## Where this connects
 
@@ -359,4 +391,4 @@ any discount on the table.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

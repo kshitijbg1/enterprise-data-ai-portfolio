@@ -5,44 +5,45 @@ production safely, and fast enough to matter.**
 
 Most healthcare organizations have a backlog of AI ideas stuck in review. Not because the review is
 wrong, but because every use case is treated as equally risky, every team rebuilds the same
-controls, and the board that was meant to unblock work becomes the queue everyone waits in. I have
-sat on both sides of that queue. The fix is not a lighter policy. It is a governance system that
-scales scrutiny to risk, reuses evidence across use cases, and produces the audit trail regulators
-expect as a by-product of building, not as a separate project at the end.
+controls, and the board that was meant to unblock work becomes the queue everyone waits in.
+Experience on both sides of that queue informs what follows. The fix is not a lighter policy. It is
+a governance system that scales scrutiny to risk, reuses evidence across use cases, and produces the
+audit trail regulators expect as a by-product of building, not as a separate project at the end.
 
-This folder is that system, written down. It is the framework I built and ran as the approval path
+This folder is that system, written down. It is the framework built and run as the approval path
 for an enterprise AI portfolio in a HIPAA-regulated payer environment: a three-factor risk tiering
 model, six gates with named owners and required artifacts, a pre-approved pattern library, a model
 card standard, a fairness testing method, automated evaluation gates that run in CI, and a crosswalk
 that maps every control to the standards an auditor will actually ask about.
 
-I owned the enterprise AI investment portfolio this governed — evaluating and sequencing candidate
-use cases against value, feasibility, risk, and regulatory readiness — and I established the
-Responsible AI framework that became the approval path for all of them. I wrote the tiering rubric,
-the intake instrument, the model card standard and the crosswalk myself, then had the platform team
-inside my 40-person organisation build the eval gates and card regeneration into CI. I chaired the
-governance path, set the board's SLA, and reported quarterly to the executive committee and a client
-governance board on AI portfolio performance, risk posture, and investment decisions.
+Ownership of the enterprise AI investment portfolio this governed — evaluating and sequencing
+candidate use cases against value, feasibility, risk, and regulatory readiness — came with
+establishing the Responsible AI framework that became the approval path for all of them. The tiering
+rubric, the intake instrument, the model card standard and the crosswalk were authored directly,
+then the platform team inside a 40-person organisation built the eval gates and card regeneration
+into CI. The governance path was chaired, the board's SLA set, and AI portfolio performance, risk
+posture, and investment decisions reported quarterly to the executive committee and a client
+governance board.
 
 The result, in practice: enterprise AI approvals moved from roughly **12 weeks to 3**, and more than
 **25 generative AI use cases** reached production under a single, defensible standard.
 
-> **Provenance.** These are career outcomes from my own roles, not results reproducible from this
-> repository. Everything runnable or illustrative here is independent work built on synthetic data
-> and public standards, with no client systems, proprietary code, client names, or PHI. See
+> **Provenance.** These are career outcomes from professional roles, not results reproducible from
+> this repository. Everything runnable or illustrative here is independent work built on synthetic
+> data and public standards, with no client systems, proprietary code, client names, or PHI. See
 > [Data & provenance](../00-Overview/README.md#data--provenance).
 
 ---
 
 ## The six gates
 
-I designed the path as six gates, from intake to live monitoring. Each gate has one owner, one
+The path is designed as six gates, from intake to live monitoring. Each gate has one owner, one
 required artifact, and one question it answers. A gate can only be closed by its owner, and the
-artifact is the evidence. No artifact, no gate. That last rule was mine and it was not popular at
-first, because it removed the option of closing a gate on a verbal assurance in a meeting I was
-chairing.
+artifact is the evidence. No artifact, no gate. That last rule was a deliberate choice and it was
+not popular at first, because it removed the option of closing a gate on a verbal assurance in a
+board meeting.
 
-The important design choice is in the first gate: I made tiering decide how heavy the remaining five
+The important design choice is in the first gate: tiering decides how heavy the remaining five
 gates are. A Tier 3 use case riding a pre-approved pattern clears G2 through G5 in days, because the
 pattern already carries the evidence. A Tier 1 use case gets the full path, including board review
 and enhanced monitoring. Same framework, very different weight. That is deliberate — scrutiny is a
@@ -62,11 +63,11 @@ flowchart TD
     TIER -->|"Tier 2 — moderate"| G2
     TIER -->|"Tier 1 — high"| G2
 
-    G2["G2 — Data and privacy clearance<br/>May we use this data this way?"]
+    G2["G2 — Data and privacy clearance<br/>Is this data permitted for this use?"]
     G3["G3 — Design and oversight review<br/>Is the design safe and reversible?"]
     G4["G4 — Evaluation, fairness, red team<br/>Does it work, and for whom?"]
     G5["G5 — Release approval<br/>Who owns this decision, by name?"]
-    G6["G6 — Monitoring and re-review<br/>Would we approve it again today?"]
+    G6["G6 — Monitoring and re-review<br/>Would it be approved again today?"]
 
     G2 --> G3 --> G4 --> G5
     FAST --> G6
@@ -87,6 +88,7 @@ flowchart TD
 Two paths leave G1, and the gap between them is the whole point. The green path is what most of the
 portfolio takes; the blue path is what care and coverage decisions take.
 
+<!--
 > 🖼 **Figure 1 — The six-gate approval path.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -112,6 +114,7 @@ portfolio takes; the blue path is what care and coverage decisions take.
 
 When the image exists, replace the block above with:
 `<p align="center"><img src="images/six-gate-approval-path.png" alt="The six-gate approval path" width="900"></p>`
+-->
 
 ### What each gate is really for
 
@@ -124,16 +127,18 @@ When the image exists, replace the block above with:
 | **G5** Release approval               | AI governance board (Tier 1) or delegated approver (Tier 2) | Signed release record, residual risk acceptance                                           | Residual risk not accepted by a named person with the authority to accept it                           |
 | **G6** Monitoring and re-review       | Platform operations with the use-case owner                 | Live monitoring, drift and incident log, re-review date, regenerated model card           | Monitoring is not instrumented before traffic is routed                                                |
 
-Two rules make this work in practice, and I added both after watching the first version fail:
+Two rules make this work in practice, both added after watching the first version fail:
 
-- **Gates run in parallel where they can.** I re-sequenced G2 and G3 to overlap so privacy does not
-  wait for architecture. Running them serially was most of the original 12 weeks, and nobody had
+- **Gates run in parallel where they can.** G2 and G3 were re-sequenced to overlap so privacy does
+  not wait for architecture. Running them serially was most of the original 12 weeks, and nobody had
   designed it that way — it was just the order the hand-offs happened to fall in.
-- **The board has an SLA.** I chartered it with a fixed cadence, a published agenda cut-off, and a
-  default outcome if the board does not meet. Putting a default outcome on my own board was the
-  uncomfortable part and the part that made the SLA real. A governance board without an SLA becomes
-  the bottleneck it was created to remove. That is the single most common failure I see.
+- **The board has an SLA.** It was chartered with a fixed cadence, a published agenda cut-off, and a
+  default outcome if the board does not meet. Putting a default outcome on the governance board
+  itself was the uncomfortable part and the part that made the SLA real. A governance board without
+  an SLA becomes the bottleneck it was created to remove. That is the single most common failure in
+  this space.
 
+<!--
 > 🖼 **Figure 2 — A use case moving through the gates.** _(image to generate)_
 >
 > - **Type:** animation (GIF/MP4)
@@ -156,41 +161,43 @@ Two rules make this work in practice, and I added both after watching the first 
 >   3D, no bounce easing — steady linear motion. Loop cleanly. 12–18 seconds.
 > - **File:** `images/use-case-through-gates.gif`
 > - **Size:** 1600×900
+-->
 
 ---
 
 ## Tiering, in one paragraph
 
-I settled on scoring risk on day one across three factors: **decision impact** (what happens to a
-person if the output is wrong), **data sensitivity** (what the system touches and what it can emit),
-and **autonomy** (how much of the decision it makes without a human). Each is scored 1 to 4, the
-total maps to a tier, and a short list of overrides I wrote can force Tier 1 regardless of score.
-Tier 1 is the highest risk, which is the opposite of how some teams read it, so I put that on the
-rubric's first line after the third meeting where someone had it backwards. The full rubric, the
-override list, and six worked healthcare examples are in
+Risk is scored across three factors: **decision impact** (what happens to a person if the output is
+wrong), **data sensitivity** (what the system touches and what it can emit), and **autonomy** (how
+much of the decision it makes without a human). Each is scored 1 to 4, the total maps to a tier, and
+a short list of overrides can force Tier 1 regardless of score. Tier 1 is the highest risk, which is
+the opposite of how some teams read it, so that statement leads the rubric's first line — added
+after the third meeting where someone had it backwards. The full rubric, the override list, and six
+worked healthcare examples are in
 [`risk-tiering-rubric.md`](risk-tiering-rubric.md).
 
 ## Built to the standards that matter
 
-I mapped every control to NIST AI RMF 1.0, ISO/IEC 42001:2023, HTI-1 Predictive DSI transparency and
-the FAVES principles, and the HIPAA Security and Privacy Rules. For a payer, the NAIC model bulletin
-on insurer use of AI and the CMS Medicare Advantage rules on utilization management also bind
-directly, and I put those in the crosswalk too — late, because they were the last two anyone raised.
+Every control is mapped to NIST AI RMF 1.0, ISO/IEC 42001:2023, HTI-1 Predictive DSI transparency
+and the FAVES principles, and the HIPAA Security and Privacy Rules. For a payer, the NAIC model
+bulletin on insurer use of AI and the CMS Medicare Advantage rules on utilization management also
+bind directly, and those are in the crosswalk too — added late, because they were the last two
+anyone raised.
 
 The point of the crosswalk is not compliance theatre. It is that **one implementation produces
 evidence for several audits at once**. A model card that CI regenerates on every promotion satisfies
 an ISO 42001 technical documentation control, a NIST AI RMF transparency subcategory, and most of
 the HTI-1 source attribute list, from a single artifact that engineers already maintain. Where a
-mapping is an approximation rather than a literal requirement, I marked it as such, because the
-colleagues in risk and audit who used this trusted it more for the caveats than for the coverage.
+mapping is an approximation rather than a literal requirement, it is marked as such, because the
+risk and audit colleagues who used this trusted it more for the caveats than for the coverage.
 
 ---
 
 ## What is in this folder
 
-Each of these is an instrument I built and used, written up so you can take it and adapt it. The
+Each of these is an instrument built and used in production, written up to take and adapt. The
 rubric, the intake questions, the card template and the gate config are meant to be lifted. The
-reasoning behind each design choice is there so you can tell which parts of mine will not fit you.
+reasoning behind each design choice is there so you can tell which parts will not fit your context.
 
 | File                                                                       | What it gives you                                                                                                                                                                                                                                                  |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -200,7 +207,7 @@ reasoning behind each design choice is there so you can tell which parts of mine
 | [`bias-and-fairness-testing.md`](bias-and-fairness-testing.md)             | How to actually test fairness in healthcare AI: cohort construction on synthetic data, which metric to use when, the healthcare-specific traps, the mathematical conflicts between fairness metrics, and the escalation ladder when a model fails a fairness gate. |
 | [`evaluation-gates.md`](evaluation-gates.md)                               | The automated eval gates that run in CI and block promotion, for classical ML and for LLM systems, with threshold-setting method, flaky-eval handling, waiver policy, a sample gate config, and the promotion flow.                                                |
 | [`control-to-regulation-crosswalk.md`](control-to-regulation-crosswalk.md) | Every control in the framework mapped to NIST AI RMF, ISO/IEC 42001, HTI-1 and FAVES, HIPAA, and the payer-specific rules, with explicit notes on where the mapping is approximate.                                                                                |
-| [`lessons-learned.md`](lessons-learned.md)                                 | What worked, what did not, and what I would do differently. The politics of tiering, board SLAs, model card rot, the emptiness of "human in the loop", shadow AI, and why evals are the real governance artifact.                                                  |
+| [`lessons-learned.md`](lessons-learned.md)                                 | What worked, what did not, and what to do differently. The politics of tiering, board SLAs, model card rot, the emptiness of "human in the loop", shadow AI, and why evals are the real governance artifact.                                                  |
 
 ## How to read this, by role
 
@@ -217,14 +224,15 @@ reasoning behind each design choice is there so you can tell which parts of mine
 
 ## What this framework does not do
 
-I was asked to extend this framework past these edges more than once, and declining was part of the
-job. Being clear about the edges matters more than claiming coverage.
+Requests to extend this framework past these edges came up more than once, and declining was part
+of the job. Being clear about the edges matters more than claiming coverage.
 
 - **It is not a substitute for clinical validation.** If a model informs diagnosis or treatment, you
   need clinical evidence and, depending on claims and function, a regulatory pathway. Governance
   tells you whether you have that evidence. It does not create it.
 - **It does not decide whether the use case is worth doing.** Value and feasibility are a separate
-  portfolio decision. Governance answers "may we, and under what conditions", not "should we".
+  portfolio decision. Governance answers "is it permitted, and under what conditions", not "should
+  it be done".
 - **It assumes a platform underneath it.** Tiering and gates are cheap talk without a catalog that
   can enforce access, a CI system that can block a promotion, and monitoring that can detect drift.
   If you do not have those, build them first.
@@ -235,4 +243,4 @@ job. Being clear about the edges matters more than claiming coverage.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

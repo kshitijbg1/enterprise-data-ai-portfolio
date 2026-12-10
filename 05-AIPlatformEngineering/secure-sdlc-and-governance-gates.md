@@ -1,37 +1,59 @@
 # Agentic Coding Tools Scale on Guardrails, Not on Mandates
 
-**I drove agentic coding tools to 1,200 engineers in a HIPAA-regulated engineering organization.
-Engineering throughput went up 45% and defect escape rate went down 30%. The reason it worked is
-that I made us build the gates before we built the enthusiasm.**
+**Agentic coding tools reached 1,200 engineers in a HIPAA-regulated engineering organization.
+Engineering throughput went up 45% and defect escape rate went down 30%. It worked because the gates
+were built before the enthusiasm.**
 
-This was my programme to drive. I made the call to spend the first quarter hardening the pipeline
-instead of buying licences, I owned the gate catalogue and the exception policy, and I defended both
-numbers above — including the parts I could not attribute — to the executive committee and the
-client governance board. It reached 1,200 engineers firm-wide, far beyond the 40-person organisation
-I manage directly, so almost none of it could be carried by authority. It had to be carried by
-platform defaults, published patterns, and gates that ran whether anyone was watching or not.
+**Challenge** — Rolling out agentic coding tools across a regulated engineering organisation usually
+yields unreviewed code, dependency sprawl, licence exposure and a throughput number nobody can
+defend.
+
+**Industry problem** — Leadership buys licences and announces a productivity target, so engineers
+either ignore the tool or produce code nobody reviews carefully, and three months later dependency
+count and licence exposure are up with no defensible gain.
+
+**Approach** — Invert the order to guardrails first, measurement second and mandates never,
+hardening the secure SDLC with fast automated gates before broad licensing.
+
+**Standard pattern** — Secure SDLC with shift-left, fast automated gates and a guardrails-first
+rollout.
+
+**Outcome** — 1,200 engineers enabled, engineering throughput up 45% and defect escape rate down
+30% (career outcome).
+
+This was an owned programme. The call to spend the first quarter hardening the pipeline
+instead of buying licences, ownership of the gate catalogue and the exception policy, and the defence
+of both numbers above — including the parts that could not be attributed — to the executive committee
+and the client governance board all sat in role. It reached 1,200 engineers firm-wide, far beyond
+the 40-person organisation managed directly, so almost none of it could be carried by authority. It
+had to be carried by platform defaults, published patterns, and gates that ran whether anyone was
+watching or not.
 
 The failure pattern here is well established. Leadership buys licences, announces a productivity
 target, and engineers either ignore the tool or use it to produce code nobody reviews carefully.
 Three months later you have a measurable rise in dependency count, some licence exposure nobody
 tracked, and a throughput number that cannot be defended.
 
-So I inverted the order, and the order is the whole strategy: **guardrails first, measurement
+So the order was inverted, and the order is the whole strategy: **guardrails first, measurement
 second, mandates never.** First, make the secure SDLC strong enough that AI-generated code is
 subject to the same automated scrutiny as any other code — and strong enough that the scrutiny is
-fast. Second, make the tooling available and measure what happens. I was asked more than once for an
-adoption target and I declined every time. An engineer who adopts a tool because it makes their week
+fast. Second, make the tooling available and measure what happens. Requests for an
+adoption target came more than once and were declined every time. An engineer who adopts a tool because it makes their week
 better will help you roll it out; an engineer told to hit an AI usage target will produce AI usage.
+
+> **Pattern — Guardrails-first rollout:** The secure SDLC is hardened with fast automated gates
+> before broad licensing, so generation capacity never lands on a pipeline too weak to catch what it
+> produces.
 
 The result, in practice: **1,200 engineers enabled**, engineering throughput **+45%**, defect escape
 rate **-30%**.
 
-> **Provenance.** These are career outcomes from an adoption programme I drove. The gate catalogue
+> **Provenance.** These are career outcomes from an adoption programme. The gate catalogue
 > below is written generically as reference material, not client configuration.
 
 ## The gate structure
 
-I set three rules for the gates and held them: automated, running on every change, and fast. The
+Three rules governed the gates and held: automated, running on every change, and fast. The
 third is the one that gets dropped and it is the one that decides whether the other two survive. A
 gate that takes 40 minutes is a gate engineers learn to work around, and a gate that is worked
 around is worse than no gate, because you believe it is protecting you.
@@ -49,9 +71,13 @@ flowchart LR
     DEEP -.->|fail| DEV
 ```
 
+> **Pattern — Shift-left secure SDLC:** Secrets, SAST, dependency, licence and IaC-policy checks run
+> at pre-commit and pull request, so defects are caught where they are cheapest rather than at
+> release.
+
 ### The gate catalogue
 
-This is the catalogue I built, and the checklist I still use when I review another organisation's
+This is the catalogue built here, and the checklist still used when reviewing another organisation's
 pipeline. The gates are mostly ordinary secure-SDLC practice; the right-hand column is why each one
 needed revisiting once generation volume went up.
 
@@ -71,41 +97,41 @@ needed revisiting once generation volume went up.
 
 ### Coverage and mutation thresholds, set honestly
 
-Absolute coverage targets produce gaming — I have watched a team hit a reassuring repository
-coverage number with tests that asserted nothing. These are the thresholds I set instead:
+Absolute coverage targets produce gaming — one team hit a reassuring repository
+coverage number with tests that asserted nothing. These are the thresholds set instead:
 
 - **Coverage on changed lines**, not on the repository. New and modified code must be covered at the
   team's threshold. Legacy code is not held hostage to a number nobody can move.
 - **No decrease in overall coverage.** Simple, hard to argue with, and prevents the slow slide.
 - **Mutation score on changed files, sampled.** Full mutation testing is too slow for a pull
-  request, so sample on the PR and run the full suite nightly. Mutation score is the only gate I
-  have found that reliably catches assertion-free tests, and it is the gate that matters most when
+  request, so sample on the PR and run the full suite nightly. Mutation score is the only gate that
+  reliably catches assertion-free tests, and it is the gate that matters most when
   test code is AI-generated.
-- **A documented, logged exception path.** This is the one I argue about most. A gate with no
+- **A documented, logged exception path.** This is the most argued-about rule. A gate with no
   exception path gets disabled under pressure, usually by someone senior at 11pm before a release.
-  So I gave it a legitimate path: an exception requires a named approver and an expiry, and I review
-  the exception log monthly. Exceptions that recur stop being exceptions and become a backlog item
+  So it has a legitimate path: an exception requires a named approver and an expiry, and the
+  exception log is reviewed monthly. Exceptions that recur stop being exceptions and become a backlog item
   to fix the gate.
 
 ### Review requirements for AI-assisted code
 
-The rule I settled on, after trying stricter versions that engineers routed around. My first attempt
+The settled rule, after stricter versions that engineers routed around. The first attempt
 required a second reviewer on anything AI-assisted, which did two bad things at once: it created a
-disincentive to disclose AI assistance, and it spent scarce review attention on trivial changes. I
-reversed it.
+disincentive to disclose AI assistance, and it spent scarce review attention on trivial changes. It
+was reversed.
 
 **Review intensity is weighted by blast radius, not by authorship.** A change to a benefits
 calculation, a data pipeline that feeds a regulatory submission, an authorization boundary, or
 clinical logic gets deep review regardless of how it was written. A test helper does not get deep
 review because an AI wrote it.
 
-What we added specifically for AI-assisted changes:
+What was added specifically for AI-assisted changes:
 
 - **The author attests they understand the code.** Not that they wrote it — that they can explain
-  it. This is the single most useful thing I introduced in the whole programme, and it is a
+  it. This is the single most useful thing introduced in the whole programme, and it is a
   sentence, not a system. It puts accountability on the engineer rather than on the tool, and it is
   self-enforcing in review because the first question a reviewer asks is "walk me through this".
-- **New dependencies require explicit justification in the PR.** Dependency sprawl was our most
+- **New dependencies require explicit justification in the PR.** Dependency sprawl was the most
   visible negative effect, and this gate stopped it.
 - **Large generated diffs get split.** A 2,000-line PR is not reviewable by anyone. Size limits are
   enforced by the gate, with a documented exception for genuine mechanical refactors.
@@ -119,8 +145,8 @@ ever asked. Making this informational rather than punitive is what kept disclosu
 
 ## The adoption approach
 
-Guardrails first. Measurement second. Never a mandate. I sequenced it this way, and the sequence is
-the part I would defend hardest if someone wanted to compress it.
+Guardrails first. Measurement second. Never a mandate. The sequence is deliberate, and it is the
+part most worth defending if someone wanted to compress it.
 
 ```mermaid
 flowchart LR
@@ -142,9 +168,9 @@ The dotted return arrow is not decoration. Phase 4 feeding back into phase 1 is 
 log and the pattern guidance turn into gate changes, and it is the phase most programmes skip once
 the headline number exists.
 
-**Phase 1 — gates before tools.** We hardened the pipeline before broad licensing. Secret scanning
+**Phase 1 — gates before tools.** The pipeline was hardened before broad licensing. Secret scanning
 pre-commit, SAST and dependency scanning blocking on high severity, licence checks, IaC
-policy-as-code, coverage-on-changed-lines. This took a quarter, I was asked twice to shorten it, and
+policy-as-code, coverage-on-changed-lines. This took a quarter, with two requests to shorten it, and
 it was the right quarter to spend. Rolling out generation capacity onto a weak pipeline multiplies
 whatever that pipeline already lets through.
 
@@ -158,7 +184,7 @@ the business.
 
 **Phase 3 — open access, with enablement.** Available to anyone who wanted it, with the patterns
 from phase 2 published as internal guidance. No usage targets. No reporting of individual usage to
-managers. That last decision was contested, I was the one holding it, and it was right: the moment
+managers. That last decision was contested but held, and it was right: the moment
 usage becomes a performance metric the data becomes worthless and the engineers become adversarial.
 Every honest number in the section below depends on that call.
 
@@ -166,31 +192,31 @@ Every honest number in the section below depends on that call.
 the ones that did not improve. Honest reporting of a mixed result is what bought credibility for the
 programme at the executive level.
 
-What I deliberately did not do: set an adoption target, tie usage to performance reviews, buy a seat
-for every engineer on day one, or quote a throughput number before I could defend how it was
-measured.
+What was deliberately avoided: setting an adoption target, tying usage to performance reviews, buying
+a seat for every engineer on day one, or quoting a throughput number before the measurement could be
+defended.
 
 ## How throughput and defect escape were measured
 
-I am specific here because these are the two numbers most likely to be inflated in an AI
-productivity claim, and an inflated number is worse than no number. I wrote the measurement
-definition before the programme started, which is the only reason I can state the caveats rather
-than discover them under questioning.
+Specificity matters here because these are the two numbers most likely to be inflated in an AI
+productivity claim, and an inflated number is worse than no number. The measurement
+definition was written before the programme started, which is the only reason the caveats can be
+stated rather than discovered under questioning.
 
 **Engineering throughput, +45%.** Measured as completed story points per engineer per sprint,
 normalised across teams, compared against a 6-month pre-adoption baseline per team. Each team is its
 own control, which handles the fact that teams estimate differently.
 
-The caveats I state every time I quote it:
+The caveats stated every time it is quoted:
 
-- **Story points are a soft unit.** We cross-checked against merged pull requests per engineer and
-  cycle time from first commit to production, and the direction agreed across all three. The
+- **Story points are a soft unit.** Cross-checked against merged pull requests per engineer and
+  cycle time from first commit to production, the direction agreed across all three. The
   magnitude is less certain than the direction.
 - **The gain was not uniform.** Teams doing greenfield work and test backfill saw far more than
   teams doing complex domain logic. The 45% is an org-level aggregate and quoting it as a per-team
   expectation would be dishonest.
 - **Other things changed in the window.** Pipeline improvements from phase 1 cut CI wait time, and
-  that alone speeds delivery. I do not claim the full 45% is attributable to the coding tools.
+  that alone speeds delivery. The full 45% is not claimed as attributable to the coding tools.
   Volunteer-cohort teams versus not-yet-adopted teams gave a cleaner read than the headline, and it
   was still clearly positive.
 - **Throughput is not value.** Shipping more of the wrong thing faster is not a win. Throughput is a
@@ -201,18 +227,19 @@ The caveats I state every time I quote it:
 found, over a rolling quarter, per team, against the same pre-adoption baseline. Escape _rate_
 rather than defect count, because count moves with volume and tells you nothing.
 
-The honest reading, and the one I give in every executive review: most of this 30% came from the
+The honest reading, and the one given in every executive review: most of this 30% came from the
 gates, not from the code generation. Blocking SAST, dependency scanning, coverage-on-changed-lines
 and mutation sampling catch defects before production regardless of who or what wrote the code. The
 AI tooling contributed by making test backfill cheap enough that teams actually did it — the largest
 single driver was coverage rising on previously untested legacy code, which nobody had been willing
 to fund as a project.
 
-I state it that way deliberately, because the easy version of this story is that the tools cut
+Stated that way deliberately, because the easy version of this story is that the tools cut
 defects 30%. They did not. An organisation with budget for only one of the two should buy the
 pipeline. The two do reinforce each other, but the direction of the causation matters when someone
 is deciding where the money goes.
 
+<!--
 > 🖼 **Figure 1 — The secure SDLC gate pipeline, with its time budget.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -235,34 +262,35 @@ is deciding where the money goes.
 >   background, no vendor logos and no product names.
 > - **File:** `images/secure-sdlc-gate-pipeline.png`
 > - **Size:** 1600×900
+-->
 
 When the image is ready it replaces the whole spec block with
 `<p align="center"><img src="images/secure-sdlc-gate-pipeline.png" alt="The secure SDLC gate pipeline and its time budget" width="900"></p>`.
 
-## The risks, and what we did about them
+## The risks, and the mitigations
 
-The last column is my own assessment, written as I would give it to a CIO rather than as I would put
-it in a programme report. Three of these are not closed.
+The last column is a candid assessment, written as it would be given to a CIO rather than as it would
+appear in a programme report. Three of these are not closed.
 
 | Risk                               | How it shows up                                                        | Mitigation                                                                                                                  | Did it work                                                                               |
 | ---------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Review fatigue                     | Volume of code to review rises; review quality falls silently          | PR size limits, risk-weighted review depth, mutation gate to catch weak tests                                               | Partly. Review capacity is a real constraint and the honest fix is fewer, smaller changes |
 | Over-trust                         | Engineers accept plausible code in domains they do not know            | Author-understanding attestation, deep review on high-blast-radius areas, SME review on clinical and benefits logic         | Yes, mostly. Cultural, so it needs continuous reinforcement                               |
-| Dependency sprawl                  | Dependency count climbs; a new library per feature                     | Justification required for new dependencies, SBOM diff reviewed at release, approved-library list for common needs          | Yes. This was our most visible early problem and the gate fixed it                        |
+| Dependency sprawl                  | Dependency count climbs; a new library per feature                     | Justification required for new dependencies, SBOM diff reviewed at release, approved-library list for common needs          | Yes. This was the most visible early problem and the gate fixed it                        |
 | Hallucinated packages              | An import for a package that does not exist, or a typosquat that does  | Dependency resolution against an internal registry mirror, blocking scan, no direct public-registry pulls                   | Yes. The registry mirror is the control that matters                                      |
-| Licence and training-data exposure | Snippets resembling copyleft code, with no provenance                  | Enterprise tooling with filtering enabled and no training on our code, licence scanning in CI, legal-reviewed policy        | Managed, not eliminated. Residual risk is real and should be stated to legal, not hidden  |
+| Licence and training-data exposure | Snippets resembling copyleft code, with no provenance                  | Enterprise tooling with filtering enabled and no training on proprietary code, licence scanning in CI, legal-reviewed policy | Managed, not eliminated. Residual risk is real and should be stated to legal, not hidden  |
 | Secret leakage into prompts        | Engineers paste config with live credentials into a chat context       | Enterprise-tier tooling with retention controls, pre-commit secret scanning, explicit training on this specific behaviour   | Partly. Training helps; the scanning gate is what actually catches it                     |
-| Skill atrophy                      | Junior engineers who can produce code but not debug it                 | Pairing kept in the workflow, design reviews that require explanation, AI-free debugging and design exercises in onboarding | Too early to judge honestly. This is my largest open concern                              |
-| Homogenised solutions              | Everything converges on the same patterns, including the mediocre ones | Architecture review board, design reviews on non-trivial work                                                               | Partly. Worth watching over a longer horizon than we have                                 |
+| Skill atrophy                      | Junior engineers who can produce code but not debug it                 | Pairing kept in the workflow, design reviews that require explanation, AI-free debugging and design exercises in onboarding | Too early to judge honestly. The largest open concern here                               |
+| Homogenised solutions              | Everything converges on the same patterns, including the mediocre ones | Architecture review board, design reviews on non-trivial work                                                               | Partly. Worth watching over a longer horizon than is available yet                        |
 
 Two of these deserve more than a table row.
 
-**Skill atrophy is the risk I raise with any CIO considering this, and it is my largest open
-concern.** The gates handle code quality. Nothing in the pipeline handles an engineer who has never
-had to reason through a hard failure unassisted. I put AI-free debugging exercises into onboarding
-and kept pairing in the workflow, and five promotions into senior and lead architect roles suggest
+**Skill atrophy is the risk to raise with any CIO considering this, and it is the largest open
+concern here.** The gates handle code quality. Nothing in the pipeline handles an engineer who has never
+had to reason through a hard failure unassisted. AI-free debugging exercises went into onboarding
+and pairing stayed in the workflow, and five promotions into senior and lead architect roles suggest
 the development path still works. That is not evidence about the engineers who joined after the
-tools arrived, and I will not pretend otherwise.
+tools arrived, and pretending otherwise would be dishonest.
 
 **Licence and training-data exposure is managed, not solved.** Enterprise tooling with filtering
 reduces it. Licence scanning catches declared licences in dependencies. Neither detects a generated
@@ -270,10 +298,9 @@ snippet that closely resembles copyleft source with no licence declaration attac
 posture is to state the residual risk to legal, keep the tooling at the enterprise tier with
 filtering on, and not claim the problem is closed.
 
-## What I would tell another engineering leader
+## What to tell another engineering leader
 
-These are the five things I say when another leader asks me how to run this, in the order I say
-them.
+These are the five things to say when another leader asks how to run this, in the order they come.
 
 **Spend the first quarter on the pipeline.** If your gates are weak, more code generation makes your
 problem bigger. The gates are also where most of the measurable defect improvement comes from.
@@ -303,4 +330,4 @@ it" is the whole policy. Everything else is enforcement detail.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

@@ -1,24 +1,25 @@
 # Frameworks and Playbooks: Turning Judgement Into Repeatable Advisory Work
 
 **A senior architect's judgement does not scale. A framework does. These are the assessment
-instruments, maturity models, playbooks and operating models I built so that good decisions could be
-made the same way twice — by someone else, on a different client, without me in the room.**
+instruments, maturity models, playbooks and operating models built so that good decisions could be
+made the same way twice — by someone else, on a different client, with no senior architect in the
+room.**
 
-Every instrument here is one I built and then used. I applied them across **14+** modernization
-programs, used them to stand up a Data Governance Office across **12** domains, screened and
-sequenced the enterprise AI portfolio that put **25+** capabilities into production, and designed
-the operating model for the **40-person** organization I run through four leads across three
-geographies, on a **$12M** annual budget against a **$25M+** delivery portfolio. I own the P&L, the
-demand intake, the hiring and the architecture review board I chair. These documents are written
-from the position of someone who has to live with the decisions they encode.
+Every instrument here was built and then used. Applied across **14+** modernization
+programs, they stood up a Data Governance Office across **12** domains, screened and
+sequenced the enterprise AI portfolio that put **25+** capabilities into production, and shaped
+the operating model for the **40-person** organization run through four leads across three
+geographies, on a **$12M** annual budget against a **$25M+** delivery portfolio. Ownership spans the
+P&L, the demand intake, the hiring and the chaired architecture review board. These documents are
+written from the position of someone who has to live with the decisions they encode.
 
-Early in my consulting work every engagement started from a blank page. A new assessment meant a new
+Early consulting engagements each started from a blank page. A new assessment meant a new
 question list, a new scoring approach, a new report structure. The work was good and it was
 unrepeatable. Two architects assessing similar estates would reach different conclusions through
 different reasoning, and neither result was comparable to the other. That is fine for one engagement
 and fatal for a portfolio.
 
-So I wrote my judgement down as instruments. Rubrics with observable criteria rather than
+So judgement was written down as instruments. Rubrics with observable criteria rather than
 adjectives. Question sets with the actual questions. Reconciliation strategies with tolerance
 thresholds. Scoring rules that two assessors can apply and land in the same place. The effect was
 immediate and measurable: solution design and development cycle time fell **40%**, because a new
@@ -63,6 +64,7 @@ flowchart LR
   O -.->|re-score annually| M
 ```
 
+<!--
 > 🖼 **Figure 1 — The seven instruments and how they chain.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -80,6 +82,7 @@ flowchart LR
 >   accent colour on the footer chips, legible at 1600px wide, light background, no vendor logos.
 > - **File:** `images/frameworks-instrument-chain.png`
 > - **Size:** 1600×900
+-->
 
 When a figure is generated, the spec block is replaced in place with:
 `<p align="center"><img src="images/frameworks-instrument-chain.png" alt="..." width="900"></p>`
@@ -89,15 +92,15 @@ scoring weights in these documents reflect healthcare payer and provider estates
 scale. The structure travels; the specific numbers should be re-set against your own context and
 agreed with your own stakeholders before you use them.
 
-**The honest parts are the useful parts.** Each document says where my approach failed and why. I
-tried to run governance as policy first and about a fifth of it was followed. I have watched
-modernizations stall at reconciliation, never at migration. I have had AI pilots die for want of a
-production owner, an integration budget and a baseline. Those sections are deliberate. A framework
-that only describes the happy path will not survive its first real engagement.
+**The honest parts are the useful parts.** Each document says where the approach failed and why.
+Running governance as policy first got about a fifth of it followed. Modernizations stall at
+reconciliation, never at migration. AI pilots die for want of a production owner, an integration
+budget and a baseline. Those sections are deliberate. A framework that only describes the happy path
+will not survive its first real engagement.
 
 **Nothing here is a substitute for a baseline.** Half of these assets depend on having measured the
-current state before changing anything, and it is the step I have seen skipped more than any other —
-including by me, once, early, which is why it is called out in every file. See
+current state before changing anything, and it is the step skipped more than any other — skipped
+here too, once, early, which is why it is called out in every file. See
 [`business-case-and-roi.md`](business-case-and-roi.md).
 
 ---
@@ -149,4 +152,4 @@ Career outcomes from applying them, not results reproducible from this repositor
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

@@ -1,13 +1,28 @@
 # Fraud, Waste and Abuse: Precision Is the Product
 
-**I directed the work that cut false positives 22% and lifted recoveries to $4M a year. The win did
+**Directed the work that cut false positives 22% and lifted recoveries to $4M a year. The win did
 not come from finding more suspicious claims. It came from finding fewer, better ones, and
 explaining them well enough that investigators could act.**
+
+**Challenge** — Rules engines flag far more claims than an investigations unit can work, so the
+constraint is precision and explanation, not recall.
+
+**Industry problem** — Alert fatigue in fraud, waste and abuse: a rules engine produces far more
+flags than the Special Investigations Unit can work, so precision at the top of the queue is the
+only metric that pays.
+
+**Approach** — Rules, then statistical and graph features, then an LLM that reads and explains, to
+rank and justify fewer, better cases investigators can act on.
+
+**Standard pattern** — Precision-vs-recall at working capacity, graph features and entity
+resolution, LLM narrative review with citation grounding, human-in-the-loop (HITL).
+
+**Outcome** — False positives down 22%, recoveries lifted to $4M a year (career outcome).
 
 Every payer already has a fraud, waste and abuse rules engine, and every one of them generates more
 alerts than the Special Investigations Unit can work. That is the actual problem. Recall is not the
 constraint. A rules engine will happily flag 40,000 claims a month. An SIU with 20 investigators can
-open maybe 300 cases. So I reframed the system's job as ranking and explanation rather than
+open maybe 300 cases. So the system's job was reframed as ranking and explanation rather than
 detection. Most FWA programmes measure the wrong thing, because recall is easy to improve and
 precision is hard.
 
@@ -15,17 +30,22 @@ The second problem is subtler. When precision is poor, investigators learn to di
 They work the alert types they personally believe in and ignore the rest. At that point the model's
 ranking is irrelevant, because a human heuristic has silently replaced it.
 
+> **Pattern — Precision-vs-recall (alert fatigue):** When investigator capacity, not alert volume,
+> is the binding constraint, optimize precision at the top of the queue; extra recall the unit
+> cannot work is worth nothing, and the extra false positives are worth less than nothing.
+
 > **Provenance.** These are career outcomes delivered with a client team. The client is anonymous by
 > design. No client systems, proprietary code, or PHI appear in this repository.
 
-I scored this use case into the portfolio and then ran it. The reframe from recall to precision at
-the Special Investigations Unit's working capacity was my call, and it was the first thing I changed
-about an FWA roadmap I inherited. I designed the three-layer split, decided which layer got a
-language model and which deliberately did not, and led the delivery team alongside the plan's SIU
-director, who co-owned the outcome metric with me. I also put this in the high-risk tier at the
-review board I chair, over some objection, because flagging a provider has consequences even though
-no clinical decision is being made.
+This use case was scored into the portfolio and then run end to end. The reframe from recall to
+precision at the Special Investigations Unit's working capacity was the first change made to an
+inherited FWA roadmap. The three-layer split, the decision of which layer got a language model and
+which deliberately did not, and delivery leadership alongside the plan's SIU director — who
+co-owned the outcome metric — were all set here. It was placed in the high-risk tier at the review
+board chaired here, over some objection, because flagging a provider has consequences even though no
+clinical decision is being made.
 
+<!--
 > 🖼 **Figure 1 — The FWA funnel, and where the constraint actually sits.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -47,6 +67,7 @@ no clinical decision is being made.
 >   or provider names.
 > - **File:** `images/fwa-alert-funnel.png`
 > - **Size:** 1600×900
+-->
 
 <!-- When the image exists, replace the spec block above with:
      <p align="center"><img src="images/fwa-alert-funnel.png" alt="FWA funnel from raw alerts to recoveries" width="900"></p> -->
@@ -70,23 +91,23 @@ documentation. An investigator spends most of their day reading, not querying.
 **Precision has a hard floor set by due process.** Flagging a provider is a serious act. It can
 trigger a pre-payment review that affects their cash flow, a records request that costs them staff
 time, or a referral to a regulator. A false positive is not a harmless extra row in a queue. That
-reality is what should set the design, and it is the reason I treat FWA as a high-risk tier use case
-even though no clinical decision is being made.
+reality is what should set the design, and it is the reason FWA sits in a high-risk tier even though
+no clinical decision is being made.
 
 ## The design: rules, then statistics and graph, then LLM reading
 
 Three layers, each doing what it is good at, in the order that preserves explainability.
 
-**Layer 1: deterministic rules and edits.** I kept them, against pressure to replace them with a
-model. NCCI procedure-to-procedure and medically-unlikely edits, modifier misuse, duplicate and
-unbundling patterns, place-of-service mismatches, licensure and exclusion-list checks. Rules are
+**Layer 1: deterministic rules and edits.** Kept, against pressure to replace them with a model.
+NCCI procedure-to-procedure and medically-unlikely edits, modifier misuse, duplicate and unbundling
+patterns, place-of-service mismatches, licensure and exclusion-list checks. Rules are
 auditable, fast, and defensible in a dispute. They also produce the alert volume, which is fine —
 their output is a candidate set, not a case list.
 
 **Layer 2: statistical and graph features.** This is the scoring layer. It answers "is this unusual
 for this provider, in this specialty, in this region, at this time" and "what does this provider's
-network position look like". I used gradient-boosted scoring over a feature store here, not an LLM.
-Numeric anomaly work does not need a language model, and a language model makes it less explainable.
+network position look like". Gradient-boosted scoring over a feature store does this, not an LLM. Numeric
+anomaly work does not need a language model, and a language model makes it less explainable.
 
 **Layer 3: LLM-assisted narrative review.** For the top of the ranked queue only, the model reads
 the claim, the provider's billing history summary, the peer-cohort comparison, and the supporting
@@ -94,16 +115,16 @@ clinical documentation, and writes a structured case narrative: what the pattern
 claims and documents evidence it, which plausible benign explanations exist and whether the record
 rules them out, and what the investigator should request next. Every assertion carries a citation.
 
-I restricted the language model to the top of the ranked queue and held that line through several
+The language model was restricted to the top of the ranked queue, and that line held through several
 requests to widen it. Running it over the whole candidate set would be expensive and pointless.
 Running it over the top few hundred, where an investigator was going to look anyway, is where the
 economics work, and it is why this capability's unit cost never became a finance conversation.
 
 ### Provider-network graph features
 
-I prototyped the change-point and peer-divergence features myself before asking for a team, because
-I needed to show the SIU director that the signal was there and that it was different from the
-signal they already had. The graph is built from claims and provider data: providers, members,
+The change-point and peer-divergence features were prototyped hands-on before a team was assigned,
+to show the SIU director that the signal was there and that it was different from the signal they
+already had. The graph is built from claims and provider data: providers, members,
 facilities, billing entities, and the encounters that connect them. Edges come from shared members,
 referral relationships inferred from encounter sequences, shared addresses, shared taxpayer IDs over
 time, and rendering-to-billing provider relationships.
@@ -146,10 +167,14 @@ flowchart LR
 Provider labels are synthetic. The point is the shape: four providers, one member panel, one shared
 billing identity, and almost no care leaving the community.
 
+> **Pattern — Graph features and entity resolution:** Model providers, members and billing entities
+> as a graph so closed referral loops and shared-identity shell entities surface as single
+> traversals rather than multi-join SQL that misses them.
+
 That last one is worth dwelling on. Static outlier detection surfaces the same well-known high
 utilizers every month, and investigators have already cleared them. Change-point detection surfaces
 new behaviour, which is where unrecovered dollars actually are. Moving the feature emphasis from
-"who is unusual" to "who changed" is the change I pushed hardest for, and it did more for the queue
+"who is unusual" to "who changed" was the change pushed hardest for, and it did more for the queue
 than any single model improvement.
 
 ## Architecture
@@ -220,14 +245,14 @@ flowchart TB
     class INV,WORK human
 ```
 
-Note what I had the feedback arrow carry. Not just a binary label. It carries the disposition
-reason, the recovered amount, and the investigator's rating of whether the narrative was useful.
+Note what the feedback arrow carries. Not just a binary label. It carries the disposition reason,
+the recovered amount, and the investigator's rating of whether the narrative was useful.
 Training on the binary alone optimizes for cases investigators happened to open, which bakes in
 their existing bias toward alert types they already trust.
 
 ## Why explanation quality drives recovery rate
 
-This is the finding I did not expect and the one I would carry to any similar programme.
+This is the unexpected finding, and the one worth carrying to any similar programme.
 
 An investigator does not recover money by identifying a suspicious provider. They recover money by
 building a case: pulling the right records, documenting the pattern, surviving the provider's
@@ -235,20 +260,24 @@ response, and in some cases supporting an extrapolated overpayment calculation. 
 steps is writing. A ranked score tells an investigator where to start. A well-structured narrative
 with resolvable citations gives them most of a first draft.
 
-So I changed the deliverable. The model's output is not a score, it is a document. And the quality
-metric I had the team report was not AUC. It was the share of case packets an investigator rated as
+> **Pattern — Citation grounding with human-in-the-loop (HITL):** The model's output is a cited
+> case narrative, never a disposition; a human investigator opens every case, and every assertion
+> resolves to a claim line or document span.
+
+So the deliverable changed. The model's output is not a score, it is a document. And the quality
+metric the team reported was not AUC. It was the share of case packets an investigator rated as
 usable without rework.
 
-I ran the ranked queue in parallel with the existing alert queue for the first weeks of rollout,
-with investigators working both and rating both, and only then made the ranked queue the queue. That
-parallel run is what produced the precision baseline I later reported against.
+The ranked queue ran in parallel with the existing alert queue for the first weeks of rollout, with
+investigators working both and rating both, and only then did the ranked queue become the queue.
+That parallel run is what produced the precision baseline reported against later.
 
 The secondary effect was on cycle time. Cases that would have taken an investigator two days to
 assemble were triageable in an hour, which meant more cases worked per investigator per month at the
 same headcount. Recoveries went up because throughput went up and precision went up at the same
 time. Either alone would have been a weaker result.
 
-One design detail I added late did a lot of work here: making the narrative argue against itself.
+One design detail added late did a lot of work here: making the narrative argue against itself.
 Each packet includes a "plausible benign explanations" section, and for each one it states whether
 the record rules it out. This forced the model to look for exculpatory evidence rather than only
 building a prosecution, and investigators trusted it far more as a result. It also meant that when
@@ -258,10 +287,10 @@ day on it. That is where a good chunk of the false-positive reduction came from.
 ## Fairness and due process
 
 Flagging a provider has consequences. Treating this as a routine fraud-detection problem would have
-been a mistake, so I specified controls closer to what a credit-decisioning model gets.
+been a mistake, so the controls specified are closer to what a credit-decisioning model gets.
 
 - **No protected attributes, and no close proxies.** Not member race or ethnicity, not provider
-  demographics. We also reviewed for proxies, and this is where it gets uncomfortable: service area
+  demographics. Proxies were reviewed too, and this is where it gets uncomfortable: service area
   deprivation indices, language, and certain specialty-plus-geography combinations can proxy for the
   population a provider serves. A model that flags safety-net providers because their patient mix is
   sicker and their coding is legitimately higher is not detecting fraud, it is penalizing a practice
@@ -270,7 +299,7 @@ been a mistake, so I specified controls closer to what a credit-decisioning mode
   panel size and case-mix. Without case-mix adjustment, a provider serving a complex population
   looks like an upcoder. Getting cohort definition right removed a visible slice of false positives
   on its own.
-- **Flag-rate parity monitoring.** We monitor flag rates and substantiation rates across provider
+- **Flag-rate parity monitoring.** Flag rates and substantiation rates are monitored across provider
   segments including practice size, safety-net status and geography. Divergence between flag rate
   and substantiation rate in a segment is the signal to care about: it means the model is suspicious
   of a group it is wrong about.
@@ -283,8 +312,8 @@ been a mistake, so I specified controls closer to what a credit-decisioning mode
   outcome feeds the model as a labelled negative. A system that flags providers needs a route for
   being wrong, and it needs to learn from it.
 - **Retained reasoning trail.** Every case packet, with its citations and the feature values that
-  drove its score, is retained. If a determination is challenged, we can reconstruct exactly what
-  the system saw.
+  drove its score, is retained. If a determination is challenged, the system's exact inputs can be
+  reconstructed.
 
 ## Metrics
 
@@ -300,13 +329,13 @@ been a mistake, so I specified controls closer to what a credit-decisioning mode
 | Change-point yield                          | Substantiation rate on change-point-driven alerts versus static-outlier alerts  | Justified the shift in feature emphasis.                                                            |
 | Flag-rate versus substantiation-rate parity | Per provider segment                                                            | Fairness control.                                                                                   |
 
-Precision at working capacity is the metric I would push any FWA team to adopt first. A model with
-better overall AUC and worse precision in the top 300 is worse in production, and the aggregate
-metric will not tell you.
+Precision at working capacity is the metric any FWA team should adopt first. A model with better
+overall AUC and worse precision in the top 300 is worse in production, and the aggregate metric will
+not show it.
 
-## What I learned
+## Lessons learned
 
-**I set the first queue size by model confidence instead of by the unit's real capacity.** It did
+**The first queue size was set by model confidence instead of by the unit's real capacity.** It did
 not work. Investigators went back to working the alert types they personally trusted, and the
 ranking stopped mattering. Resetting N to the number of cases the unit can actually open in a month,
 and reporting precision at that N, is what made the model's ordering count for anything.
@@ -315,13 +344,13 @@ and reporting precision at that N, is what made the model's ordering count for a
 is easier to move and it demos well. The SIU cannot work the extra alerts, so the extra recall is
 worth nothing and the extra false positives are worth less than nothing.
 
-**The output is a document, not a score.** This reframing changed the project. Once I had the team
-measure narrative usability rather than classifier performance, the work went in the right
+**The output is a document, not a score.** This reframing changed the project. Once the team
+measured narrative usability rather than classifier performance, the work went in the right
 direction.
 
-**Keep the rules.** There was real pressure to replace the rules engine with a model, and I refused
-it. Rules are auditable and defensible when a provider disputes a finding. The model ranks and
-explains; the rules still define the edit.
+**Keep the rules.** There was real pressure to replace the rules engine with a model, and that
+pressure was refused. Rules are auditable and defensible when a provider disputes a finding. The
+model ranks and explains; the rules still define the edit.
 
 **Cohort definition is a fairness control, not a modelling detail.** Case-mix adjustment removed
 false positives and removed a real unfairness at the same time. It is rare to get both from one
@@ -337,8 +366,8 @@ be made to consider that it is wrong.
 
 **Graph features earned their cost here, unlike most places.** Referral rings and shared-identity
 linkage are genuinely multi-hop relational questions that are awkward in SQL and natural in a graph.
-This is one of the few use cases in my portfolio where I would reach for a graph early rather than
-late. The reasoning is in [RAG or GraphRAG, and when to use neither](rag-vs-graphrag.md).
+This is one of the few use cases in the portfolio where a graph is worth reaching for early rather
+than late. The reasoning is in [RAG or GraphRAG, and when to use neither](rag-vs-graphrag.md).
 
 ## Related
 
@@ -350,4 +379,4 @@ late. The reasoning is in [RAG or GraphRAG, and when to use neither](rag-vs-grap
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

@@ -4,14 +4,30 @@
 sit in a quality programme are upstream of the numerator and downstream of the rate. Both are worth
 a lot.**
 
+**Challenge** — A HEDIS rate is computed by certified, audited logic, so a language model can never
+decide whether a member is in a numerator — yet the manual work around it is large.
+
+**Industry problem** — Regulated quality measurement: NCQA-certified HEDIS logic and CMS Stars rates
+are deterministic and audited, so AI can only sit upstream of the numerator or downstream of the
+rate.
+
+**Approach** — Leave the certified logic untouched; use GenAI for chart-abstraction assist upstream
+and gap prioritization downstream, behind guardrails.
+
+**Standard pattern** — Unstructured-to-structured extraction with audit-grade provenance,
+abstention, human-in-the-loop (HITL) abstraction, and expected-value prioritization.
+
+**Outcome** — Chart-abstraction effort cut while the certified measure logic and audit posture
+stayed untouched (career outcome).
+
 Quality measurement is the most rule-bound workload in a health plan. A HEDIS rate is computed by
 logic that has been certified against NCQA's specification, validated by a licensed audit
 organization, and submitted through IDSS with a Roadmap documenting every data source. A Star
 Ratings point is worth real money through the quality bonus payment and rebate percentage. Nobody is
 going to let a language model decide whether a member is in a numerator, and nobody should.
 
-I found that constraint clarifying rather than limiting. The expensive, manual, unstructured work in
-a quality programme is not the measure calculation. It is getting clinical evidence into a form the
+That constraint is clarifying rather than limiting. The expensive, manual, unstructured work in a
+quality programme is not the measure calculation. It is getting clinical evidence into a form the
 certified logic can consume, abstracting charts for hybrid and medical-record review, and deciding
 which of 60,000 open gaps to chase with a finite outreach budget. All three are legitimate AI
 targets.
@@ -19,14 +35,14 @@ targets.
 > **Provenance.** These are career outcomes delivered with a client team. The client is anonymous by
 > design. No client systems, proprietary code, or PHI appear in this repository.
 
-I designed and delivered this capability, and the first thing I produced was the allowed and
-not-allowed table below, signed by the plan's quality leadership and its audit liaison before any
-architecture existed. I was asked more than once to put a model inside numerator determination and I
-declined every time. What I built instead sits either side of the certified engine: an extraction
-pipeline that turns faxed and scanned clinical evidence into supplemental data with audit-grade
-provenance, and a gap prioritization model that ranks by expected Star impact rather than measure
-weight. I led the delivery team and brought the audit liaison into design review rather than into
-acceptance.
+This capability was designed and delivered end to end, and the first artifact produced was the
+allowed and not-allowed table below, signed by the plan's quality leadership and its audit liaison
+before any architecture existed. Requests to put a model inside numerator determination came more
+than once and were declined every time. What was built instead sits either side of the certified
+engine: an extraction pipeline that turns faxed and scanned clinical evidence into supplemental data
+with audit-grade provenance, and a gap prioritization model that ranks by expected Star impact
+rather than measure weight. The delivery team was led directly, with the audit liaison brought into
+design review rather than into acceptance.
 
 ## How a measure is actually computed
 
@@ -73,8 +89,9 @@ it cannot see until after the fact.
 
 ## Where AI is allowed to sit, and where it is not
 
-I wrote this table as the first artifact of the project, before any architecture, and had the plan's
-quality leadership and its audit liaison sign it. It is the line I was asked to move and did not.
+This table was the first artifact of the project, written before any architecture and signed by the
+plan's quality leadership and its audit liaison. It is the line that requests tried to move and that
+held.
 
 | Function                                                                                   | AI allowed?                  | Why                                                                                                                            |
 | ------------------------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -91,7 +108,7 @@ quality leadership and its audit liaison sign it. It is the line I was asked to 
 | Explaining measure definitions to staff                                                    | **Yes**                      | Internal knowledge retrieval. The specs are long and staff questions are endless.                                              |
 | Reconciling rate movement and investigating drops                                          | **Yes, as analyst assist**   | Explaining a number is not computing it.                                                                                       |
 
-The line is simple to state and I repeated it in every design review: **the model produces facts and
+The line is simple to state and was repeated in every design review: **the model produces facts and
 priorities; certified logic produces rates.** Every architecture decision below falls out of that
 sentence.
 
@@ -135,6 +152,10 @@ other side. The crossed edge is the control: nothing in the AI zone can call the
 holds a credential for it, so the boundary is not a rule someone can relax under schedule pressure.
 Rates flow back out to prioritization, which is reading a published number, not touching the logic
 that produced it.
+
+> **Pattern — Guardrails:** Enforce the model / certified-logic boundary in deployment topology — no
+> model dependency, no network route to the engine — so it cannot be relaxed under schedule
+> pressure.
 
 ## Architecture
 
@@ -210,8 +231,8 @@ flowchart TB
     class ENG,DEN,NUM,EXC,RATE,IDSS nocode
 ```
 
-The dark block in the middle is the certified engine. Nothing probabilistic crosses into it, and I
-had that enforced by deployment topology rather than by a coding standard: the engine has no model
+The dark block in the middle is the certified engine. Nothing probabilistic crosses into it, and
+that is enforced by deployment topology rather than by a coding standard: the engine has no model
 dependency and no network route to one. What crosses in is structured facts with provenance, which
 is exactly what a lab interface or an immunization registry feed also provides. The AI is,
 architecturally, just another supplemental data source that happens to read documents instead of
@@ -225,29 +246,37 @@ discharge summary, a specialist letter. Historically these were either abstracte
 lost, and a lost result is a measure gap that was clinically closed and administratively open.
 Extracting the result, binding it to a LOINC or CPT code, resolving the service date, and submitting
 it as supplemental data with a resolvable citation turned invisible care into countable care. No
-measure logic was touched. The rate moved because the data got more complete. We shipped it one
+measure logic was touched. The rate moved because the data got more complete. Shipping went one
 document type at a time, starting with clean lab PDFs and finishing with faxed scans, because the
-quality curve across document types is steep and I wanted the auditor to see the easy cases first.
+quality curve across document types is steep and the auditor needed to see the easy cases first.
+
+> **Pattern — Unstructured-to-structured extraction:** Turn faxed and scanned clinical evidence into
+> coded, cited supplemental facts with audit-grade provenance, so certified logic — untouched —
+> simply reads a more complete data set.
 
 The audit constraint shaped this heavily. Each extracted fact carries the source document
 identifier, page, span, service date, performing provider and the code binding. When an auditor asks
 for primary source verification on a non-standard supplemental record, the evidence is one click
-away. I piloted with a small set of document types and brought the auditor into the design
+away. The pilot covered a small set of document types and brought the auditor into the design
 conversation early, which is the only sane sequence. An abstraction pipeline the auditor rejects in
 June of the reporting year is a catastrophe.
 
 **Hybrid abstraction assist, carefully scoped.** For hybrid measures the system reads the retrieved
 chart and locates candidate evidence, with page and span, for each numerator element the abstractor
-is looking for. We designed it with two abstractors in the room and I kept it out of the
+is looking for. It was designed with two abstractors in the room and kept out of the
 determination entirely. It does not say compliant or non-compliant. It says "here are the three
 places in these 180 pages that look relevant, and here is why". Abstractors made every
-determination, and I had the system measured on how often it put the right page in front of them,
+determination, and the system was measured on how often it put the right page in front of them,
 never on whether it agreed with them. Abstraction time per chart fell substantially; determination
 authority did not move at all. Medical record review validation passed, because the evidence trail
 was better than handwritten abstraction notes.
 
+> **Pattern — Human-in-the-loop (HITL):** The system locates candidate evidence with page and span
+> and makes no determination; a trained abstractor decides every numerator element, and the system
+> is scored on surfacing the right page, never on agreeing.
+
 **Gap prioritization is a different kind of problem.** Sixty thousand open gaps and an outreach
-budget that covers a fraction of them. I replaced a ranking by measure weight with one by expected
+budget that covers a fraction of them. A ranking by measure weight was replaced with one by expected
 Star impact, which means combining measure weight, the plan's distance from the next cut point on
 that measure, the probability this specific member's gap closes if contacted, the channel they
 respond to, and how many days remain in the measure year. A member two weeks from aging out of a
@@ -260,7 +289,7 @@ that says which members to see, what is open, and what evidence is already on fi
 re-orders a test that was done in March and arrived by fax.
 
 Seasonality is easier to see than to describe, so here it is as a calendar. The shipping windows are
-the ones I hold releases to; the measure-year and submission dates are fixed by the programme.
+the ones releases are held to; the measure-year and submission dates are fixed by the programme.
 
 ```mermaid
 gantt
@@ -284,10 +313,10 @@ gantt
 submission follows in the spring. Everything is seasonal. Gap closure capacity in November is worth
 far more than in February, chart chase capacity in the first quarter of the following year is the
 binding constraint on hybrid performance, and any system change after about September is too risky
-to make. I know that because I let a change through in the autumn on an earlier release and spent
-the close managing risk instead of improving a rate. I would now push any quality AI programme to
-ship in the first half of the measure year or wait for the next one. Shipping into the close is how
-you get an audit finding instead of a rate improvement.
+to make. That lesson came from letting a change through in the autumn on an earlier release and
+spending the close managing risk instead of improving a rate. Any quality AI programme should ship
+in the first half of the measure year or wait for the next one. Shipping into the close is how an
+audit finding gets made instead of a rate improvement.
 
 ## Guardrails
 
@@ -307,15 +336,16 @@ you get an audit finding instead of a rate improvement.
 - **Equity review on prioritization.** An outreach model optimized purely for closure likelihood
   will systematically deprioritize the members who are hardest to reach, which is the population the
   plan most needs to reach and, with a health equity index entering Star Ratings, the population the
-  methodology increasingly rewards reaching. I constrained the ranking so that hard-to-reach cohorts
-  retain an allocated share of outreach capacity rather than competing purely on expected yield. It
-  costs measured closure rate and I would make the same call again. Reported to governance as
-  outreach coverage parity across cohorts.
+  methodology increasingly rewards reaching. The ranking was constrained so that hard-to-reach
+  cohorts retain an allocated share of outreach capacity rather than competing purely on expected
+  yield. It costs measured closure rate, and the same call is worth making again. Reported to
+  governance as outreach coverage parity across cohorts.
 - **Communication content reviewed.** Member-facing drafts pass readability and compliance review
   before any channel sends them.
 
 ## Metrics
 
+<!--
 > 🖼 **Figure 1 — Gap prioritization, ranked by expected Star impact.** _(image to generate)_
 >
 > - **Type:** dashboard mock (illustrative, synthetic numbers)
@@ -337,6 +367,7 @@ you get an audit finding instead of a rate improvement.
 >   no vendor logos, no real member names.
 > - **File:** `images/hedis-gap-prioritization-dashboard.png`
 > - **Size:** 1600×900
+-->
 
 <!-- When the image exists, replace the spec block above with:
      <p align="center"><img src="images/hedis-gap-prioritization-dashboard.png" alt="Gap prioritization ranked by expected Star impact" width="900"></p> -->
@@ -354,28 +385,28 @@ you get an audit finding instead of a rate improvement.
 | Outreach coverage parity across cohorts          | Equity control on prioritization.                                                                                                                          |
 | Certified-logic change control violations        | Should be zero, permanently. Tracked as a control, not a performance metric.                                                                               |
 
-## What I learned
+## Lessons learned
 
 **Constraints make better architecture.** Being told the measure logic was untouchable, and then
-holding that line myself when the pressure to relax it came from inside, forced the design to the
+holding that line when the pressure to relax it came from inside, forced the design to the
 places with the best return per unit of risk. If the certified engine had been negotiable, somebody
 would have spent a year building a probabilistic numerator and produced something unauditable.
 
 **Bring the auditor in during design.** The audit liaison's input on provenance requirements changed
 the extraction schema before it was built, which is the cheapest moment to change a schema. Finding
-out in the spring that your supplemental data stream is excluded is the most expensive way to learn
+out in the spring that a supplemental data stream is excluded is the most expensive way to learn
 a requirement.
 
 **The rate moved because the data got more complete, not because the model got smarter.** The best
-quality AI work is data engineering with a language model doing the reading. I would rather have
-excellent extraction from faxes than a clever model anywhere near a numerator.
+quality AI work is data engineering with a language model doing the reading. Excellent extraction
+from faxes beats a clever model anywhere near a numerator.
 
 **Prioritization beats more capacity.** Ranking gaps by expected Star impact rather than raw count
 redirected the same outreach budget to materially better effect. Most plans have more gaps than
 capacity forever; the ranking is the leverage.
 
-**Seasonality is a hard engineering constraint.** The measure year is a deadline you cannot move and
-an audit you cannot talk your way out of. Plan releases around it.
+**Seasonality is a hard engineering constraint.** The measure year is a deadline that cannot move
+and an audit that cannot be talked away. Plan releases around it.
 
 **Equity in prioritization is both right and increasingly scored.** Optimizing purely for closure
 likelihood quietly abandons the members who need outreach most. With a health equity index entering
@@ -388,10 +419,12 @@ available in a prioritization review.
   obligation, and a different place to draw the automation line.
 - [Prior authorization](prior-authorization.md) — citation discipline and abstention as trust
   mechanisms.
+- [Payer–provider network digital twin](../04-ReferenceArchitectures/payer-provider-network-digital-twin.md)
+  — simulating how a network change moves these quality measures before it is made.
 - [Responsible AI governance framework](../01-ResponsibleAI/).
 - [Lessons learned across the GenAI portfolio](lessons-learned.md).
 
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

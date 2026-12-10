@@ -1,29 +1,30 @@
 # Perspectives From Running the Platforms, Not Observing the Market
 
-**I write about healthcare cloud, data and AI as someone accountable for the outcome. Every essay
-here takes a position I have had to defend with a budget behind it.**
+**These essays discuss healthcare cloud, data and AI from a position of accountability for the
+outcome. Every one takes a stance that has had to be defended with a budget behind it.**
 
-None of these are observations. Each one is a position I took inside my own organisation, with a
-delivery date and a line in a $12M budget attached, and then defended to an executive committee
-quarterly. Where I have changed my mind — most visibly on how much of the data foundation has to
-land before AI work can start — the essay says so and says what changed it.
+None of these are observations. Each one is a position taken inside an operating organisation, with
+a delivery date and a line in a $12M budget attached, and then defended to an executive committee
+quarterly. Where the view has changed — most visibly on how much of the data foundation has to land
+before AI work can start — the essay says so and says what changed it.
 
 There is a lot of healthcare AI commentary and most of it is written from outside the work. It
 describes what is possible, surveys the vendor landscape, and avoids saying anything that could turn
-out to be wrong. That was not useful to me when I had to ship something. So these essays argue
-specific claims, some of them unpopular, drawn from running multi-cloud data and AI platforms in
-HIPAA-regulated payer and provider environments.
+out to be wrong. That kind of commentary is useless when something has to ship. So these essays
+argue specific claims, some of them unpopular, drawn from running multi-cloud data and AI platforms
+in HIPAA-regulated payer and provider environments.
 
-Each piece is written to be useful to a reader who disagrees. The strongest counter-argument I know
-gets stated honestly rather than dismissed, and every essay ends with what the position actually
-costs. A conclusion that costs nothing to hold is not a conclusion.
+Each piece is written to be useful to a reader who disagrees. The strongest counter-argument gets
+stated honestly rather than dismissed, and every essay ends with what the position actually costs. A
+conclusion that costs nothing to hold is not a conclusion.
 
-> **Provenance.** Outcomes cited across these essays are career outcomes from programs I led. They
-> are not reproducible from this repository, and nothing here reproduces client systems, proprietary
-> code, or PHI. See [`../docs/data-provenance.md`](../docs/data-provenance.md).
+> **Provenance.** Outcomes cited across these essays are career outcomes from programs led by the
+> author. They are not reproducible from this repository, and nothing here reproduces client
+> systems, proprietary code, or PHI. See [`../docs/data-provenance.md`](../docs/data-provenance.md).
 
 ## The essays
 
+<!--
 > 🖼 **Figure 1 — The essay map.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -41,6 +42,7 @@ costs. A conclusion that costs nothing to hold is not a conclusion.
 >   for the hub, generous whitespace, legible at 1600px wide, light background, no vendor logos.
 > - **File:** `images/essay-map.png`
 > - **Size:** 1600×900
+-->
 
 - [Governance is a speed feature](../09-ThoughtLeadership/governance-is-a-speed-feature.md) — good
   AI governance makes you faster; the slow governance everyone complains about is a committee
@@ -77,17 +79,17 @@ an AI use case into production in a regulated environment and defend it afterwar
 
 ## Speaking and recognition
 
-I engage with industry forums including **AHIP**, the **Databricks Data + AI Summit** and
-**Snowflake Summit**, and work with healthcare technology leaders on cloud and data modernization,
-enterprise architecture, responsible AI adoption and production-scale AI. The topics I speak and
-advise on are Responsible AI governance that ships, healthcare lakehouse and data mesh architecture,
-clinician-in-the-loop design, AI FinOps and unit economics, agentic AI under HIPAA constraints, and
-multi-cloud architecture governance.
+Engagement with industry forums includes **AHIP**, the **Databricks Data + AI Summit** and
+**Snowflake Summit**, alongside work with healthcare technology leaders on cloud and data
+modernization, enterprise architecture, responsible AI adoption and production-scale AI. Speaking
+and advisory topics cover Responsible AI governance that ships, healthcare lakehouse and data mesh
+architecture, clinician-in-the-loop design, AI FinOps and unit economics, agentic AI under HIPAA
+constraints, and multi-cloud architecture governance.
 
 **Marquis Who's Who (2025)** — AI and machine learning work published. **Marquis Who's Who (2024)**
 — recognized as a distinguished technology leader in AI and machine learning.
 
 ---
 
-_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards. My
-own perspectives and independent work, not those of any employer or client._
+_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards.
+Independent perspectives and work, not those of any employer or client._

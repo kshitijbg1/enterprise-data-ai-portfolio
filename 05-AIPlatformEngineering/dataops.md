@@ -1,20 +1,36 @@
 # AI Fails on Data Problems Far More Often Than on Model Problems
 
-**Every AI incident I have investigated in healthcare traced back to data: a late file, a silently
+**Every AI incident investigated in healthcare has traced back to data: a late file, a silently
 changed schema, a duplicated claim batch, a reference table nobody owned. The model was fine. The
 pipeline underneath it was not.**
+
+**Challenge** — Every AI incident investigated traces back to data — a late file, a changed schema,
+a duplicated batch, a reference table nobody owned — not to the model.
+
+**Industry problem** — Healthcare data arrives late, adjusts for months and mutates schema silently,
+so pipelines not built to re-run safely quietly corrupt the numbers downstream of them.
+
+**Approach** — Enforce DataOps as operational engineering: idempotent and replayable pipelines,
+quality tested in the path with consequences, freshness and completeness as owned SLOs, and AI
+applied to the platform itself through the ETKL framework.
+
+**Standard pattern** — DataOps on idempotent, replayable pipelines with in-path data quality gates
+and freshness and completeness SLOs.
+
+**Outcome** — Data quality rose from 68% to 91% at a 98% regulatory audit pass rate across 50+
+pipelines, with analytics latency cut from 6 hours to 30 minutes (career outcome).
 
 DataOps is the unglamorous discipline that makes AI possible. It is pipeline engineering with
 operational rigour applied: pipelines that can be re-run safely, data quality tested in the path
 rather than reported on afterwards, freshness and completeness as service levels with owners, and an
 on-call rotation that treats a stale table as a production incident.
 
-I own the engineering quality standards and the environment handoff criteria in this file. I wrote
-them, I chair the architecture review board that applies them, and I have blocked pipelines at
-handoff for failing them — which is the only reason anyone takes the criteria seriously. The estate
+The engineering quality standards and the environment handoff criteria in this file are owned work.
+Writing them, chairing the architecture review board that applies them, and blocking pipelines at
+handoff for failing them is the only reason anyone takes the criteria seriously. The estate
 behind them is 50+ production pipelines across 12 domains, built and run by four leads and their
-teams across three geographies. I designed the ETKL framework at the end of this file and built the
-first mapping prototype myself before it became something the team maintains.
+teams across three geographies. The ETKL framework at the end of this file was designed in role, and
+the first mapping prototype built before it became something the team maintains.
 
 The result, in practice: **50+ production data pipelines** across **30TB+ under governed
 management**, data quality from **68% to 91%** at a **98% regulatory audit pass rate** across **12
@@ -23,20 +39,20 @@ users** at 30-minute latency, pipeline reliability to **99%** with failed-load i
 **70%** at **4M claims records per day**, and **140 hours per month** of manual reconciliation
 eliminated.
 
-> **Provenance.** These are career outcomes from platform and delivery work I led. The standards
+> **Provenance.** These are career outcomes from platform and delivery work. The standards
 > below are written generically and contain no client systems, proprietary code, or PHI.
 
 ## Pipeline design standards
 
-These are the non-negotiables I enforce at design review. I did not write them in one sitting; each
-one was added after something broke without it, and I can name the incident behind every line below.
+These are the non-negotiables enforced at design review. They were not written in one sitting; each
+one was added after something broke without it, and there is a nameable incident behind every line below.
 
 ### Idempotency
 
 Running a pipeline twice with the same input must produce the same result. Not "roughly the same" —
 the same. This is first on the list because it is the one that cost the most: a duplicate 837 batch
 inflated paid amounts, the numbers reached a financial report, and the reconciliation to prove what
-had happened took longer than the fix. The pattern I have required ever since:
+had happened took longer than the fix. The pattern required ever since:
 
 - Every record carries a deterministic business key. For claims that is payer-assigned claim ID plus
   line number plus adjustment sequence, not a surrogate key the pipeline generated.
@@ -45,6 +61,10 @@ had happened took longer than the fix. The pattern I have required ever since:
   rows; it does not add to them.
 - No `current_timestamp()` in a transformation that affects output values. It makes a run
   irreproducible. Capture ingestion time once at the boundary and carry it.
+
+> **Pattern — Idempotent, replayable pipelines:** Deterministic business keys, MERGE-on-key loads
+> and immutable, append-only bronze make a re-run reproduce its result exactly and let months of
+> history be rebuilt on demand.
 
 ### Replayability
 
@@ -97,16 +117,20 @@ ways that are hard to see.
 | Code sets: ICD-10, CPT, HCPCS       | Type 2, effective-dated | Codes retire. A 2019 claim must map with 2019 codes                         |
 | Member contact details              | Type 1                  | No analytic value in history                                                |
 
-The rule I apply: if any calculation asks "what was true on the service date", the dimension is
-Type 2. I learned this from the wrong side — retrofitting Type 2 onto a provider dimension that had
+The rule to apply: if any calculation asks "what was true on the service date", the dimension is
+Type 2. This lesson came from the wrong side — retrofitting Type 2 onto a provider dimension that had
 been Type 1 for two years was data archaeology, and some history was simply gone. It is now a
-question I ask in every design review, before the model is drawn.
+question asked in every design review, before the model is drawn.
 
 ## Data quality testing in the pipeline
 
 A quality dashboard that reports yesterday's problems is a report, not a control. That distinction
-is the whole design: I moved the tests into the pipeline path and gave them consequences, and that
-is where most of the movement from 68% to 91% data quality came from.
+is the whole design: moving the tests into the pipeline path and giving them consequences is where
+most of the movement from 68% to 91% data quality came from.
+
+> **Pattern — Data quality gates in the path:** Checks run inline with fail, quarantine and
+> block-publish consequences, so data quality is an enforced control rather than an after-the-fact
+> report.
 
 ```mermaid
 flowchart LR
@@ -127,9 +151,9 @@ flowchart LR
 
 ### The quarantine versus fail decision
 
-This is the judgment call that separates a usable pipeline from one that pages you nightly and one
-that publishes garbage. I have been on both sides of it. This is the decision table I wrote, and it
-is the one I hand to a new lead:
+This is the judgment call that separates a usable pipeline from one that pages nightly and one
+that publishes garbage. Both sides have been a lived experience. This is the decision table to hand
+to a new lead:
 
 | Failure class            | Example                                                                  | Action                  | Why                                                                       |
 | ------------------------ | ------------------------------------------------------------------------ | ----------------------- | ------------------------------------------------------------------------- |
@@ -141,20 +165,24 @@ is the one I hand to a new lead:
 | Distributional           | A diagnosis category jumped 3x week over week                            | **Alert, do not block** | Often real — a coding policy change or an outbreak. Needs a human to look |
 
 Two principles underneath it. **Quarantine protects throughput; blocking protects trust.** And
-**quarantine is only legitimate if someone works the queue.** I found a quarantine table with months
-of unexamined rows in it on one estate, which is silent data loss — worse than a failure, because a
-failure gets noticed. That is why I gate environment handoff on quarantine queue _age_, not just on
+**quarantine is only legitimate if someone works the queue.** A quarantine table with months
+of unexamined rows in it on one estate is silent data loss — worse than a failure, because a
+failure gets noticed. That is why environment handoff is gated on quarantine queue _age_, not just on
 volume, and why the steward who works the queue is named in the handoff document.
 
 Thresholds are set per domain from trailing behaviour, not picked from intuition. Start loose,
-observe for a month, tighten. I set them from intuition once, the false positives trained people to
-ignore the alerts, and getting that attention back took longer than setting the thresholds properly
-would have.
+observe for a month, tighten. Setting them from intuition once trained people to
+ignore the alerts through false positives, and getting that attention back took longer than setting
+the thresholds properly would have.
 
 ## Freshness and completeness SLOs
 
 Quality scores are a lagging indicator. SLOs are what consumers actually depend on, so they are what
-I publish per data product.
+gets published per data product.
+
+> **Pattern — Freshness and completeness SLOs:** Each data product publishes freshness and
+> completeness as owned service levels with an error budget, measured on the data itself rather than
+> on whether the job ran.
 
 | SLO            | Definition                                                                  | Example target               |
 | -------------- | --------------------------------------------------------------------------- | ---------------------------- |
@@ -164,10 +192,11 @@ I publish per data product.
 | Reconciliation | Variance against the source control total                                   | Under 0.1% on paid amount    |
 | Availability   | Share of scheduled windows where the product met freshness and completeness | 99%                          |
 
-Freshness measured as a p95 of event age, not as "the job ran", is the change that matters, and I
-made it after a green dashboard sat next to an empty table for most of a day. A job can succeed and
-publish nothing. Measuring the data rather than the pipeline is how you catch that.
+Freshness measured as a p95 of event age, not as "the job ran", is the change that matters, made
+after a green dashboard sat next to an empty table for most of a day. A job can succeed and
+publish nothing. Measuring the data rather than the pipeline is how that gets caught.
 
+<!--
 > 🖼 **Figure 1 — The data product scorecard consumers actually see.** _(image to generate)_
 >
 > - **Type:** dashboard mock — **all numbers illustrative and synthetic, labelled as such on the
@@ -192,12 +221,13 @@ publish nothing. Measuring the data rather than the pipeline is how you catch th
 >   light background, no vendor logos, no client or product names.
 > - **File:** `images/data-product-scorecard-mock.png`
 > - **Size:** 1600×900
+-->
 
 When an image in this file is ready it replaces its whole spec block with
 `<p align="center"><img src="images/data-product-scorecard-mock.png" alt="Data product scorecard, illustrative" width="900"></p>`.
 
 Every SLO has a named owner in the domain, a consumer-visible status, and an error budget. Burn the
-budget and feature work stops until reliability work lands — a rule I had to enforce against my own
+budget and feature work stops until reliability work lands — a rule enforced against the team's own
 delivery commitments more than once, which is the only test of whether the rule is real. Getting
 analytics latency from 6 hours to 30 minutes was not one clever optimisation; it was an SLO, an
 error budget, and eight months of removing the things that burned it.
@@ -205,7 +235,7 @@ error budget, and eight months of removing the things that burned it.
 ## Orchestration standards
 
 Airflow for the lakehouse pipelines, Azure Data Factory where the estate was Azure-native and the
-work was movement-heavy. I do not care much which one a team picks; I care that the standards below
+work was movement-heavy. Which one a team picks matters little; what matters is that the standards below
 hold either way, because those are what make a pipeline someone else can operate at 3am.
 
 - **One DAG per data product, not per table.** The DAG boundary should match the ownership boundary.
@@ -228,8 +258,8 @@ hold either way, because those are what make a pipeline someone else can operate
 
 ## Incident response and on-call for data
 
-Data teams resist on-call, and then an executive finds a wrong number in a board deck. I have been
-in that meeting. The compromise I negotiated with my leads: on-call covers data product SLOs, not
+Data teams resist on-call, and then an executive finds a wrong number in a board deck — a meeting
+worth avoiding. The compromise negotiated with the leads: on-call covers data product SLOs, not
 every job failure. That boundary is what made it acceptable to the engineers and sufficient for the
 business, and it has held.
 
@@ -250,8 +280,8 @@ Practices that made the biggest difference:
 - **Hold the last good version.** If today's load is bad, consumers see yesterday's good data with a
   staleness banner. They do not see a partial load. This is why blocking publish beats publishing
   incomplete data.
-- **Blameless review on every Sev 1 and Sev 2, with a control as the output.** I chair these, and I
-  close a review only when it has produced a new automated test. Not a note to be careful, not a
+- **Blameless review on every Sev 1 and Sev 2, with a control as the output.** These are chaired to
+  close only when a review has produced a new automated test. Not a note to be careful, not a
   training reminder — a control. Failed-load incidents dropping 70% was the accumulation of roughly
   thirty such controls, not one clever fix, and that is the honest shape of reliability work.
 - **Runbook per data product, owned by the domain.** Written by the people who built it, tested by
@@ -260,7 +290,7 @@ Practices that made the biggest difference:
 ## Environment handoff criteria and engineering standards
 
 A pipeline does not reach production because it works on the developer's laptop. These are the
-criteria I wrote and enforce at handoff, alongside the design review that precedes it. They are
+criteria enforced at handoff, alongside the design review that precedes it. They are
 deliberately a checklist rather than a judgment call, because a judgment call made under release
 pressure is not a control.
 
@@ -281,8 +311,8 @@ measured and inside the budget for the data product — see
 [cost governance](../06-AIFinOps/cost-governance-model.md). Rollback and last-good-version behaviour
 verified.
 
-The handoff is a gate with a checklist and a sign-off, run as part of the architecture review board
-I chair. It was unpopular for a quarter. The argument that won was a staffing one: without the gate,
+The handoff is a gate with a checklist and a sign-off, run as part of the architecture review board.
+It was unpopular for a quarter. The argument that won was a staffing one: without the gate,
 production debugging becomes a permanent line in the run budget, paid by the team's best engineers.
 The 98% regulatory audit pass rate is downstream of this checklist more than of anything else here,
 because the evidence an auditor asks for is exactly what the handoff makes a pipeline produce.
@@ -291,12 +321,12 @@ because the evidence an auditor asks for is exactly what the handoff makes a pip
 
 Two places where applying AI to the data platform itself paid off.
 
-**AI-assisted data quality monitoring.** This one I asked for after an incident, not from a roadmap.
-Rule-based expectations catch what you thought to check. They do not catch the thing you did not
-anticipate: a provider's coding pattern shifting, a feed that is still arriving but with a quietly
+**AI-assisted data quality monitoring.** This one was asked for after an incident, not from a roadmap.
+Rule-based expectations catch what you thought to check. They do not catch the thing nobody
+anticipated: a provider's coding pattern shifting, a feed that is still arriving but with a quietly
 narrower population, a field that is populated but no longer meaningful. Learned baselines on key
 distributions flag those as anomalies for a steward to review. Deliberately advisory, never blocking
-— a model blocking a regulatory submission is a risk I will not take. Its job is to direct human
+— a model blocking a regulatory submission is an unacceptable risk. Its job is to direct human
 attention, and that is where most of the 68% to 91% movement on data quality came from in the later
 stages.
 
@@ -342,25 +372,24 @@ This cut new-client data onboarding from **10 weeks to 2**. The gain was almost 
 Knowledge. Mapping discovery went from a blank page to a reviewed draft, and review is far faster
 than discovery.
 
-Now the limits, because this is the piece of my work that gets the most interest and I would rather
-set expectations than defend them.
+Now the limits, because this is the piece of the work that draws the most interest, and setting
+expectations beats defending them.
 
 **Human approval cannot be removed.** The model proposes mappings confidently and is wrong often
 enough to matter. A wrong mapping on a diagnosis field is a clinical data error, not a defect
-ticket. The confidence score orders the SME's queue; it is not a gate and I have refused to let it
-become one.
+ticket. The confidence score orders the SME's queue; it is not a gate, and it must never become one.
 
 **It only works with a strong canonical model to map _to_.** Without one you get fast, confident
 mappings into a target nobody agrees on, and the speed makes the mess bigger. The canonical model is
-the expensive prerequisite, and most organisations asking me about ETKL do not have one yet.
+the expensive prerequisite, and most organisations asking about ETKL do not have one yet.
 
 **Learn was the weakest leg.** Correction feedback genuinely improved proposals within a domain, but
 it needs volume to earn its machinery, and the pipeline-optimisation half never got past advisory
-suggestions. If I rebuilt ETKL I would keep Knowledge as it is and cut Learn back to one thing: a
+suggestions. A rebuilt ETKL would keep Knowledge as it is and cut Learn back to one thing: a
 reviewed library of corrected mappings per source archetype. That is where the gain came from.
 
 **It does not touch the hard part of a bad source.** ETKL reads structure and values. It cannot tell
-you a field is populated but was abandoned by the business three years ago, or that two codes mean
+that a field is populated but was abandoned by the business three years ago, or that two codes mean
 the same thing to one department and different things to another. That knowledge exists only in
 people, and the two-week figure still includes time with them.
 
@@ -374,4 +403,4 @@ people, and the two-week figure still includes time with them.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

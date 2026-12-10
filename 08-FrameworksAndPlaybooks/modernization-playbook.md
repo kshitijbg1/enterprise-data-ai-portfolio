@@ -3,21 +3,36 @@
 **Modernizations do not fail at the migration. They fail at reconciliation — the moment someone runs
 the old report and the new report side by side and the numbers do not match.**
 
-I have led **14+** modernizations off legacy enterprise data warehouses, data marts and custom ETL
-onto Databricks and Snowflake lakehouse platforms. I designed the target architectures, wrote the
-first version of the reconciliation harness myself before handing it to the team to productise, made
-the wave-sequencing calls, and had the conversations where a business owner learns the number they
+**Challenge** — Modernizations fail not at the migration but at reconciliation, when the old report
+and the new report are run side by side and the numbers disagree.
+
+**Industry problem** — Legacy warehouses, marts and custom ETL carry undocumented logic, and a
+cutover cannot proceed until the new platform is proven to produce the same answers as the old one.
+
+**Approach** — Choose a migration pattern per workload, sequence the work in waves, and prove
+parity with automated three-grain reconciliation against tolerances agreed before parallel run.
+
+**Standard pattern** — Modernization waves with a strangler-fig cutover and parallel-run
+reconciliation against a frozen legacy reference.
+
+**Outcome** — Across 14+ programs, new-client onboarding went from 10 weeks to 2 and analytics
+latency from 6 hours to 30 minutes across 30TB (career outcome).
+
+Led **14+** modernizations off legacy enterprise data warehouses, data marts and custom ETL
+onto Databricks and Snowflake lakehouse platforms. Designed the target architectures, wrote the
+first version of the reconciliation harness before handing it to the team to productise, made the
+wave-sequencing calls, and ran the conversations where a business owner learns the number they
 have reported for six years was wrong. The accelerators and reference designs that came out of it
-cut solution design and development cycle time **40%** and are a large part of why the portfolio I
-owned grew from **$14M to $25M+** in twelve months.
+cut solution design and development cycle time **40%** and are a large part of why the owned
+portfolio grew from **$14M to $25M+** in twelve months.
 
-The technical migration is the part that goes to plan. What decides the outcome is whether you can
-prove, line by line, that the new platform produces the same answer as the old one — and then
-explain the differences you cannot eliminate. Every modernization I have seen stall, stalled there,
-and I have been the one who had to explain why.
+The technical migration is the part that goes to plan. What decides the outcome is whether parity
+can be proven, line by line — that the new platform produces the same answer as the old one — and
+then whether the unavoidable differences can be explained. Every modernization that stalls, stalls
+there, and the architect is the one who has to explain why.
 
-So I weight this playbook accordingly. The phases, the migration-pattern decision and the wave plan
-get the space they need. Parallel run and reconciliation get more.
+So this playbook is weighted accordingly. The phases, the migration-pattern decision and the wave
+plan get the space they need. Parallel run and reconciliation get more.
 
 > **Provenance.** These are career outcomes across 14+ modernization programs. New-client data
 > onboarding went from **10 weeks to 2 weeks**. Analytics latency went from **6 hours to 30
@@ -56,20 +71,20 @@ flowchart TD
 | 7 Decommission            | 2–4 weeks after last cutover | Jobs retired, licences released, archive verified and restorable                                      |
 | 8 Optimize                | Continuous                   | Cost, latency and reliability targets met                                                             |
 
-Phase 0 is the one teams skip, and I have let it be skipped once. Without a measurement of the
+Phase 0 is the one teams skip, and skipping it once is a hard lesson. Without a measurement of the
 legacy platform's latency, cost, failure rate and report-level numbers taken _before_ anything
-changed, I had no credible way to claim the improvement I had actually delivered and no reference
-point for reconciliation. I now treat the signed baseline as a gate on Phase 1, not a Phase 0
+changed, there is no credible way to claim the improvement actually delivered and no reference
+point for reconciliation. Treat the signed baseline as a gate on Phase 1, not a Phase 0
 deliverable that can slip. See [`business-case-and-roi.md`](business-case-and-roi.md).
 
 ---
 
 ## The migration pattern decision
 
-Three patterns. Most programs need all three, chosen per workload, and I record the choice per
+Three patterns. Most programs need all three, chosen per workload, and the choice is recorded per
 workload in writing before the wave starts. Picking one pattern globally is the most expensive
-mistake available at this stage, and I have watched a "we will refactor everything" decision add two
-quarters to a program because a third of the estate had logic nobody could restate.
+mistake available at this stage: a "refactor everything" decision can add two quarters to a program
+because a third of the estate has logic nobody can restate.
 
 | Pattern      | What you do                                                                                                                                       | Cost   | Risk                                                         | Payback                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------ | ----------------------------------------- |
@@ -84,23 +99,23 @@ workload is low-value and retiring anyway, or when the logic is undocumented and
 restate the requirement. In that last case, rehost to buy time, then refactor from a running
 baseline.
 
-**Refactor** when the logic is correct and the implementation is the bottleneck, when you need
-reconciliation to be provable, or when cost and performance are the drivers. This is the right
+**Refactor** when the logic is correct and the implementation is the bottleneck, when
+reconciliation has to be provable, or when cost and performance are the drivers. This is the right
 answer for most of the estate. Most of the 6-hour-to-30-minute improvement came from refactoring
-decisions I made: replacing row-by-row procedural transforms with set-based Spark and Delta,
-removing intermediate staging layers I judged to be carrying no information, and partitioning on the
-actual query predicates from the legacy query log rather than on load date, which is what the legacy
-platform did and what everyone assumed was correct.
+decisions: replacing row-by-row procedural transforms with set-based Spark and Delta, removing
+intermediate staging layers that carried no information, and partitioning on the actual query
+predicates from the legacy query log rather than on load date, which is what the legacy platform did
+and what everyone assumed was correct.
 
 **Rebuild** when the output is known to be wrong, when the business definition has changed and the
 legacy code encodes the old one, when you are consolidating marts with conflicting definitions
 (there is no single legacy output to preserve), or when the capability does not exist in the legacy
 estate at all — streaming, FHIR-based interoperability, ML feature serving.
 
-**The rule I enforce hardest:** never rebuild and migrate in the same wave. I learned this the
-expensive way — a wave where a definition change was approved mid-refactor, after which no variance
-could be attributed to a cause and the parallel run turned into three weeks of argument. If a domain
-genuinely needs a rebuild, refactor it first so you can prove parity, cut over, and _then_ rebuild
+**The rule to enforce hardest:** never rebuild and migrate in the same wave. The expensive lesson —
+a wave where a definition change was approved mid-refactor, after which no variance could be
+attributed to a cause and the parallel run turned into three weeks of argument. If a domain
+genuinely needs a rebuild, refactor it first to prove parity, cut over, and _then_ rebuild
 from a stable baseline.
 
 ### Decision aid
@@ -114,9 +129,9 @@ from a stable baseline.
 | Several conflicting marts | Conflicting by definition  | Rebuild on a canonical model          |
 | Does not exist yet        | n/a                        | Build native                          |
 
-And I always ask the question nobody asks: **can this be retired instead?** In every modernization I
-have run, between 15% and 30% of legacy reports and jobs had no current consumer. Query logs and
-report usage telemetry will tell you. Retiring is the cheapest migration there is.
+And always ask the question nobody asks: **can this be retired instead?** In every modernization,
+between 15% and 30% of legacy reports and jobs have no current consumer. Query logs and report
+usage telemetry will tell you. Retiring is the cheapest migration there is.
 
 ---
 
@@ -130,8 +145,8 @@ pharmacy feeds, and a long tail of partner flat files.
 fixed-width, database), volume, refresh cadence, arrival window, transport, retention requirement,
 PHI classification, and the downstream consumers.
 
-**Then profile the data itself, not the documentation.** This is the check list I built up over
-fourteen programs, and I add to it after every one:
+**Then profile the data itself, not the documentation.** This check list was built up over
+fourteen programs, and grows after every one:
 
 | Profile check                                          | Why it matters                                                                            |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
@@ -146,15 +161,15 @@ fourteen programs, and I add to it after every one:
 | Volume trend over 24 months                            | Capacity sizing and whether growth is being absorbed                                      |
 | Row-count reconciliation against source control totals | Whether the legacy ingest was already losing rows                                         |
 
-That last one has paid for itself repeatedly. Twice I found the legacy platform was silently
+That last one has paid for itself repeatedly. Twice the legacy platform turned out to be silently
 dropping records — which meant the new platform's "wrong" numbers during reconciliation were the
-correct ones. The first time I found it during parallel run and had to explain it under cutover
-pressure. The second time I found it in profiling, in week three, with no pressure at all. That
-difference is why row-count reconciliation against source control totals is on my Phase 1 list and
-not my Phase 5 one.
+correct ones. The first time surfaced during parallel run and had to be explained under cutover
+pressure. The second time surfaced in profiling, in week three, with no pressure at all. That
+difference is why row-count reconciliation against source control totals belongs on the Phase 1 list
+and not the Phase 5 one.
 
-**Recover the legacy logic.** For refactor workloads you need the business rules out of the old
-code. The order I work in: read the code; extract the rules into a plain-language rule register;
+**Recover the legacy logic.** Refactor workloads need the business rules out of the old
+code. The working order: read the code; extract the rules into a plain-language rule register;
 have the domain owner confirm each rule; flag the rules nobody can explain. The rules nobody can
 explain are either dead code or the most important thing in the system. Both outcomes are worth
 knowing.
@@ -172,9 +187,9 @@ silver layers and canonicalize only at the gold layer?
 | **Canonicalize late** — silver stays source-shaped and conformed, gold is canonical per data product             | Sources are heterogeneous, domains move at different speeds, onboarding speed matters                                                            | Logic repeats across gold products unless you are disciplined about shared transforms |
 | **Hybrid** — canonical for the shared core (member, provider, claim, encounter), source-shaped for the long tail | Most real healthcare estates                                                                                                                     | Requires a clear rule for what belongs in the core                                    |
 
-I land on the hybrid most of the time, and it is the design decision in this document I have had to
-defend most often — usually to an enterprise architect who wants one canonical model and a steering
-committee that wants onboarding speed. I will defend it. The shared core entities — member,
+The hybrid wins most of the time, and it is the design decision in this document that most often
+needs defending — usually to an enterprise architect who wants one canonical model and a steering
+committee that wants onboarding speed. It is worth defending. The shared core entities — member,
 provider, claim, encounter, and the terminology dimensions — are where conflicting definitions do
 real damage, so canonicalize those and govern them hard. The long tail of partner feeds and
 domain-specific extracts does not justify the mapping cost, and forcing it is what makes onboarding
@@ -203,14 +218,17 @@ Design decisions to close here, in writing:
 
 ## Wave planning
 
-I sequence by domain, and within that by risk. These are my calls to make and I make them in the
+Sequencing is by domain, and within that by risk. These calls get made in the
 design phase, in writing, with the domain owners in the room — not because consensus is required but
 because a wave order nobody has agreed to gets renegotiated in week six.
+
+> **Pattern — modernization waves:** the estate moves in sequenced, bounded waves rather than a
+> big-bang cutover, each wave small enough to build, reconcile and cut over before the next begins.
 
 The first wave's job is not value. It is to prove the whole path works end to end.
 
 **Wave 0 — thin slice.** One source, one transform chain, one consumer, through every layer of the
-new platform including governance, CI/CD, monitoring and reconciliation tooling. I pick something
+new platform including governance, CI/CD, monitoring and reconciliation tooling. Pick something
 with a real business consumer but low blast radius. Wave 0 exists to find the integration problems
 while they are cheap, and it has never failed to find several.
 
@@ -223,19 +241,18 @@ while they are cheap, and it has never failed to find several.
 | **Dependency**     | Few upstream dependencies, self-contained             | Depends on core dimensions not yet migrated                                              |
 | **Readiness**      | Logic documented, owner engaged, data profiled clean  | Undocumented logic, absent owner, dirty data                                             |
 
-The order I use in payer estates, and have defended to more than one steering committee that wanted
+The order that holds up in payer estates, defended to more than one steering committee that wanted
 the visible workload first: **core dimensions first** (member, provider, terminology), then **claims
 and encounters**, then **enrollment and eligibility**, then **clinical and quality measures**, then
 **finance and actuarial**, with **regulatory submission workloads last**. Regulatory goes last not
-because it is unimportant but because its reconciliation tolerance is effectively zero, and I want
-every lesson from the earlier waves before I touch it. The one time I agreed to move a
-quality-measure wave earlier for political reasons, it cost more in reconciliation effort than the
-goodwill was worth.
+because it is unimportant but because its reconciliation tolerance is effectively zero, and every
+lesson from the earlier waves should land before it is touched. Moving a quality-measure wave
+earlier for political reasons, once, cost more in reconciliation effort than the goodwill was worth.
 
-I keep waves to 6–12 weeks of build. Longer waves accumulate unmerged change and the parallel run
+Keep waves to 6–12 weeks of build. Longer waves accumulate unmerged change and the parallel run
 becomes unmanageable. At most two waves in build concurrently, and never two waves in parallel run
-on overlapping data — you will not be able to attribute a variance, and an unattributable variance
-stops a cutover.
+on overlapping data — a variance cannot be attributed, and an unattributable variance stops a
+cutover.
 
 ```mermaid
 gantt
@@ -267,6 +284,7 @@ Read the overlap, because it is the point of the chart: a wave is in parallel ru
 wave is in build, both platforms are billing for the whole of that overlap, and decommissioning runs
 as its own funded track rather than as whatever is left at the end.
 
+<!--
 > 🖼 **Figure 1 — A modernization moving through waves.** _(image to generate)_
 >
 > - **Type:** animation (GIF/MP4), 6 beats, ~18 seconds, looping
@@ -288,32 +306,37 @@ as its own funded track rather than as whatever is left at the end.
 >   logos.
 > - **File:** `images/modernization-waves.gif`
 > - **Size:** 1600×900
+-->
 
 ---
 
 ## Parallel run and reconciliation
 
-**This is where modernizations fail.** It is the section I would keep if I had to delete the rest,
-and it is where I spend my own time on a program.
+**This is where modernizations fail.** It is the section to keep if the rest were deleted, and the
+place where an architect's own time goes on a program.
 
-The principle I hold to: for every workload refactored, the new platform must produce the same
+The governing principle: for every workload refactored, the new platform must produce the same
 answer as the old one, and every difference must be explained and accepted by a named business owner
-before cutover. Not "mostly matched." Explained. I wrote the first version of the three-grain
-reconciliation harness myself, on a program where spreadsheet reconciliation had already collapsed
-in week three, and then handed it to the team to productise and reuse. It is now the first thing I
-build on a modernization, in Phase 3, alongside the foundation.
+before cutover. Not "mostly matched." Explained. The first version of the three-grain
+reconciliation harness was written by hand, on a program where spreadsheet reconciliation had
+already collapsed in week three, then handed to the team to productise and reuse. It is now the
+first thing built on a modernization, in Phase 3, alongside the foundation.
+
+> **Pattern — parallel-run reconciliation:** old and new platforms run on identical inputs through
+> parallel run, and no consumer cuts over until every variance is reconciled within an agreed
+> tolerance against the frozen legacy reference.
 
 ### Set it up properly
 
-Three set-up decisions, each of which I got wrong once:
+Three set-up decisions, each a lesson learned the hard way:
 
 1. **Freeze the legacy as the reference.** No logic changes to the legacy platform during parallel
    run. If the business needs a change, apply it to both, in the same window, documented. Unmanaged
    legacy drift is the fastest way to make reconciliation unanswerable.
 2. **Run both on the same inputs.** Same source files, same cut-off timestamps, same as-of date. If
-   the legacy ingests at 02:00 and the new platform at 02:30 and a late file lands at 02:15, you
-   will spend a week chasing a variance that is not a defect.
-3. **Decide the comparison grain before you start.** My first serious reconciliation compared
+   the legacy ingests at 02:00 and the new platform at 02:30 and a late file lands at 02:15, a week
+   goes to chasing a variance that is not a defect.
+3. **Decide the comparison grain before you start.** A first serious reconciliation that compared
    report-level totals only, signed off clean, and then a month-end close surfaced two offsetting
    errors that cancelled at the total. Compare at three grains, every cycle.
 
@@ -326,9 +349,9 @@ Three set-up decisions, each of which I got wrong once:
 | **Report**    | The actual output a consumer sees, run from both platforms                                     | Semantic-layer and presentation-layer differences, rounding, formatting      |
 
 Row-level alone misses semantic drift. Report-level alone hides offsetting errors that cancel at the
-total. All three, every cycle — that is not belt-and-braces, it is the minimum that has held up for
-me.
+total. All three, every cycle — that is not belt-and-braces, it is the minimum that holds up.
 
+<!--
 > 🖼 **Figure 2 — The reconciliation dashboard.** _(image to generate)_
 >
 > - **Type:** dashboard mock
@@ -349,12 +372,13 @@ me.
 >   client or system names.
 > - **File:** `images/reconciliation-dashboard-mock.png`
 > - **Size:** 1600×900
+-->
 
 ### Tolerance
 
-I set tolerance per workload, in writing, with the named business owner, before parallel run starts.
-Retrofitting tolerance to the variance you happen to get is how credibility dies, and it is a thing
-I have been asked to do under cutover pressure and refused.
+Set tolerance per workload, in writing, with the named business owner, before parallel run starts.
+Retrofitting tolerance to the variance you happen to get is how credibility dies — a request that
+arrives under cutover pressure and has to be refused.
 
 | Workload class                            | Typical tolerance                                                                  |
 | ----------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -366,8 +390,8 @@ I have been asked to do under cutover pressure and refused.
 
 ### Variance triage
 
-Every variance goes into a register and gets classified. Nothing gets waved through — including by
-me, under date pressure, which is the only situation in which the rule matters.
+Every variance goes into a register and gets classified. Nothing gets waved through — not even under
+date pressure, which is the only situation in which the rule matters.
 
 | Class                 | Meaning                                                                               | Action                                                                                                    |
 | --------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -379,23 +403,24 @@ me, under date pressure, which is the only situation in which the rule matters.
 | **Non-deterministic** | Legacy used an unordered operation, a `ROWNUM`, or a tie-break that was never defined | Define the deterministic rule, get it approved, document the change                                       |
 
 Run reconciliation **automatically, every cycle, with a dashboard the business can see.** Manual
-reconciliation in spreadsheets does not survive week three; I have watched it fail at exactly that
+reconciliation in spreadsheets does not survive week three; it fails at exactly that
 point. Build the harness in Phase 3, alongside the foundation. Treating it as a Phase 5 activity is
-the most common sequencing error in this playbook and the one I correct most often on other people's
-plans.
+the most common sequencing error in this playbook and the one most often needing correction on other
+people's plans.
 
 ### Exit criteria for parallel run
 
-- N consecutive clean cycles within tolerance. I use **three** for operational workloads and **a
-  full reporting period plus a month-end close** for financial and regulatory ones. I started with
-  one clean cycle and raised it after a cycle that passed cleanly and the next one did not.
+- N consecutive clean cycles within tolerance. **Three** for operational workloads and **a
+  full reporting period plus a month-end close** for financial and regulatory ones. The threshold
+  started at one clean cycle and was raised after a cycle that passed cleanly and the next one did
+  not.
 - Variance register fully triaged, with zero open items in the defect classes.
 - Named business owner sign-off per data product, recorded.
 - Consumers notified of every accepted difference, with the reason, before cutover.
 
 The hardest conversation in any modernization is the legacy-defect one: telling a business owner
-that the number they have reported for six years was wrong. I have had that conversation several
-times and I no longer delegate it. Have it early, have it with evidence, and have it before cutover.
+that the number they have reported for six years was wrong. It is a conversation the architect
+should not delegate. Have it early, have it with evidence, and have it before cutover.
 Discovering it after cutover turns a platform win into a credibility loss, and the credibility is
 harder to get back than the platform was to build.
 
@@ -405,10 +430,14 @@ harder to get back than the platform was to build.
 
 ### Cutover
 
-I cut over by consumer, not all at once, in this order: internal analysts, then operational
-reporting, then external and regulatory consumers. The sequence buys you a forgiving audience first.
+Cut over by consumer, not all at once, in this order: internal analysts, then operational
+reporting, then external and regulatory consumers. The sequence buys a forgiving audience first.
 
-This is the checklist I personally sign off before a cutover proceeds:
+> **Pattern — strangler-fig:** consumers are redirected to the new platform one at a time while the
+> legacy stays read-only behind them, so the old estate is strangled gradually rather than replaced
+> in a single risky switch.
+
+The checklist to sign off before a cutover proceeds:
 
 - [ ] Parallel run exit criteria met and signed
 - [ ] Consumers inventoried from query logs and report telemetry — not from the documented list,
@@ -428,9 +457,9 @@ after cutover. The variance you did not catch shows up at month-end close.
 ### Decommissioning
 
 Decommissioning is where the savings are, and it is the phase that gets dropped when the team moves
-to the next wave. I have had this slip, and the consequence was concrete: two platforms running and
-a business case whose hard savings had not arrived, defended in a quarterly review. If you do not
-decommission, you have bought a second platform, not a replacement. I now fund it as a named phase
+to the next wave. When it slips, the consequence is concrete: two platforms running and
+a business case whose hard savings have not arrived, defended in a quarterly review. Without
+decommissioning, the result is a second platform, not a replacement. Fund it as a named phase
 with an owner and a date, and track the released spend against the business case line by line.
 
 | Step                   | Detail                                                                                                                                      |
@@ -444,17 +473,16 @@ with an owner and a date, and track the released spend against the business case
 
 The **30% infrastructure cost reduction while absorbing 3x data volume growth** came from
 decommissioning and storage re-tiering as much as from the new platform's efficiency. That is the
-most useful thing I know about modernization economics: the savings are in the shutdown, not the
-build.
+most useful fact about modernization economics: the savings are in the shutdown, not the build.
 
 ---
 
 ## The legacy flat-file and SFTP problem
 
-Every healthcare modernization I have run has hit this. Partners, clients and internal legacy
+Every healthcare modernization hits this. Partners, clients and internal legacy
 systems send delimited or fixed-width files over SFTP, on schedules that are approximate, with
-formats that change without notice. I spent a long time trying to modernize it away before accepting
-that the partners will not change. So I contain it instead.
+formats that change without notice. Trying to modernize it away is a long detour before the obvious
+conclusion: the partners will not change. Contain it instead.
 
 The problems, specifically: arrival is unreliable (late, early, twice, or not at all, and zero-byte
 files look like success); format drifts silently (a column added, a delimiter changed, an encoding
@@ -474,12 +502,12 @@ flowchart LR
   B --> S[Silver<br/>conformed]
 ```
 
-The controls I put in every time, several of which exist because of a specific production incident:
+The controls that go in every time, several of which exist because of a specific production incident:
 
 - **Land raw and immutable, partitioned by receipt timestamp and a file identity.** Never overwrite.
   You will need to reproduce what arrived, not what you parsed.
 - **Idempotent ingestion keyed on file hash plus business key.** A re-sent file must not
-  double-count. I wrote the arrival-contract and idempotency checks for this myself on the first
+  double-count. The arrival-contract and idempotency checks were written by hand on the first
   program that needed them, and this single control prevents the most common production incident in
   file-based ingestion.
 - **Quarantine before load.** Validate filename pattern, non-zero size, encoding, column count,
@@ -502,8 +530,8 @@ excellent regardless.
 
 ## Rollback plan
 
-I write the rollback before the cutover and I test it. A rollback plan that has not been executed in
-a lower environment is a document, not a plan, and I have been handed plenty of documents.
+Write the rollback before the cutover and test it. A rollback plan that has not been executed in
+a lower environment is a document, not a plan, and documents are plentiful.
 
 | Scenario                                          | Trigger                                         | Rollback action                                                                      | Max time to recover |
 | ------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------- |
@@ -513,10 +541,10 @@ a lower environment is a document, not a plan, and I have been handed plenty of 
 | Source file corrupted and loaded                  | Quality rule breach                             | Quarantine the file, roll back the affected partitions via Delta time travel, reload | 2 hours             |
 | Entitlement misconfiguration exposes data         | Access review or alert                          | Revoke at the group level, audit access logs, report per HIPAA obligations           | Immediate           |
 
-What makes rollback actually possible, and the decision I would not reverse: **keep the legacy
+What makes rollback actually possible, and the decision not worth reversing: **keep the legacy
 running read-only, with its jobs disabled but restorable, for one full reporting period after
 cutover.** That is the whole strategy in one line. Decommissioning early to claim the saving a
-quarter sooner is a false economy, and I have declined to do it when asked. Alongside it: immutable
+quarter sooner is a false economy, and a request to do it should be declined. Alongside it: immutable
 raw and versioned tables, so Delta time travel makes partition-level rollback routine; watermarks
 rather than wall-clock scheduling, so resuming the legacy picks up cleanly; and a named
 decision-maker with a written trigger threshold, because under pressure the argument is about
@@ -526,9 +554,9 @@ whether to roll back, not how.
 
 ## Risk register
 
-This is the register I carry into a modernization, pre-populated, rather than building one from a
-blank page in week one. Every entry is a thing that has happened on a program I ran or reviewed, and
-the owner column is the one most teams leave empty.
+This register goes into a modernization pre-populated, rather than built from a blank page in week
+one. Every entry is a thing that has happened on a program run or reviewed, and the owner column is
+the one most teams leave empty.
 
 | #   | Risk                                                         | Likelihood | Impact | Mitigation                                                                                                                            | Owner                 |
 | --- | ------------------------------------------------------------ | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
@@ -573,4 +601,4 @@ the owner column is the one most teams leave empty.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

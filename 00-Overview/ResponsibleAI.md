@@ -15,14 +15,14 @@ The result, in practice: enterprise AI approvals moved from roughly **12 weeks t
 > reference implementation on synthetic data and public standards, with no client systems,
 > proprietary code, or PHI. See [`../docs/data-provenance.md`](../docs/data-provenance.md).
 
-This framework is mine end to end. I designed the gate model and the risk-tiering rubric, wrote the
-first version of the evaluation gates myself before handing them to the platform team, and chaired
-the review board that approved every use case through it across three payer and provider
-organisations. I report the portfolio's risk posture to the executive committee quarterly, which is
-what keeps the standard enforced rather than merely published.
+This framework is independent end to end. Designed the gate model and the risk-tiering rubric, wrote
+the first version of the evaluation gates before handing them to the platform team, and chaired the
+review board that approved every use case through it across three payer and provider organisations.
+The portfolio's risk posture is reported to the executive committee quarterly, which is what keeps
+the standard enforced rather than merely published.
 
 <p align="center">
-  <img src="RAIF.png" alt="The Problem I work on" width="900">
+  <img src="RAIF.png" alt="Responsible AI governance framework" width="900">
 </p>
 
 ## How it works
@@ -48,4 +48,4 @@ one implementation produces evidence for several audits at once.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../README.md). Built on synthetic data and public standards.
-My own perspectives and independent work, not those of any employer or client._
+Independent perspectives and work, not those of any employer or client._

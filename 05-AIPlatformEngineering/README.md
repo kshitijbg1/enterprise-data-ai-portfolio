@@ -4,30 +4,30 @@
 the pipeline that ships it, the runtime that serves it, the telemetry that tells you it is still
 working, and the gates that keep it inside policy.**
 
-I own the architecture and the delivery for the platform this folder describes. I set the reference
+Owned the architecture and the delivery for the platform this folder describes. Set the reference
 design, chaired the design reviews that approved every capability onto it, and directed platform
 delivery on Kubernetes with Terraform-managed infrastructure as code and ModelOps/LLMOps pipelines
 with CI/CD automation, drift monitoring and automated evaluation. The platform team sits inside the
-40-person organisation I run through four leads across three geographies, serving three payer and
-provider accounts. On the data side I own the engineering quality standards and the environment
-handoff criteria that pipelines have to clear before they are allowed into production.
+40-person organisation run through four leads across three geographies, serving three payer and
+provider accounts. On the data side, ownership covers the engineering quality standards and the
+environment handoff criteria that pipelines have to clear before they are allowed into production.
 
-I have watched the half-platform failure from the inside, and it follows a script. The pilot is
+The half-platform failure, seen from the inside, follows a script. The pilot is
 impressive, so the organization funds ten more. Each team builds its own retrieval layer, its own
 prompt store, its own evaluation script, its own way of getting a secret into a container. Six
 months later there are ten half-platforms, no shared telemetry, and nobody can answer a simple
-question: is use case four better or worse than it was last Tuesday? That question is what made me
+question: is use case four better or worse than it was last Tuesday? That question is the reason to
 stop funding pilots and build a platform.
 
-So I decided to run the platform as a product with internal customers, not as a service that
-application teams file tickets against. The ticket model had made my team the bottleneck on every
+The platform runs as a product with internal customers, not as a service that
+application teams file tickets against. The ticket model had made the platform team the bottleneck on every
 use case, and it gave application teams no reason to stay on the governed path. A product model
 gives them a paved road: a way to register a model, version a prompt, wire a retrieval index, run an
 evaluation suite, deploy behind a gateway, and see their own latency, cost and quality numbers.
-Teams that need to leave the paved road may, but they own the consequences. The rule I hold the
-platform team to is that the governed path has to be the fastest path. If it is not, governance is a
-tax and engineers will route around it, and then I lose the telemetry that makes governance possible
-at all.
+Teams that need to leave the paved road may, but they own the consequences. The rule the
+platform team is held to is that the governed path has to be the fastest path. If it is not, governance is a
+tax and engineers will route around it, and the telemetry that makes governance possible
+at all is lost.
 
 The result, in practice: enterprise AI assistants scaled to **6,000 active users** and **35K
 conversations per month** at **25% ticket deflection**, holding a **98% quality SLA** across
@@ -36,7 +36,7 @@ management**, data quality from **68% to 91%**, and analytics latency from **6 h
 minutes**. Agentic coding tools went org-wide to **1,200 engineers** inside a secure SDLC, lifting
 engineering throughput **45%** and cutting defect escape rate **30%**.
 
-> **Provenance.** These are career outcomes from platform and delivery work I led. Everything
+> **Provenance.** These are career outcomes from platform and delivery work. Everything
 > runnable or illustrative in this folder is independent reference material built on synthetic data
 > and public standards, with no client systems, proprietary code, or PHI.
 
@@ -52,8 +52,8 @@ engineering throughput **45%** and cutting defect escape rate **30%**.
 
 ## The four planes
 
-I design AI platforms as four planes with clear boundaries. I arrived at this split the hard way: my
-first version put policy enforcement inside the runtime, so every governance change needed a serving
+AI platforms are best designed as four planes with clear boundaries. This split came the hard way: an
+early version put policy enforcement inside the runtime, so every governance change needed a serving
 deploy and a change window. Mixing the planes is the most common cause of a platform that cannot be
 changed safely.
 
@@ -101,9 +101,10 @@ flowchart TB
 
 Read the arrows, not the boxes. The loop that matters is runtime to observability to evaluation back
 to the control plane. A platform without that loop closed is not a platform. It is a deployment
-script with good intentions. Closing that loop is the thing I check first when I review someone
-else's AI platform, and it is the thing that is most often missing.
+script with good intentions. Closing that loop is the first thing to check when reviewing another
+AI platform, and it is the thing that is most often missing.
 
+<!--
 > 🖼 **Figure 1 — The four-plane AI platform.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -126,15 +127,16 @@ else's AI platform, and it is the thing that is most often missing.
 >   vendor logos.
 > - **File:** `images/four-plane-ai-platform.png`
 > - **Size:** 1600×900
+-->
 
 When an image in this folder is ready, it replaces its whole spec block with
 `<p align="center"><img src="images/four-plane-ai-platform.png" alt="The four planes of an AI platform" width="900"></p>`.
 
 ## What the platform offers as a product
 
-These are the capabilities I hold my platform team accountable for, and the list I use when I review
+These are the capabilities a platform team is accountable for, and the list to use when reviewing
 another organisation's platform. If an application team has to build any of them itself, the
-platform has a gap and the gap is mine, not theirs.
+platform has a gap, and the gap belongs to the platform, not the team.
 
 - **Registered artifacts.** One place to register a model, a prompt version, a retrieval index
   version, and the config that binds them. Everything deployed is addressable by a version.
@@ -154,24 +156,24 @@ platform has a gap and the gap is mine, not theirs.
 - **Cost attribution.** Every request tagged to a use case. This is where the platform hands off to
   [AI FinOps](../06-AIFinOps/README.md).
 
-## What I would do differently
+## Lessons learned
 
 Three honest lessons.
 
-**I sequenced the evaluation plane wrong.** We had a working assistant in production before we had a
-golden set with real clinical review behind it, because I chose to fund a second use case ahead of
+**The evaluation plane was sequenced wrong.** A working assistant reached production before a
+golden set with real clinical review stood behind it, because a second use case was funded ahead of
 the eval harness. Catching up cost more than building it early would have, and it cost clinical SME
-time I had not budgeted. Build the evaluation plane before the second use case, not after the fifth.
+time that had not been budgeted. Build the evaluation plane before the second use case, not after the fifth.
 
 **Do not let the paved road get slower than the dirt road.** The moment the governed path added two
-weeks, teams routed around it and I lost the telemetry that makes governance possible at all. That
-is why I insisted the gates be automated rather than scheduled as reviews — a review is advice, a
+weeks, teams routed around it and the telemetry that makes governance possible at all was lost. That
+is why the gates had to be automated rather than scheduled as reviews — a review is advice, a
 failing build is a decision.
 
-**Treat prompts and retrieval configs as production code from day one.** I changed my mind about
-this after a quality drop with no corresponding deploy to point at. The change was a prompt someone
+**Treat prompts and retrieval configs as production code from day one.** This conviction came after a
+quality drop with no corresponding deploy to point at. The change was a prompt someone
 had edited in a console, and finding it took a week. A prompt edited outside version control is an
-unversioned production change, and I now treat it as an incident.
+unversioned production change, and now it is treated as an incident.
 
 ## Where this connects
 
@@ -183,4 +185,4 @@ unversioned production change, and I now treat it as an incident.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

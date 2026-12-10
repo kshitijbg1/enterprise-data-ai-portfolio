@@ -1,19 +1,19 @@
 # Enterprise Cloud, Data & AI — Healthcare
 
-**I modernize cloud and data platforms, and I make AI safe to run in production in regulated
+**Modernizing cloud and data platforms, and making AI safe to run in production in regulated
 healthcare, with provable ROI.**
 
-![Domain](https://img.shields.io/badge/domain-healthcare%20payer%20%7C%20provider%20%7C%20life%20sciences-blue)
+![Domain](https://img.shields.io/badge/domain-healthcare%20payer%20%7C%20provider%20%7C%20senior%20care-blue)
 ![Clouds](https://img.shields.io/badge/clouds-Azure%20%7C%20AWS%20%7C%20GCP-blue)
-![Platforms](https://img.shields.io/badge/platforms-Databricks%20%7C%20Snowflake-blue)
+![Platforms](https://img.shields.io/badge/platforms-Databricks%20%7C%20Snowflake%20%7C%20Fabric-blue)
 ![Governance](https://img.shields.io/badge/governance-NIST%20AI%20RMF%20%7C%20ISO%2042001%20%7C%20HTI--1-brightgreen)
 ![Compliance](https://img.shields.io/badge/compliance-HIPAA%20%7C%20HITECH-brightgreen)
 ![Data](https://img.shields.io/badge/data-synthetic%20only-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20CC--BY-lightgrey)
 
-I am an enterprise Cloud, Data & AI leader with 20+ years across healthcare payer, provider, and
-life sciences organizations. I own architecture strategy and governance for large-scale multi-cloud
-data and AI programs, and I run the engineering organization that delivers them.
+Enterprise Cloud, Data & AI leader with 20+ years across healthcare payer, provider, and senior care
+organizations. Owns architecture strategy and governance for large-scale multi-cloud data and AI
+programs, and runs the engineering organization that delivers them.
 
 This repository is the public version of that work: the reference architectures, governance
 frameworks, playbooks, and engineering practices behind it. Not a code dump — a body of evidence for
@@ -25,7 +25,7 @@ its cost.
 
 ---
 
-## The problem I work on
+## The problem this work addresses
 
 Organizations rarely lack cloud, data, or AI technology. The hard part is making the three work
 together.
@@ -77,7 +77,7 @@ see [data and provenance](docs/data-provenance.md).
 | In risk, compliance, or clinical governance | [Responsible AI](01-ResponsibleAI/), then the [control-to-regulation crosswalk](01-ResponsibleAI/)           |
 | A platform or ML engineering leader         | [AI platform engineering](05-AIPlatformEngineering/), then [AI FinOps](06-AIFinOps/)                         |
 | Evaluating healthcare AI use cases          | [GenAI use cases](02-GenAIUseCases/)                                                                         |
-| Just curious what I think                   | [Thought leadership](09-ThoughtLeadership/)                                                                  |
+| Just curious what these essays argue        | [Thought leadership](09-ThoughtLeadership/)                                                                  |
 
 ## Data & provenance
 
@@ -92,10 +92,10 @@ Full statement: [`docs/data-provenance.md`](docs/data-provenance.md).
 
 ## About
 
-I engage with industry forums including **AHIP**, the **Databricks Data + AI Summit**, and
-**Snowflake Summit**, and work with healthcare technology leaders on cloud and data modernization,
-enterprise architecture, responsible AI adoption, and production-scale AI. Currently writing _AI
-Governance in Healthcare: Patterns That Protect_.
+Engagement with industry forums includes **AHIP**, the **Databricks Data + AI Summit**, and
+**Snowflake Summit**, alongside work with healthcare technology leaders on cloud and data
+modernization, enterprise architecture, responsible AI adoption, and production-scale AI. Currently
+writing _AI Governance in Healthcare: Patterns That Protect_.
 
 - 💼 **LinkedIn:** [linkedin.com/in/kshitijgajjar](https://www.linkedin.com/in/kshitijgajjar/)
 - ✍️ **Writing:** [`09-ThoughtLeadership/`](09-ThoughtLeadership/)
@@ -107,5 +107,4 @@ diagrams — is © Kshitij Gajjar; reuse with attribution is welcome.
 
 ---
 
-_This repository reflects my own perspectives and independent work, not those of any employer or
-client._
+_This repository reflects independent perspectives and work, not those of any employer or client._

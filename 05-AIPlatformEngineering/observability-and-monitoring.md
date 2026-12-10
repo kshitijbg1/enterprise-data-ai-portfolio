@@ -4,27 +4,45 @@
 normal latency with a healthy dashboard. Nothing in your conventional monitoring stack will tell
 you.**
 
+**Challenge** — An AI system fails silently, returning a fluent, confident, well-cited, wrong answer
+at normal latency with a healthy dashboard, so conventional infrastructure monitoring never catches
+it.
+
+**Industry problem** — Classical monitoring assumes failure is visible, so an AI system can be
+healthy on every infrastructure metric and badly wrong in its output, with the first signal being a
+user complaint — in healthcare, often a clinician who already acted on the answer.
+
+**Approach** — Monitor across four layers — infrastructure, data, model and outcome —
+continuously scoring sampled production traffic and treating quality as a published service level
+with an error budget.
+
+**Standard pattern** — Four-layer AI monitoring with a groundedness/quality SLA, error budgets and
+drift monitoring on sampled traffic.
+
+**Outcome** — A 98% quality SLA held across production models serving 6,000 active users and 35K
+conversations per month at 25% ticket deflection (career outcome).
+
 This is the core problem. Classical monitoring is built on the assumption that failure is visible:
 an error code, a timeout, a saturated queue. An AI system can be fully healthy by every
 infrastructure metric and badly wrong in its actual output. If you only watch infrastructure, your
 first signal is a user complaint, and in a healthcare workflow that user may be a clinician who has
 already acted on the answer.
 
-I set the 98% quality SLA on this platform, published it, and then had to defend it every quarter to
+The 98% quality SLA on this platform was set, published, and then defended every quarter to
 an executive committee and a client governance board. That is why the definition in this file is as
-precise as it is: a loose quality number does not survive its second review. I wrote the first
-version of the sampling and scoring harness myself, then handed it to the platform team to run as a
-default service so no application team has to instrument quality on its own. Most of the silent
-failure modes listed further down caught me before I learned to detect them.
+precise as it is: a loose quality number does not survive its second review. The first
+version of the sampling and scoring harness was written in role, then handed to the platform team to
+run as a default service so no application team has to instrument quality on its own. Most of the
+silent failure modes listed further down bit first and were detectable only afterward.
 
-So I monitor AI systems in four layers, and the top two are the ones most teams skip. Every request
+So AI systems get monitored in four layers, and the top two are the ones most teams skip. Every request
 through the gateway emits a structured trace, a sample of production traffic is continuously scored,
 and quality is a published service level with an error budget, not a quarterly review slide.
 
 The result, in practice: a **98% quality SLA** held across production models serving **6,000 active
 users** and **35K conversations per month**, at **25% ticket deflection**.
 
-> **Provenance.** These are career outcomes from platform and delivery work I led. The metric
+> **Provenance.** These are career outcomes from platform and delivery work. The metric
 > definitions and thresholds below are written generically as reference material, not client
 > configuration.
 
@@ -43,9 +61,12 @@ flowchart TB
 ```
 
 Layer 1 tells you the service is up. Layer 4 tells you it is useful. The gap between those two
-statements is where AI systems quietly fail, and layers 2 and 3 are how you close it. I built layer
-1 first, like everyone does, and spent the following year building the other three in response to
+statements is where AI systems quietly fail, and layers 2 and 3 are how you close it. Layer 1 came
+first, as it does everywhere, and the other three took the following year, built in response to
 incidents that layer 1 never registered.
+
+> **Pattern — Four-layer AI monitoring:** Infrastructure, data, model and outcome are watched as
+> separate layers, because a system can be perfect on the first and failing on the last.
 
 ### Layer 1 — Infrastructure
 
@@ -55,14 +76,14 @@ specific to AI serving:
 
 - **Queue wait time matters more than utilisation.** Inference traffic is bursty. High GPU
   utilisation with a growing queue means users are waiting even though the dashboard looks
-  efficient. This is also the signal I moved the autoscaler onto, for the same reason — see
+  efficient. This is also the signal the autoscaler was moved onto, for the same reason — see
   [platform on Kubernetes](platform-on-kubernetes.md).
 - **Watch time-to-first-token separately from total latency.** For a streaming assistant,
   time-to-first-token is what users experience as speed. Total latency is what you pay for.
 
 ### Layer 2 — Data
 
-The layer I forgot, and the layer that produced the most incidents on my platform. A RAG system's
+The forgotten layer, and the one that produced the most incidents on this platform. A RAG system's
 answer quality is bounded by its corpus. If the corpus is stale, incomplete, or silently changed,
 quality drops with no model change to blame, and every investigation starts in the wrong place.
 
@@ -81,7 +102,7 @@ quality drops with no model change to blame, and every investigation starts in t
 
 What the system actually produced, scored continuously on a sample.
 
-**Groundedness** is the metric I would keep if I could only keep one. For every assertion in the
+**Groundedness** is the metric to keep if only one could be kept. For every assertion in the
 output, is there a retrieved span that supports it? Scored by an LLM judge against a rubric,
 calibrated on a human-labelled set. The derived metric is **unsupported claim rate** — the share of
 responses containing at least one assertion with no retrieval support. In a clinical or benefits
@@ -108,12 +129,15 @@ responses.
 | Concept drift          | The right answer changed         | Accuracy falls on queries the system used to get right; SME disagreement rises   | Update the corpus and the golden set. Common in healthcare: a benefit year rolls over, a CMS rule changes, a code set updates |
 | Retrieval-corpus drift | The grounding source changed     | Groundedness falls, retrieved-document mix shifts, answers change with no deploy | Diff the corpus. Most common and most invisible                                                                               |
 
-Retrieval-corpus drift is the one that bit me. A content team updated a policy document, nobody told
-the platform team, and answers changed overnight with no deploy to correlate against. We spent days
-looking at the model and the prompt because those were the only two things we had versioned. The
-control I put in afterwards: version the corpus, diff it on every refresh, and re-run the golden set
-when the diff crosses a threshold. A corpus change is a production change, and I now insist it is
-governed like one — including a named content owner on every index.
+Retrieval-corpus drift is the one that bit hardest. A content team updated a policy document, nobody told
+the platform team, and answers changed overnight with no deploy to correlate against. Days went into
+looking at the model and the prompt because those were the only two things versioned. The
+control added afterwards: version the corpus, diff it on every refresh, and re-run the golden set
+when the diff crosses a threshold. A corpus change is a production change, now governed like one —
+including a named content owner on every index.
+
+> **Pattern — Drift monitoring:** Input, concept and retrieval-corpus drift are tracked separately,
+> each with its own detector and response, because a single "drift" signal hides which one moved.
 
 Also real and worth naming: **provider-side model drift.** A hosted model updated behind a stable
 alias changes your system with no action on your side. Pin exact model IDs and run the eval suite
@@ -133,7 +157,7 @@ Whether the capability is doing its job.
   resolution without escalation, no repeated rephrasing, no abandonment mid-session.
 - **Deflection** — for an assistant, the share of interactions that did not become a support ticket.
   This was 25% for the assistant platform, and it is the number the business funded. It is also the
-  number I was asked about first in every executive review, ahead of groundedness.
+  number asked about first in every executive review, ahead of groundedness.
 - **Escalation and human-review rate** — for clinician-in-the-loop flows, how often the AI
   recommendation was overridden. A rising override rate is the clearest quality signal available and
   it comes free from the workflow.
@@ -153,25 +177,29 @@ Feedback is the cheapest quality signal available and almost everyone wastes it.
   case.
 - **Mine implicit signals, which are far higher volume.** Rephrasing the same question, abandoning
   mid-response, copying the answer out, clicking a citation, escalating to a human. Rephrase rate is
-  the best cheap proxy for failure I have found.
+  the best cheap proxy for failure available.
 - **Feed every confirmed bad case into the golden set.** This is the loop that compounds. A platform
   where production failures become permanent regression tests gets better every month; one where
   they become tickets does not.
 
-Honest limitation, and one I had to correct in my own reporting: thumbs-down data is noisy and
-self-selecting. I quoted a thumbs-up ratio once as a quality number and withdrew it, because a few
+Honest limitation, corrected in reporting here: thumbs-down data is noisy and
+self-selecting. A thumbs-up ratio quoted once as a quality number was withdrawn, because a few
 percent of users responding measures nothing. Feedback tells you _where to look_. Measured quality
 has to come from scored samples.
 
 ## The 98% quality SLA — what it measured and how it held
 
-I set this SLA and I had to defend it, so I am specific about it. "98% quality" is meaningless
+This SLA was set and defended, so precision matters. "98% quality" is meaningless
 without a definition, and loose SLA claims are how AI programmes lose credibility — usually at the
 second governance review, when somebody asks what the number counts.
 
+> **Pattern — Groundedness/quality SLA:** Quality is a published service level with a conjunctive
+> pass definition and an error budget, scored on sampled production traffic by a judge calibrated
+> against human review.
+
 **The unit.** A response to a user turn in a production AI assistant, sampled continuously.
 
-**The definition of a pass.** I chose a conjunctive definition on purpose. An average of five
+**The definition of a pass.** The definition is conjunctive on purpose. An average of five
 sub-scores would have been easier to hit and impossible to defend, because a response can score well
 on average and still have leaked PHI. A response passed only if _all_ of the following held:
 
@@ -189,10 +217,10 @@ harder to argue with, which was the point.
 
 **How it was measured.** A stratified sample of production traffic, scored by an LLM judge against a
 rubric, with a smaller human-reviewed subsample — clinical SMEs for clinical-adjacent content — used
-to calibrate the judge. I made judge-human agreement a tracked metric in its own right; when
+to calibrate the judge. Judge-human agreement is a tracked metric in its own right; when
 agreement fell, the judge was recalibrated before anyone was allowed to draw a conclusion from its
-scores. Stratification was a correction, not an original design choice: my first sampling scheme was
-uniform random, it was dominated by easy high-frequency queries, and it overstated quality by enough
+scores. Stratification was a correction, not an original design choice: the first sampling scheme was
+uniform random, dominated by easy high-frequency queries, and it overstated quality by enough
 that the first human review round embarrassed the number.
 
 ```mermaid
@@ -212,8 +240,8 @@ flowchart LR
     GOLD -.->|gates the next release| REL["G2 and G3 gates"]
 ```
 
-That recalibration branch is the part I would not skip. An SLA measured by an uncalibrated judge is
-a number about the judge, and I have no way to tell the difference after the fact.
+That recalibration branch is the part not to skip. An SLA measured by an uncalibrated judge is
+a number about the judge, with no way to tell the difference after the fact.
 
 **How it held.** Five things, in order of how much they contributed:
 
@@ -230,24 +258,24 @@ a number about the judge, and I have no way to tell the difference after the fac
 5. **Production failures became regression tests.** Every confirmed failure entered the golden set,
    so the same defect could not ship twice.
 
-**What the SLA did not measure, and I say this before anyone asks.** It covered response-level
+**What the SLA did not measure, stated before anyone asks.** It covered response-level
 correctness, safety and latency on sampled traffic, and nothing else. It did not measure whether the
 user's task got done — a response can pass all five criteria and the member still ends up on the
 phone. It did not ask whether a refusal was _useful_, only that it was honest, so a system that
-refuses more has an easier time under this definition; that is why I will not let the headline
-number be reported without inappropriate refusal rate beside it. It did not cover multi-turn session
-quality, which is a real gap I never closed. And being sampled, it is a population statistic that
+refuses more has an easier time under this definition; that is why the headline
+number is never reported without inappropriate refusal rate beside it. It did not cover multi-turn session
+quality, a real gap that went unclosed. And being sampled, it is a population statistic that
 says nothing about the one response a clinician is looking at.
 
-**What I would say to anyone adopting this.** Define the pass criteria before you quote a number,
+**What to tell anyone adopting this.** Define the pass criteria before you quote a number,
 publish the sampling method, and track judge-human agreement. State what the SLA excludes in the
 same breath as the number, because somebody in the room will find the exclusion and it is better
-that it is you.
+coming from the presenter.
 
 ## Silent failure modes unique to LLM systems
 
-These are failures I have been caught by, not a catalogue I assembled from reading. Every detector
-in the right-hand column exists because the failure in the left-hand column happened first and I had
+These are failures encountered firsthand, not a catalogue assembled from reading. Every detector
+in the right-hand column exists because the failure in the left-hand column happened first with
 no way to see it. None of them raise an error, and that is the whole difficulty: the incident starts
 when somebody notices, which can be weeks after it began.
 
@@ -266,28 +294,28 @@ when somebody notices, which can be weeks after it began.
 
 Three of these are worth more than a table row.
 
-**Stale-but-plausible answers cost me the most credibility.** A benefit year rolled over, one index
+**Stale-but-plausible answers cost the most credibility.** A benefit year rolled over, one index
 had not refreshed, and the assistant stated the prior year's rule with a working citation to a
-document that was genuinely retrieved. Nothing was broken by any measure I had at the time. Corpus
+document that was genuinely retrieved. Nothing was broken by any measure available at the time. Corpus
 freshness per index, with effective-date awareness in retrieval, came directly out of that.
 
-**Fabricated citations were the failure I underestimated.** I assumed a citation check meant
+**Fabricated citations were the underestimated failure.** The early assumption was that a citation check meant
 checking the document resolves. The dangerous case is a citation that resolves, reads as
 authoritative, and was never in the retrieved set for that request. Users treat a citation as
-evidence, so this removes their one defence. The retrieved-set membership check is cheap and I
-should have had it on day one.
+evidence, so this removes their one defence. The retrieved-set membership check is cheap and
+should have been there on day one.
 
 **Cross-tenant leakage is the one to design against rather than detect.** In a HIPAA estate it is
-the failure that ends a programme, so it is the one place where I refused to rely on monitoring at
+the failure that ends a programme, so it is the one place where monitoring is not relied on at
 all. Tenant isolation belongs in the index and the retrieval filter, and the assertion that every
 retrieved span belongs to the requesting tenant is a hard runtime check, not a metric on a
-dashboard. We have not had one, and I am not interested in finding out how long it would take us to
-notice.
+dashboard. There has not been one, and finding out how long it would take to notice is not a
+worthwhile experiment.
 
 ## The metrics table
 
-This is the instrumentation list my platform team ships by default. Application teams get all of it
-without writing code, because when I made quality telemetry optional the teams that needed it most
+This is the instrumentation list the platform team ships by default. Application teams get all of it
+without writing code, because when quality telemetry was optional the teams that needed it most
 were the ones that skipped it.
 
 | Metric                               | Layer   | Why it matters                                   | Alert threshold approach                          |
@@ -313,6 +341,7 @@ were the ones that skipped it.
 | Deflection rate                      | Outcome | The funded business case                         | Weekly review, not paged                          |
 | Use case business metric             | Outcome | Why the capability exists                        | Monthly review with the business owner            |
 
+<!--
 > 🖼 **Figure 1 — The production observability panel, four layers on one screen.** _(image to
 > generate)_
 >
@@ -337,14 +366,15 @@ were the ones that skipped it.
 >   background, no vendor logos and no product chrome.
 > - **File:** `images/ai-observability-panel-mock.png`
 > - **Size:** 1600×900
+-->
 
 When the image is ready it replaces the whole spec block with
 `<p align="center"><img src="images/ai-observability-panel-mock.png" alt="Four-layer AI observability panel, illustrative" width="900"></p>`.
 
 ## Alert design that does not produce noise
 
-Alert fatigue is how monitoring fails. Every rule below exists because I have watched the opposite
-fail, and most of them were written after a specific bad week.
+Alert fatigue is how monitoring fails. Every rule below exists because the opposite was watched
+failing, and most of them were written after a specific bad week.
 
 - **Page on burn rate, not on a single breach.** LLM quality metrics are noisy at small sample
   sizes. A single 5-minute window below threshold means nothing. Alert when the error budget is
@@ -378,4 +408,4 @@ fail, and most of them were written after a specific bad week.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

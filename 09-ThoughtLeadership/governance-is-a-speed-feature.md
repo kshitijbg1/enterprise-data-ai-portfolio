@@ -1,31 +1,31 @@
 # Governance Is a Speed Feature
 
 **In regulated healthcare, good AI governance makes you faster. Bad governance makes you slower. The
-problem is that almost every governance program I have seen is the second kind, which is why the
+problem is that almost every governance program in the field is the second kind, which is why the
 first kind sounds like a lie.**
 
-I want to defend a claim that most engineers do not believe and most compliance teams cannot prove:
-the governance layer is the reason AI ships, not the reason it does not. In my current role, AI
-approval time moved from roughly **12 weeks to 3**, and **25+ generative AI use cases** reached
-production under a single standard. The governance framework was not the tax we paid to get there.
-It was the mechanism.
+This essay defends a claim that most engineers do not believe and most compliance teams cannot
+prove: the governance layer is the reason AI ships, not the reason it does not. In one enterprise
+role, AI approval time moved from roughly **12 weeks to 3**, and **25+ generative AI use cases**
+reached production under a single standard. The governance framework was not the tax paid to get
+there. It was the mechanism.
 
-I am not arguing this from the outside. I own the enterprise AI investment portfolio in a
-HIPAA-regulated payer and provider estate, I built the Responsible AI governance framework that
-became the approval path for every use case on it, and I chair the design review and solution
-approval board that applies it. Every quarter I report what that portfolio approved, rejected and is
-carrying as risk to an executive committee and a client governance board. So 12 weeks to 3 is not a
-benchmark I read somewhere. It is a commitment I had to make in public and then be measured against.
+This is not argued from the outside. The role owns the enterprise AI investment portfolio in a
+HIPAA-regulated payer and provider estate, built the Responsible AI governance framework that
+became the approval path for every use case on it, and chairs the design review and solution
+approval board that applies it. Each quarter, what that portfolio approved, rejected and is
+carrying as risk is reported to an executive committee and a client governance board. So 12 weeks to
+3 is not a benchmark read somewhere. It is a commitment made in public and then measured against.
 
-> **Provenance.** These are career outcomes from programs I led in HIPAA-regulated payer and
+> **Provenance.** These are career outcomes from programs led in HIPAA-regulated payer and
 > provider environments. Nothing here reproduces client systems, proprietary code, or PHI.
 
 ## The counter-argument deserves to go first
 
-Governance genuinely does slow things down. I know that because the first version I ran was the slow
-kind, and I built it.
+Governance genuinely does slow things down. The first version here was the slow
+kind, built first-hand.
 
-The failure mode is specific, and I can describe it from the inside because it was mine. A
+The failure mode is specific, and describable from the inside because it happened here. A
 governance program is stood up as a review committee. The committee meets biweekly. It has no
 service-level commitment, because a committee that commits to a turnaround can be held to it, and
 nobody wants that. Submissions are freeform documents, so every reviewer reads a different artifact
@@ -38,16 +38,16 @@ That is not a governance program. That is a queue with a conscience. If this is 
 means in your organization, then every engineer who tells you governance is slowing them down is
 right, and you should stop arguing with them.
 
-For most of a year, I was the queue. Submissions waited on a board I chaired, and the board met when
-the calendar allowed. Engineering leads were not wrong to route around me, and some of them did.
-What changed my mind was not an argument about oversight. It was finding out how much AI work was
-already running outside the path I thought I was protecting, which I come back to below. I rebuilt
-the function with a published SLA, a risk tier assigned before anyone booked a meeting, and a small
-set of patterns the board had already approved as a class. The approval curve bent from there.
+For most of a year, the board was the queue. Submissions waited on it, and it met when
+the calendar allowed. Engineering leads were not wrong to route around it, and some did.
+What changed the approach was not an argument about oversight. It was finding out how much AI work
+was already running outside the path the board thought it was protecting, covered below. The
+function was rebuilt with a published SLA, a risk tier assigned before anyone booked a meeting, and a
+small set of patterns the board had already approved as a class. The approval curve bent from there.
 
 The interesting question is whether the slowness is intrinsic to oversight or an artifact of how
-oversight was built. I think it is the second, and I think so because I have run both versions. Here
-is the evidence I have.
+oversight was built. It is the second, and the basis for saying so is having run both versions. Here
+is the evidence.
 
 ## Gate versus paved road
 
@@ -68,6 +68,7 @@ The last row is the whole argument. A gate creates an incentive to avoid the gat
 creates an incentive to stay on it. You do not get compliance by making non-compliance forbidden.
 You get compliance by making compliance the cheapest option available.
 
+<!--
 > 🖼 **Figure 1 — Gate versus paved road.** _(image to generate)_
 >
 > - **Type:** illustration
@@ -86,12 +87,13 @@ You get compliance by making compliance the cheapest option available.
 >   logos.
 > - **File:** `images/gate-versus-paved-road.png`
 > - **Size:** 1600×900
+-->
 
 ## The three mechanisms that produced the speedup
 
 ### 1. Risk tiering on day one
 
-I tier every use case at intake against three factors I chose: decision impact, data sensitivity,
+Every use case is tiered at intake against three chosen factors: decision impact, data sensitivity,
 and autonomy. The tier sets the depth of review and the SLA, and it is assigned before anybody
 schedules a meeting. Picking three factors rather than a longer scorecard was deliberate — an intake
 form that takes an hour to fill in does not get filled in honestly.
@@ -108,11 +110,11 @@ flowchart LR
     F --> G[Live monitoring<br/>drift, quality, cost]
 ```
 
-Most of my portfolio is not high risk. The long tail is retrieval over internal documents,
+Most of the portfolio is not high risk. The long tail is retrieval over internal documents,
 summarization of material a human then reads, and classification that routes work rather than
 deciding it. Treating that tail like an automated denial is not caution, it is a failure to allocate
-attention — and I learned that from the wrong direction. The first genuinely high-risk case I put in
-front of my own board got a fraction of the scrutiny it deserved, because the board had spent itself
+attention — a lesson that arrived from the wrong direction. The first genuinely high-risk case to
+reach the board got a fraction of the scrutiny it deserved, because the board had spent itself
 on items that should never have reached it.
 
 Tiering is not a way to do less governance. It is a way to spend your governance budget where the
@@ -120,11 +122,11 @@ risk is.
 
 ### 2. Pre-approved patterns
 
-The second mechanism is the one engineers underrate, and it is the one I would keep if I could keep
-only one. A pattern is a reference design — retrieval architecture, grounding and citation
+The second mechanism is the one engineers underrate, and the one most worth keeping if only one
+survives. A pattern is a reference design — retrieval architecture, grounding and citation
 requirements, PHI handling, logging schema, evaluation suite, human-review interface, rollback path
-— that has already been through full review and been approved as a class. I wrote the first few
-myself, out of the use cases that had already shipped, because a pattern library written in the
+— that has already been through full review and been approved as a class. The first few came out of
+the use cases that had already shipped, because a pattern library written in the
 abstract describes systems nobody has built.
 
 When a team builds on an approved pattern, the review question changes from _is this safe_ to _is
@@ -133,9 +135,9 @@ design review rather than by a board in a cycle. For a low-tier use case it can 
 by automation: does the service emit the required logs, is it bound to the right catalog grants,
 does it pass the eval suite.
 
-This is also where the compounding happens, and it is why I sequenced the portfolio the way I did.
+This is also where the compounding happens, and it is why the portfolio was sequenced the way it was.
 The fourth use case paid the cost of getting a pattern approved. Use cases five through twenty-five
-inherited it. The approval curve bent not because my board got more permissive but because the
+inherited it. The approval curve bent not because the board got more permissive but because the
 surface area under review got smaller each time.
 
 The constraint is real: pattern reuse means architectural uniformity, and some teams will have a
@@ -145,14 +147,16 @@ when it wins. An exception that gets used three times is a pattern you have not 
 
 ### 3. Automated evaluation gates
 
-Evidence produced by hand is evidence produced late. I had been collecting it by hand, use case by
-use case, and it was the single largest line in my approval time. So I moved it into the build:
+Evidence produced by hand is evidence produced late. Collected by hand, use case by
+use case, it was the single largest line in approval time. Moving it into the build fixed that:
 groundedness and citation checks on retrieval, fairness tests across cohorts for anything that
 touches member decisions, PHI-leakage checks, regression suites on prompt and model changes, and
 cost-per-call budgets. A failing gate blocks the deploy the same way a failing unit test does.
 
+> **Pattern — Evaluation gates:** Pre-approved patterns plus automated groundedness, fairness, PHI-leakage and cost gates in CI turn the review question from "is this safe" into "is this the pattern", and make the audit artifact a build output.
+
 Two things follow. First, the audit artifact is a build output, not a document someone writes under
-deadline. We sustained a **98% quality SLA** across production models this way, and the same
+deadline. A **98% quality SLA** held across production models this way, and the same
 instrumentation carried the audit trail. Second, and more important culturally, the gate is
 impersonal. The pipeline said no. There is no reviewer to negotiate with, no relationship to spend,
 no escalation that resolves it. Engineers accept automated gates in a way they never accept
@@ -161,8 +165,8 @@ ask.
 
 ## Shadow AI: slow approval does not stop adoption
 
-Here is the part I would most want a skeptical CIO to sit with, because it is the part that changed
-how I do the job.
+Here is the part most worth a skeptical CIO sitting with, because it is the part that changed
+how the job gets done.
 
 Your approval SLA does not determine whether AI gets used in your organization. It determines
 whether you can see it.
@@ -179,9 +183,9 @@ organization with 25 reviewed use cases in production and a three-week SLA has a
 surface than the organization with four approved use cases and an unknown number of unapproved ones,
 even though only one of them can produce a tidy list for the auditor.
 
-I found this out the ordinary way. While my board worked a queue, teams with deadlines were already
-using models through paths I had no visibility into, and none of them were being obstructive. I had
-made the sanctioned path the slowest one available. That is what turned governance, for me, from a
+This surfaced the ordinary way. While the board worked a queue, teams with deadlines were already
+using models through paths nobody had visibility into, and none of them were being obstructive. The
+sanctioned path had been made the slowest one available. That is what turned governance from a
 policy problem into a platform problem: enforcement belongs in the catalog, the gateway and the CI
 pipeline, not in a standard that asks people to behave.
 
@@ -191,8 +195,8 @@ finding.
 
 ## What this position costs
 
-I do not want to pretend this is free, because the parts that cost something are the parts people
-skip, and then they conclude the argument was wrong.
+This is not free, and the parts that cost something are the parts people
+skip, before concluding the argument was wrong.
 
 **You have to fund governance as a product team, not as a committee.** Pattern libraries, eval
 harnesses, intake tooling, logging schemas and catalog policy are engineering deliverables with a
@@ -201,10 +205,10 @@ meetings.
 
 **You have to publish an SLA and miss it visibly.** The SLA is what converts governance from a
 political body into a service. It also means that when you are late, it is your failure rather than
-the requester's impatience. Most governance leaders will not accept that trade. I did, and I have
-reported a missed three-week SLA to an executive committee more than once. It is the price of being
-treated as infrastructure, and paying it in public is what made engineering teams stop treating my
-board as weather.
+the requester's impatience. Most governance leaders will not accept that trade. Accepting it here
+meant reporting a missed three-week SLA to an executive committee more than once. It is the price of
+being treated as infrastructure, and paying it in public is what made engineering teams stop
+treating the board as weather.
 
 **You have to say no in public, with a reason, and keep the reason on file.** A program that never
 rejects anything is not fast, it is decorative. The three-week SLA is credible only because some
@@ -213,12 +217,12 @@ produces none.
 
 **You have to accept uniformity.** Pre-approved patterns mean most teams build the same way. That is
 a real loss of local optimization, and senior engineers will feel it. The trade is that the
-organization gets a shared control surface and a shared audit story. I think it is worth it. I also
-think anyone who claims there is no trade is selling something.
+organization gets a shared control surface and a shared audit story. It is worth it. And anyone who
+claims there is no trade is selling something.
 
 **And you have to tier honestly, which means putting your name on the low tier.** Tiering only
 creates speed if low-risk use cases genuinely move fast. The moment one of them causes an incident,
-the institutional reflex is to re-review everything. I have been in that room, with my signature on
+the institutional reflex is to re-review everything. That room is familiar — a signature on
 the tier that let the thing through, under pressure to suspend the whole fast path. Holding the
 boundary — fixing the specific control that failed and leaving the tier where it was — is the
 hardest part of the job, and it is where most programs quietly revert to being a gate.
@@ -237,4 +241,4 @@ you. It is slowing down the half of your AI adoption you happen to know about.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

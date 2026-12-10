@@ -1,39 +1,40 @@
 # AI Cost Is a Design Variable, Not a Bill You Receive
 
-**Almost every expensive AI system I have reviewed was expensive because of decisions made at design
-time, not because of what the vendor charged.**
+**Nearly every expensive AI system encountered in review was expensive because of decisions made at
+design time, not because of what the vendor charged.**
 
-I instituted AI FinOps in my current role and I own the budget it sits inside. I wrote the first
-per-use-case unit-cost report myself as a notebook over gateway logs, then had the platform team
-turn it into a weekly report every engineering lead receives. I set the token budgets, approved the
-tiering and routing policy, and I take the unit-cost numbers to the executive committee quarterly
-alongside delivery and risk.
+Instituted AI FinOps in the current role and owns the budget it sits inside. Wrote the first
+per-use-case unit-cost report as a notebook over gateway logs, then had the platform team turn it
+into a weekly report every engineering lead receives. Set the token budgets, approved the tiering
+and routing policy, and takes the unit-cost numbers to the executive committee quarterly alongside
+delivery and risk.
 
-The first version of this conversation went badly for me. Finance saw the cloud bill climbing, asked
-what AI cost, and I answered with a monthly total. A monthly total cannot be argued with and cannot
-be acted on, and it produces one of two outcomes: a blanket spending cap that kills good use cases
-alongside bad ones, or a shrug and a bigger budget. I got the cap.
+The first version of this conversation went badly. Finance saw the cloud bill climbing, asked what
+AI cost, and the answer was a monthly total. A monthly total cannot be argued with and cannot be
+acted on, and it produces one of two outcomes: a blanket spending cap that kills good use cases
+alongside bad ones, or a shrug and a bigger budget. The result was the cap.
 
-So I made cost a measured property of each use case, owned by the team that could change it. I
-tagged every request to a use case at the gateway and published cost per unit of value instead of
-cost per month. I gave each use case a token budget with real caps, matched model capability to task
-class instead of routing everything to the most capable model available, and right-sized GPU
-capacity to actual utilisation rather than a peak that happened twice a day. Then I put the numbers
+So cost became a measured property of each use case, owned by the team that could change it. Every
+request was tagged to a use case at the gateway, and cost per unit of value was published instead of
+cost per month. Each use case got a token budget with real caps, model capability was matched to
+task class instead of routing everything to the most capable model available, and GPU capacity was
+right-sized to actual utilisation rather than a peak that happened twice a day. The numbers then went
 in front of engineering teams weekly, where they could act on them.
 
 The result, in practice: **AI platform run-rate cost down 40%, roughly $400K annually**, across AWS
 and Azure through token budgeting, model tiering and routing, GPU right-sizing and per-use-case
 unit-cost reporting. On the data platform, **infrastructure cost down 30% while absorbing 3x data
-volume growth** — the number I prefer to quote, because cutting cost during flat growth is easy and
+volume growth** — the more telling number, because cutting cost during flat growth is easy and
 cutting it during 3x growth is not. None of it reduced capability: the assistant platform held its
 **98% quality SLA** through the optimisation.
 
-> **Provenance.** These are career outcomes from platform and FinOps work I led. Worked examples in
-> the folder use clearly labelled illustrative numbers, not client financials. See
+> **Provenance.** These are career outcomes from platform and FinOps work. Worked
+> examples in the folder use clearly labelled illustrative numbers, not client financials. See
 > [`../docs/data-provenance.md`](../docs/data-provenance.md).
 
 ## Where the 40% came from
 
+<!--
 > 🖼 **Figure 1 — Where the 40% came from.** _(image to generate)_
 >
 > - **Type:** diagram (waterfall chart)
@@ -51,9 +52,10 @@ cutting it during 3x growth is not. None of it reduced capability: the assistant
 >   colour, legible at 1600px wide, light background, no vendor logos.
 > - **File:** `images/finops-40-percent-waterfall.png`
 > - **Size:** 1600×900
+-->
 
-Model tiering and routing was the largest lever, because I had let everything go to the most capable
-model by default. Prompt and context optimisation was next — retrieval `k` tuned for recall with no
+Model tiering and routing was the largest lever, because everything had been going to the most
+capable model by default. Prompt and context optimisation was next — retrieval `k` tuned for recall with no
 cost term, no caching of stable prefixes, no output limits. GPU right-sizing and caching were
 moderate. Token budgets and waste elimination were smaller in total but immediate: retry storms, dev
 traffic on production tiers, sessions still generating after the user left.
@@ -62,15 +64,15 @@ Two things matter in that order. **The two biggest levers are design choices, no
 choices** — they cost engineering time, not negotiation. And the cheapest win is the smallest one:
 turning off waste takes a week and buys credibility for the harder work.
 
-## Three positions I hold
+## Three positions
 
 **Quality is a constraint, not a variable.** Every routing decision has to pass the evaluation gate
 for its task class. A cheaper system that is wrong more often has not saved anything; it has moved
 the cost to the clinician reviewing the output.
 
-**Central FinOps teams do not cut cost. Visible numbers do.** I set up the policing version first
-and it became an adversary to route around. The same people publishing each team's unit cost weekly
-changed behaviour almost immediately.
+**Central FinOps teams do not cut cost. Visible numbers do.** The policing version came first and
+became an adversary to route around. The same people publishing each team's unit cost weekly changed
+behaviour almost immediately.
 
 **Unit cost is the only number worth arguing about.** Spend up 30% is not a problem if volume
 doubled and unit cost fell. Flat spend is not success if unit cost rose and volume fell.
@@ -90,5 +92,5 @@ doubled and unit cost fell. Flat spend is not success if unit cost rose and volu
 
 ---
 
-_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards. My
-own perspectives and independent work, not those of any employer or client._
+_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards.
+Independent perspectives and work, not those of any employer or client._

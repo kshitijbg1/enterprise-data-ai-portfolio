@@ -3,11 +3,11 @@
 **Not by being comprehensive. A reference architecture is a decision already made, with the
 rationale attached, so the design review can be about what is genuinely new.**
 
-I am both the author and the approver of these. I wrote the lakehouse, landing zone and
-interoperability references, drew the C4 diagrams, and chair the design review and solution approval
-board that measures every programme against them across Azure, AWS and GCP. My four leads carry them
-into their teams; I sign the variance requests. They are the distilled residue of 14+
-modernizations, not a target-state drawing.
+Authored and approved alike. Wrote the lakehouse, landing zone and interoperability references, drew
+the C4 diagrams, and chairs the design review and solution approval board that measures every
+programme against them across Azure, AWS and GCP. Four leads carry them into their teams; the board
+chair signs the variance requests. They are the distilled residue of 14+ modernizations, not a
+target-state drawing.
 
 Most architecture practices produce diagrams nobody builds from. The diagram describes a system
 after it shipped, the reasoning behind it lives in one person's memory, and the next programme
@@ -16,8 +16,9 @@ one governance plane or per-engine permissions, Terraform or Bicep, when a graph
 much autonomy an agent gets. Each round costs weeks and lands somewhere slightly different, so
 nothing is reusable.
 
-I run it the other way round. The reference is written before it is needed, carries its trade-offs
-in the same document as the diagram, and is the thing a design review reviews _against_. The
+This practice runs the other way round. The reference is written before it is needed, carries its
+trade-offs in the same document as the diagram, and is the thing a design review reviews _against_.
+The
 architect's job in review becomes narrow and useful: show where this solution follows the reference,
 show where it deviates, justify the deviation. A solution that is 90% reference gets a one-hour
 conformance check. A solution designed from scratch gets three weeks, because every security, HIPAA,
@@ -33,27 +34,27 @@ rediscovered.
 > built on public standards and synthetic data, with no client systems, proprietary code, or PHI.
 > See [`../docs/data-provenance.md`](../docs/data-provenance.md).
 
-## How I use the C4 levels
+## How the C4 levels are used
 
-I draw context and container diagrams almost always. Component diagrams only where the internals
+Context and container diagrams appear almost always. Component diagrams only where the internals
 carry a decision worth reviewing — a permission filter that must run before reranking, an
 orchestrator's failure handling, an identity resolution flow. Code-level diagrams essentially never;
 the code is the truth and it changes weekly. Sequence diagrams more than C4 strictly calls for,
 because in some designs the ordering _is_ the control.
 
-## Deviation is normal, and I made it cheap
+## Deviation is normal, and made cheap
 
-My first version of this practice was mandatory, and teams simply routed around it — I had
-consistency on paper and no visibility in the estate. So I made deviation a one-page variance
-request to the board: what is being deviated from, what is being done instead, which constraint
-forces it, what it costs operationally, the blast radius, and whether it is time-boxed. I approve
-performance and source-constrained deviations readily. I do not approve deviations in the governance
-plane, the identity model or PHI handling, because those are regulatory floors, not design choices.
-When the same deviation arrives three times I treat the reference as wrong and update it with a new
-ADR.
+The first version of this practice was mandatory, and teams simply routed around it — consistency on
+paper and no visibility in the estate. So deviation became a one-page variance request to the board:
+what is being deviated from, what is being done instead, which constraint forces it, what it costs
+operationally, the blast radius, and whether it is time-boxed. Performance and source-constrained
+deviations are approved readily. Deviations in the governance plane, the identity model or PHI
+handling are not, because those are regulatory floors, not design choices. When the same deviation
+arrives three times the reference is treated as wrong and updated with a new ADR.
 
 ## The stack, and what sits on what
 
+<!--
 > 🖼 **Figure 1 — The seven references as a stack.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -74,6 +75,7 @@ ADR.
 >   accent colour for the ADR bar, legible at 1600px wide, light background, no vendor logos.
 > - **File:** `images/reference-architecture-stack.png`
 > - **Size:** 1600×900
+-->
 
 ## What is in this folder
 
@@ -96,5 +98,5 @@ ADR.
 
 ---
 
-_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards. My
-own perspectives and independent work, not those of any employer or client._
+_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards.
+Independent perspectives and work, not those of any employer or client._

@@ -4,17 +4,27 @@
 architecture question is not how to make it capable. It is what it is allowed to do, who approved
 that, and how you prove it afterwards.**
 
+**Challenge** — An agent acts with delegated credentials, so its worst failure is not a wrong answer but a wrong action taken dozens of times before anyone notices.
+
+**Industry problem** — Enterprises adopt agents faster than they can govern them, leaving agents holding broad service credentials, no spend ceiling, and an audit trail made of application logs.
+
+**Approach** — Build the control plane that decides and records what an agent may do before approving a single agent, so authority lives outside the runtime and never in a prompt.
+
+**Standard pattern** — Control-plane/data-plane split: authority, permissioning and audit sit in the control plane while a sandboxed runtime holds no credentials of its own.
+
+**Outcome** — 25+ GenAI capabilities shipped under one approval path with approval time cut from 12 weeks to 3 (career outcome).
+
 The jump from RAG to agents is larger than it looks. A RAG system reads and answers; the worst
 outcome is a wrong answer. An agent calls tools, writes to systems and takes multi-step actions; the
 worst outcome is a wrong action taken forty times before anyone notices. Every property you care
 about — least privilege, auditability, spend control, reversibility — has to be a property of the
 platform, because it cannot be a property of a prompt.
 
-That is why I build the control plane before the first agent. The control plane decides what an
+That is why the control plane comes before the first agent. The control plane decides what an
 agent may do and records what it did. The data plane is where execution happens, with no authority
 of its own. Teams that build agents first and add governance later end up with agents holding broad
-service credentials, no spend ceiling, and an audit trail made of application logs. I have reviewed
-that architecture more than once and the remediation is always a rebuild of the authorization path.
+service credentials, no spend ceiling, and an audit trail made of application logs. That architecture
+has come up in review more than once, and the remediation is always a rebuild of the authorization path.
 
 The result, in practice: **25+ GenAI capabilities** in production under one approval path, with
 approval time down from **12 weeks to 3**. Enterprise assistants at **6,000 active users** and **35K
@@ -27,14 +37,15 @@ escape rate **30%** across **1,200 engineers**. AI platform run-rate cost down *
 > independent reference implementation on synthetic data and public standards, with no client
 > systems, proprietary code, or PHI.
 
-I designed this control plane and then had to sell it, which was the harder half. I made the call to
+Designing this control plane was the easy half; selling it was the harder one. The call was to
 build the authorization path, the tool registry and the audit log before approving a single agent,
-at a point when every stakeholder wanted a demo. I own the AI investment portfolio and the approval
-path for it, so that was my decision to make and my delay to defend. I also drove the org-wide
-adoption of agentic coding inside a secure SDLC, which reached **1,200 engineers** — the gates in
-that section are the reason the security organisation let it happen. Two of the decisions below I
-reversed: I approved autonomous agents that I later had rewritten as state machines.
+at a point when every stakeholder wanted a demo. Ownership of the AI investment portfolio and its
+approval path made that the decision to make and the delay to defend. The org-wide adoption of
+agentic coding inside a secure SDLC, which reached **1,200 engineers**, was also driven from this
+role — the gates in that section are the reason the security organisation let it happen. Two of the
+decisions below were reversed: autonomous agents approved here were later rewritten as state machines.
 
+<!--
 > 🖼 **Figure 1 — Control plane and data plane.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -62,6 +73,7 @@ reversed: I approved autonomous agents that I later had rewritten as state machi
 >   wide, light background, no vendor logos.
 > - **File:** `images/agent-control-plane-split.png`
 > - **Size:** 1600×1000
+-->
 
 ---
 
@@ -110,9 +122,12 @@ graph TB
 
 ## Control plane and data plane
 
-This split is the architecture, and it is the decision I made first. I separated the control plane
-from the data plane and put every tool behind a registry, so the runtime never holds a credential.
+This split is the architecture, and it was the first decision. Separating the control plane from the
+data plane and putting every tool behind a registry means the runtime never holds a credential.
 Everything else in this document follows from that one call.
+
+> **Pattern — control-plane/data-plane split:** Authority to decide and to record lives in the
+> control plane; the data plane executes under short-lived, scoped credentials it never holds at rest.
 
 ```mermaid
 graph TB
@@ -162,25 +177,25 @@ graph TB
     EVALC --> REG
 ```
 
-**Why I made the separation load-bearing rather than tidy.**
+**Why the separation is load-bearing rather than tidy.**
 
-_The runtime holds no credentials._ I designed the runtime so it cannot reach any system directly.
+_The runtime holds no credentials._ The runtime is designed so it cannot reach any system directly.
 Every tool call goes through the execution proxy, which checks the permission service and the policy
 engine, then mints a short-lived credential scoped to that specific call. A compromised runtime —
 through prompt injection, a malicious tool response, or a bug — has nothing to steal. This is the
-single control that let me take the platform to the security organisation and get a yes.
+single control that got the platform through the security organisation to a yes.
 
-_Authorization is not in the prompt._ I put the guardrails in the control plane as code because a
+_Authorization is not in the prompt._ Guardrails live in the control plane as code because a
 system prompt saying "do not modify production data" is a suggestion and a permission service with
 no grant for the write tool is a fact. Any guardrail that lives only in prompt text will eventually
 be talked around, and in an agent loop the model talks to itself thousands of times a day.
 
-_The audit log is written by the control plane, not the agent._ I would not accept agent-written
-audit trails, because an agent that writes its own can omit entries. The proxy records every call,
+_The audit log is written by the control plane, not the agent._ Agent-written audit trails are not
+acceptable, because an agent that writes its own can omit entries. The proxy records every call,
 allowed or denied, with the identity, the arguments, the policy decision and the result. The log is
 append-only and outside the agent's reach.
 
-_Agents are stateless and replaceable._ I kept all durable state in the memory and state stores so a
+_Agents are stateless and replaceable._ All durable state is kept in the memory and state stores so a
 runtime can be killed mid-task and the task resumed. That is what makes runaway loops safe to stop,
 and it turned out to be the largest cost lever in the platform as well.
 
@@ -189,7 +204,7 @@ and it turned out to be the largest cost lever in the platform as well.
 ## Tool registry and tool permissioning
 
 A tool is an API an agent may call. The registry is where a tool becomes governable, and these are
-the fields I require before I will approve a tool onto the platform. Each one exists because its
+the fields required before a tool is approved onto the platform. Each one exists because its
 absence caused a problem somewhere.
 
 | Registry field                     | Why it exists                                                                                                                             |
@@ -239,19 +254,23 @@ flowchart TD
     RET --> LOG
 ```
 
-Four rules I wrote into the platform and enforce without exception.
+> **Pattern — least-privilege / zero-standing-access:** The agent gets its own identity and
+> version-scoped grants, intersected with the acting user's rights, and every call is authorized
+> through the proxy — no standing credential, no capability it was not explicitly approved for.
 
-**An agent never exceeds the permissions of the user it acts for.** I gave the agent its own
-identity and its own tool grants, and made the effective permission the intersection of the agent's
+Four rules are written into the platform and enforced without exception.
+
+**An agent never exceeds the permissions of the user it acts for.** The agent has its own
+identity and its own tool grants, and the effective permission is the intersection of the agent's
 grants and the acting user's rights. An agent with broad grants acting for a user with narrow rights
-gets the narrow set. Without this an agent becomes a privilege escalation path, and it is the most
-common serious flaw I find in agent designs brought to my review, and I have sent designs back for
-it more than once.
+gets the narrow set. Without this an agent becomes a privilege escalation path — the most common
+serious flaw in agent designs brought to review here, and designs have been sent back for it more
+than once.
 
-**Tool grants are per agent version, not per agent name.** This one came from an audit question I
-could not answer well. A new agent version with a new tool now requires a new approval; otherwise
-"the agent" accumulates capability silently across releases and the approval record on file
-describes something that no longer exists.
+**Tool grants are per agent version, not per agent name.** This one came from an audit question that
+had no good answer at the time. A new agent version with a new tool now requires a new approval;
+otherwise "the agent" accumulates capability silently across releases and the approval record on
+file describes something that no longer exists.
 
 ```mermaid
 stateDiagram-v2
@@ -275,23 +294,24 @@ The edge that does the work is `Live_v1 --> Intake_v2`. A material change cannot
 and promoting v2 revokes v1's grants rather than leaving them live alongside. Without that second
 half you accumulate approved capability that nobody is using and nobody has reviewed recently.
 
-**Deny decisions are logged as loudly as allows.** I asked for this specifically, because most
+**Deny decisions are logged as loudly as allows.** This was a specific requirement, because most
 platforms log only successes and lose the signal entirely. A spike in denials is the earliest
 indication that an agent is behaving unexpectedly, that a prompt injection is being attempted, or
 that a legitimate workflow is misconfigured.
 
 **Post-call inspection of tool responses matters as much as pre-call validation.** A tool that
-returns text — a retrieved document, a ticket description, an email body — is an injection vector. I
-treat content coming back from a tool as data, never instructions, and screen it before it reaches
-the model's context.
+returns text — a retrieved document, a ticket description, an email body — is an injection vector.
+Content coming back from a tool is treated as data, never instructions, and screened before it
+reaches the model's context.
 
 ---
 
 ## Policy and guardrail layer
 
-I implemented guardrails as code in the control plane, evaluated by the proxy, versioned and tested
-like any other control. Agent authors lose flexibility and I accept that trade: a guardrail in agent
-code varies per agent, and twelve variants of a PHI scope check is twelve chances to get it wrong.
+Guardrails are implemented as code in the control plane, evaluated by the proxy, versioned and tested
+like any other control. Agent authors lose flexibility, and that trade is accepted deliberately: a
+guardrail in agent code varies per agent, and twelve variants of a PHI scope check is twelve chances
+to get it wrong.
 
 | Guardrail type              | When it runs            | Example in a healthcare agent                                                                        |
 | --------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -304,19 +324,18 @@ code varies per agent, and twelve variants of a PHI scope check is twelve chance
 | **Output screening**        | Before returning        | PHI leakage to an unauthorized recipient; clinical-advice boundary; unsupported claims               |
 | **Irreversibility block**   | Pre-call                | Any `irreversible` tool requires an approval record, with no override path in the agent              |
 
-Loop detection deserves more attention than it usually gets, and I learned that from a bill. The
+Loop detection deserves more attention than it usually gets, and that lesson came from a bill. The
 failure mode that costs real money is not a dramatic wrong action — it is an agent quietly retrying
-a failing step overnight. I added progress checks, step ceilings and an absolute wall-clock bound
-per task the week after. They are cheap, and they are what keep a bad night from becoming an
-invoice.
+a failing step overnight. Progress checks, step ceilings and an absolute wall-clock bound per task
+went in the week after. They are cheap, and they are what keep a bad night from becoming an invoice.
 
 ---
 
 ## Approval workflow service
 
-I built approval as a platform service rather than letting each agent implement its own. The first
-two agents had built their own flows, they produced different evidence, and one of them had no
-timeout at all. Centralising it was a straightforward call once I had seen that.
+Approval is a platform service rather than something each agent implements. The first two agents had
+built their own flows, they produced different evidence, and one of them had no timeout at all.
+Centralising it was a straightforward call once that was clear.
 
 ```mermaid
 sequenceDiagram
@@ -352,41 +371,40 @@ sequenceDiagram
     end
 ```
 
-Five design points that came out of real use, each of which I changed after watching approvers work:
+Five design points that came out of real use, each one changed after watching approvers work:
 
 **The approval token is bound to the exact arguments.** Approve "update authorization 12345 to
-approved" and the token authorizes that call only. My first version issued a time-bounded
+approved" and the token authorizes that call only. The first version issued a time-bounded
 permission, which is a general grant the agent can reuse — precisely the hole an injection attack
-would look for. I replaced it with single-use argument binding.
+would look for. It was replaced with single-use argument binding.
 
 **The approver sees the reasoning, not just the action.** A proposed action without the evidence and
 the chain that led to it forces the approver to either rubber-stamp or redo the work. Both are
 failures. The request shows the retrieved evidence, the citations and the step sequence.
 
-**Modify is a first-class option, and I shipped without it.** My first version was binary. Approvers
-frequently want the action with a change, so they rejected and redid the work manually, and I lost
-both the efficiency and the signal. Adding modify recovered both: a modification is logged as an
-override, which is the highest-quality eval data the platform produces.
+**Modify is a first-class option, and the first release shipped without it.** That version was
+binary. Approvers frequently want the action with a change, so they rejected and redid the work
+manually, which lost both the efficiency and the signal. Adding modify recovered both: a
+modification is logged as an override, which is the highest-quality eval data the platform produces.
 
 **Timeouts are explicit and escalate.** An approval request that sits for two days and silently
 expires is an operational failure. Timeout is a configured property per action class, and expiry
 escalates to the agent owner.
 
 **Approval is batched where it is safe.** Reviewing one item at a time does not scale to high-volume
-workflows, and I found that out by shipping one-at-a-time review into a prior auth workflow and
-moving the bottleneck rather than removing it. For same-class, low-variance actions the service now
-presents a batch with the ones needing attention surfaced, and records an individual approval record
-per item regardless of how it was presented. Prior auth turnaround going from **5 days to 24 hours**
-across **400K annual requests** depended on that change.
+workflows — a lesson from shipping one-at-a-time review into a prior auth workflow and moving the
+bottleneck rather than removing it. For same-class, low-variance actions the service now presents a
+batch with the ones needing attention surfaced, and records an individual approval record per item
+regardless of how it was presented. Prior auth turnaround going from **5 days to 24 hours** across
+**400K annual requests** depended on that change.
 
 ---
 
 ## Memory and state
 
-I split memory into four stores with different retention, different access control and different PHI
+Memory is split into four stores with different retention, different access control and different PHI
 exposure. Collapsing them into one store is how PHI ends up in a long-lived memory nobody has a
-retention policy for, and that is a conversation with a compliance officer I did not want to have
-twice.
+retention policy for — a conversation with a compliance officer worth avoiding twice.
 
 | Store                         | Contents                                                           | Lifetime                                               | Controls                                                                                             |
 | ----------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
@@ -395,9 +413,9 @@ twice.
 | **Episodic memory**           | Past interactions for this user or this case                       | Policy-bound, typically short for PHI-bearing contexts | PHI-classified, scoped to the member and user; subject to the same retention rules as any PHI store  |
 | **Semantic / learned memory** | Durable facts and preferences the agent may reuse                  | Long-lived                                             | **No PHI.** Writes are screened and classified. A member-specific fact goes to episodic, never here. |
 
-The separation that matters most is semantic memory excluding PHI, and I made the screening on
-writes a hard gate rather than a convention. An agent that learns "this member has condition X" into
-a durable shared memory has created an unmanaged PHI store with no consent basis and no retention
+The separation that matters most is semantic memory excluding PHI, and the screening on writes is a
+hard gate rather than a convention. An agent that learns "this member has condition X" into a
+durable shared memory has created an unmanaged PHI store with no consent basis and no retention
 policy. A convention would have been talked around inside a quarter.
 
 Task state being durable and checkpointed is what allows aggressive runtime termination. If a task
@@ -433,33 +451,33 @@ flowchart TD
     STALL --> ESC
 ```
 
-**I added plan validation before execution after a task failed at step seven having already written
+**Plan validation before execution went in after a task failed at step seven having already written
 to three systems.** Checking up front that every tool in the plan is granted, that the estimated
-cost fits the budget and that any required approvals are foreseeable lets you reject a task cleanly.
-Partial completion is the expensive failure mode, and it is expensive in reputation as well as in
-remediation.
+cost fits the budget and that any required approvals are foreseeable allows a task to be rejected
+cleanly. Partial completion is the expensive failure mode, and it is expensive in reputation as well
+as in remediation.
 
-**Deterministic where possible, agentic where necessary. This is the position I changed my mind
-about.** I approved two workflows as autonomous agents because the task description sounded
-open-ended, and had both rewritten as state machines calling a model at the judgment steps. They got
-faster, cheaper and more reliable on every measure I track. I now require a team to explain why the
-deterministic version will not work before I will approve an agentic design — the burden of proof
-moved, and it moved because of my own two mistakes.
+**Deterministic where possible, agentic where necessary. This is a position arrived at by changing
+course.** Two workflows were approved as autonomous agents because the task description sounded
+open-ended, then both were rewritten as state machines calling a model at the judgment steps. They
+got faster, cheaper and more reliable on every tracked measure. A team now has to explain why the
+deterministic version will not work before an agentic design is approved — the burden of proof
+moved, and it moved because of those two mistakes.
 
-**Escalation to a human is a success path, and I had to say that out loud to change behaviour.**
+**Escalation to a human is a success path, and saying so out loud was what changed behaviour.**
 Teams were treating escalation as a failure count and tuning agents to keep trying, which burns
 money and credibility. An agent that recognizes it is stuck and hands off with its full context is
-doing the right thing. I now report escalation rate as a quality signal — a rising rate on a
+doing the right thing. Escalation rate is now reported as a quality signal — a rising rate on a
 previously stable agent usually means something upstream changed.
 
 ---
 
 ## Agentic coding in a secure SDLC
 
-I applied the same control plane pattern to engineering and then drove the adoption org-wide. This
-is where the **45%** throughput gain and **30%** defect escape reduction across **1,200 engineers**
-came from. The gates below are what I took to the security organisation, and they are the reason the
-answer was yes rather than a pilot nobody would extend.
+The same control plane pattern applies to engineering, and its adoption was driven org-wide from
+this role. This is where the **45%** throughput gain and **30%** defect escape reduction across
+**1,200 engineers** came from. The gates below are what went to the security organisation, and they
+are the reason the answer was yes rather than a pilot nobody would extend.
 
 ```mermaid
 flowchart LR
@@ -476,33 +494,32 @@ flowchart LR
 
 Four decisions made this work rather than become a liability:
 
-**No agent writes to main.** I require agents to open pull requests; a human reviews and merges. I
-have been asked repeatedly to relax this as confidence grew and I have declined each time. It is not
-a temporary training-wheels phase, it is the control.
+**No agent writes to main.** Agents open pull requests; a human reviews and merges. Requests to
+relax this as confidence grew have come repeatedly and been declined each time. It is not a
+temporary training-wheels phase, it is the control.
 
-**Agent-authored changes are labelled.** I asked for this before anyone needed it. Reviewers
-calibrate differently when they know, and the provenance record is what let me answer "how much of
-this codebase was agent-written" the first time an executive asked — which happened sooner than I
-expected.
+**Agent-authored changes are labelled.** This was a requirement before anyone needed it. Reviewers
+calibrate differently when they know, and the provenance record is what answered "how much of this
+codebase was agent-written" the first time an executive asked — which happened sooner than expected.
 
-**Gates run on every change, agent or human.** I refused to write a separate standard for agent
-code. It would have been both insulting to the engineers and unenforceable. Same gates, which the
-agent is simply very good at passing.
+**Gates run on every change, agent or human.** A separate standard for agent code was refused: it
+would have been both insulting to the engineers and unenforceable. Same gates, which the agent is
+simply very good at passing.
 
-**No production credentials, ever, and no PHI-bearing environments.** I made the scope boundary a
+**No production credentials, ever, and no PHI-bearing environments.** The scope boundary is a
 property of the environment the agent runs in rather than a prompt instruction, for the same reason
 the main platform does.
 
 The defect escape reduction is the result people find surprising — more code, fewer escaped defects
-— and it was not what I predicted when I proposed the program. The mechanism turned out to be that
-gates run earlier and more consistently, and reviewers spend their attention on design rather than
-on finding missing null checks.
+— and it was not the predicted outcome when the program was proposed. The mechanism turned out to be
+that gates run earlier and more consistently, and reviewers spend their attention on design rather
+than on finding missing null checks.
 
 ---
 
 ## How this plugs into the Responsible AI gates
 
-I deliberately gave this platform no governance of its own. It implements the gates I established in
+This platform deliberately has no governance of its own. It implements the gates established in
 [`../01-ResponsibleAI/`](../01-ResponsibleAI/) and produces their evidence as a by-product of
 running. Two frameworks for the same question is how an approval path becomes theatre.
 
@@ -535,13 +552,13 @@ flowchart TD
     P6 -.->|"material change in tools,<br/>risk tier or model"| G1
 ```
 
-I wired it this way so that compliance is not a document someone writes before launch. The registry
+It is wired this way so that compliance is not a document someone writes before launch. The registry
 entry _is_ the intake artifact. The audit log _is_ the monitoring evidence. The eval suite _is_ the
-validation record. That is how I took approval time from **12 weeks to 3** across **25+ GenAI
-capabilities** — not by weakening scrutiny, which I was asked to do more than once, but by making
+validation record. That is how approval time went from **12 weeks to 3** across **25+ GenAI
+capabilities** — not by weakening scrutiny, which was a request more than once, but by making
 the platform generate the evidence the board needs instead of having each team assemble it by hand.
 
-Two feedback paths matter and both are rules I set. A material change — a new tool, a higher risk
+Two feedback paths matter and both are rules set here. A material change — a new tool, a higher risk
 tier, a different model — sends the agent back through intake rather than shipping as a minor
 version. And agents in the same risk tier using the same already-approved tool patterns reuse the
 prior evidence, which is where most of the time saving actually comes from.
@@ -558,15 +575,18 @@ prior evidence, which is where most of the time saving actually comes from.
 | **Per tenant or client** | Spend ceiling                              | Contractual limit, hard-enforced.                                                                    |
 | **Per model tier**       | Routing quota                              | High-tier quota exhaustion routes to the next tier down rather than failing, where the task permits. |
 
-I put enforcement in the control plane because budgets enforced in agent code are not enforced. The
+Enforcement lives in the control plane because budgets enforced in agent code are not enforced. The
 proxy checks remaining budget on every call and denies when exhausted, so there is no path around
-it. I own the budget this protects, which is why I was unwilling to settle for monitoring and
-alerting.
+it. Direct ownership of the budget this protects is why monitoring and alerting alone were never
+enough.
 
-I report unit economics per use case: cost per completed task, per conversation, per resolved
+> **Pattern — budget caps:** Token and spend ceilings are enforced at the proxy on every call —
+> per task, user, agent and tenant — so a runaway loop hits a hard stop rather than an invoice.
+
+Unit economics are reported per use case: cost per completed task, per conversation, per resolved
 ticket, per reviewed authorization. That is what agent owners actually optimize against, and it
-changed behaviour in a way my cost reviews never did. Aggregate platform spend is a number nobody
-owns.
+changed behaviour in a way aggregate cost reviews never did. Aggregate platform spend is a number
+nobody owns.
 
 The largest single cost lever remains model tiering — most steps in an agent loop are routine tool
 selection and formatting that a small model handles indistinguishably well. Combined with token
@@ -588,17 +608,18 @@ around **$400K a year**.
 | **Reliability**     | Latency per step, tool error rates, retry rates, timeout rates                                                                                                   |
 | **Drift**           | Task distribution shift, tool usage shift, escalation rate trend, denial rate trend                                                                              |
 
-I require a full trace per task: the plan, every step, every tool call with arguments and results,
+A full trace per task is required: the plan, every step, every tool call with arguments and results,
 every policy decision including denials, every approval with approver and rationale, tokens and cost
 per step, and the final outcome against the goal. Making it serve as both the debugging tool and the
-audit record was deliberate on my part — an audit artifact engineers do not use decays, and a single
-artifact that serves both will actually be maintained.
+audit record was deliberate — an audit artifact engineers do not use decays, and a single artifact
+that serves both will actually be maintained.
 
-**Approval and modification rates are the metric I watch first.** They are expert judgment on the
+**Approval and modification rates are the metric to watch first.** They are expert judgment on the
 agent's output, produced continuously by normal operation. A rising modification rate means the
 agent is drifting from what reviewers consider correct, and it shows up well before user complaints
 do.
 
+<!--
 > 🖼 **Figure 2 — One tool call, through the gate.** _(animation to generate)_
 >
 > - **Type:** animation (GIF/MP4)
@@ -628,15 +649,16 @@ do.
 >   labels, light background, no vendor logos, no PHI, no real names; synthetic content only.
 > - **File:** `images/agent-tool-call-gate.gif`
 > - **Size:** 1200×900
+-->
 
 ---
 
 ## Design decisions and trade-offs
 
-Each row is a call I made on this platform, and what I accepted in exchange. Rows 6 and 11 are
-positions I arrived at by being wrong first.
+Each row is a call made on this platform, and what was accepted in exchange. Rows 6 and 11 are
+positions arrived at by being wrong first.
 
-| #   | Decision                  | Options considered                                                                                      | What I chose and why                                                                                                                                                                        | What it costs                                                                                |
+| #   | Decision                  | Options considered                                                                                      | What was chosen and why                                                                                                                                                                     | What it costs                                                                                |
 | --- | ------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | 1   | Plane separation          | Agents call tools directly, all calls via a control-plane proxy                                         | **Proxy for every call.** The runtime holds no credentials, so a compromised runtime has nothing to steal.                                                                                  | Latency per call and a critical-path component to run highly available. Non-negotiable.      |
 | 2   | Tool permissioning        | Prompt instructions, per-agent static grants, per-agent-version grants intersected with the acting user | **Version-scoped grants intersected with the user's rights.** Stops silent capability accumulation and privilege escalation.                                                                | A new approval for every tool addition. That is the control working.                         |
@@ -653,25 +675,24 @@ positions I arrived at by being wrong first.
 
 ---
 
-## What I would do differently
+## Lessons learned
 
-**Build the audit log and the trace schema before the first agent.** I built the control plane first
-and still got this wrong — we retrofitted full tracing after the first production incident was
+**Build the audit log and the trace schema before the first agent.** The control plane came first
+and this still went wrong — full tracing was retrofitted after the first production incident was
 debugged by reading application logs. The schema should exist before any agent does, because adding
-fields later leaves you with a history you cannot compare across.
+fields later leaves a history that cannot be compared across.
 
-**Start with the deterministic version.** The two agentic designs I approved and later had rewritten
-as state machines are the clearest reversal in my record on this platform. They got faster, cheaper
+**Start with the deterministic version.** The two agentic designs approved and later rewritten
+as state machines are the clearest reversal on this platform. They got faster, cheaper
 and more reliable, and the rewrite cost more than building them that way would have.
 
-**Put approval batching in the first release.** Covered above. The lesson I took from it is broader
-than batching: approver experience is a first-class design concern, and I had treated it as
-downstream of the architecture.
+**Put approval batching in the first release.** Covered above. The broader lesson: approver
+experience is a first-class design concern, and it had been treated as downstream of the architecture.
 
-**Limit the number of agents on purpose.** My own early enthusiasm produced more agents than the
-governance model I had built could carry — I was approving faster than I could monitor.
-Consolidating to fewer agents with broader, well-reviewed tool sets made the estate governable and
-did not reduce capability. Saying no to agent proposals is now most of what I do in this space.
+**Limit the number of agents on purpose.** Early enthusiasm produced more agents than the governance
+model could carry — approvals outran monitoring. Consolidating to fewer agents with broader,
+well-reviewed tool sets made the estate governable and did not reduce capability. Saying no to agent
+proposals is now most of the work in this space.
 
 ---
 
@@ -688,4 +709,4 @@ did not reduce capability. Saying no to agent proposals is now most of what I do
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

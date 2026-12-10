@@ -3,20 +3,21 @@
 **Every GenAI use case that paid off in a payer workflow did the same thing: it turned unstructured
 text into a structured, cited claim that a human then acted on. None of them made the decision.**
 
-I own the enterprise AI investment portfolio this came out of. I screened every candidate on value,
+Owns the enterprise AI investment portfolio this came out of. Screened every candidate on value,
 feasibility, risk and regulatory readiness, designed the extract-retrieve-cite pattern nearly all
 the shipped use cases share, and built the first criteria-matching prototype for prior authorization
-myself before the delivery teams took it to 400K annual requests. I run the intake review that funds
-a use case or kills it, and I have killed more than I have funded.
+before the delivery teams took it to 400K annual requests. Runs the intake review that funds a use
+case or kills it — and has killed more than it has funded.
 
-Healthcare AI programmes start at the decision, because that is where the cost sits. I started there
-too. The first prior authorization design I took to review put a recommendation on the determination
-itself, and the board was right to stop it: that decision carries regulatory weight, a clinician's
-licence, and a member's coverage. Most programmes stall there and conclude AI is not ready.
+Healthcare AI programmes start at the decision, because that is where the cost sits. This one started
+there too. The first prior authorization design taken to review put a recommendation on the
+determination itself, and the board was right to stop it: that decision carries regulatory weight, a
+clinician's licence, and a member's coverage. Most programmes stall there and conclude AI is not
+ready.
 
-So I moved the work one step earlier. A prior authorization reviewer spends most of a case reading:
-the request, the medical policy, the provider's attachments, the chart. I decided to automate the
-reading and leave the judgement alone. Give the reviewer the criteria already matched and the
+So the work moved one step earlier. A prior authorization reviewer spends most of a case reading:
+the request, the medical policy, the provider's attachments, the chart. The decision was to automate
+the reading and leave the judgement alone. Give the reviewer the criteria already matched and the
 evidence already cited and the decision takes minutes, with the same reviewer, the same authority
 and the same audit trail. Cycle time moved because the reading moved.
 
@@ -31,13 +32,13 @@ under one approval path.
 > and public standards, with no client systems, proprietary code, or PHI. See
 > [`../docs/data-provenance.md`](../docs/data-provenance.md).
 
-## How I picked the portfolio
+## How the portfolio was picked
 
-I screen candidates on three axes before an engineer is assigned. Value: a named metric with a named
-owner and a pre-AI baseline. Feasibility: mostly source-system access and corpus ownership, not
-model capability. Risk: decision impact, data sensitivity, autonomy — used as a gate, not a score,
-because a weighted score lets a high-impact use case average its way into approval. Every candidate
-carries a kill date, and I freeze the eval set before the build starts.
+Candidates are screened on three axes before an engineer is assigned. Value: a named metric with a
+named owner and a pre-AI baseline. Feasibility: mostly source-system access and corpus ownership,
+not model capability. Risk: decision impact, data sensitivity, autonomy — used as a gate, not a
+score, because a weighted score lets a high-impact use case average its way into approval. Every
+candidate carries a kill date, and the eval set is frozen before the build starts.
 
 ```mermaid
 quadrantChart
@@ -57,19 +58,20 @@ quadrantChart
 ```
 
 Top-left is the quadrant that teaches you something: risk adjustment sat there until the chart
-corpus was ours to index, which was a contract problem, not a model problem. Bottom-left is the one
-I declined — high value, no verifier, a control failure under HIPAA whatever the accuracy.
+corpus was available to index, which was a contract problem, not a model problem. Bottom-left is the
+one that was declined — high value, no verifier, a control failure under HIPAA whatever the
+accuracy.
 
 ## Where the human stays
 
-Clinician-in-the-loop is a design, not a disclaimer, so I made every use case specify what the
-reviewer sees, how long they have, what the system may pre-fill, and what happens when they
-disagree. Nothing auto-submits a code, a denial or a coverage determination. I kept certified HEDIS
-measure logic deterministic and let GenAI assist only the abstraction around it.
+Clinician-in-the-loop is a design, not a disclaimer, so every use case specifies what the reviewer
+sees, how long they have, what the system may pre-fill, and what happens when they disagree. Nothing
+auto-submits a code, a denial or a coverage determination. Certified HEDIS measure logic stays
+deterministic, with GenAI assisting only the abstraction around it.
 
 ## Built to the standards that matter
 
-I put these inside real healthcare plumbing, not next to it. X12 278 with the Da Vinci PAS, CRD and
+These sit inside real healthcare plumbing, not next to it. X12 278 with the Da Vinci PAS, CRD and
 DTR guides for authorization; X12 837 and 835 for claims and remittance; FHIR R4 for exchange;
 ICD-10-CM, CPT, HCPCS, SNOMED CT and LOINC for coding; CMS-HCC for risk adjustment; NCQA HEDIS and
 CMS Stars for quality.
@@ -94,5 +96,5 @@ CMS Stars for quality.
 
 ---
 
-_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards. My
-own perspectives and independent work, not those of any employer or client._
+_Part of [Healthcare Cloud, Data & AI](README.md). Built on synthetic data and public standards.
+Independent perspectives and work, not those of any employer or client._

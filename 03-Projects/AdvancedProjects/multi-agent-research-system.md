@@ -4,27 +4,37 @@
 impressive. The thing that decides whether it is useful is a verification pass on every claim, and
 adding more researchers makes that problem worse, not better.**
 
+**Challenge** — Make a fan-out research system trustworthy, where the synthesis step cannot tell a well-sourced claim from a well-phrased one.
+
+**Industry problem** — Adding researchers scales the volume of claims, not the share that are actually supported, so an impressive-looking report can rest on fabricated citations and wrong numbers no reader can see.
+
+**Approach** — Produce a claim list with source and span, verify every claim independently against the cited source, record dropped claims as dropped, and surface genuine disagreement instead of resolving it silently.
+
+**Standard pattern** — Orchestrator-worker fan-out, a shared source cache, evaluator-optimizer verification, model tiering across roles, and structured output.
+
+**Outcome** — Deterministic checks catch fabricated citations and number mismatches for free, the marginal budget buys verification over more researchers, and the structure transfers directly to clinical evidence synthesis. (reference design)
+
 **This is a research and learning build on public data. It is not investment advice, it produces no
-recommendations I would act on, and it is not connected to any brokerage, account or trading
+recommendations to act on, and it is not connected to any brokerage, account or trading
 system.**
 
-I built it because investment research is a near-ideal test bed for multi-agent synthesis: the
+Investment research is a near-ideal test bed for multi-agent synthesis: the
 sources are numerous and messy, they genuinely disagree, the numbers are checkable against filings,
 and the failure mode — a confident claim with no basis — is obvious once you look for it. The same
-structure applies directly to the healthcare research problems I care about, which is where it goes
-in the end.
+structure applies directly to the healthcare research problems that matter here, which is where it
+goes in the end.
 
 > **Provenance.** Independent research build on public filings and public market data. No client
 > systems, proprietary code, or PHI. It runs read-only, under the
 > [safety posture](README.md#the-safety-posture-stated-once) in this folder's README. Nothing here
 > is investment advice.
 
-I built all of it — orchestrator, specialist researchers, shared cache and verifier — and the
-verifier is the part I wrote by hand and then rewrote twice. The first version checked whether a
-claim looked sourced. The second checked whether the cited span existed. Only the third checked
-whether the span actually supported the claim, and that is the one that started dropping claims. I
-picked a non-healthcare domain on purpose: I wanted somewhere I could be wrong without it mattering,
-with numbers checkable against a filing.
+All of it was built first-hand — orchestrator, specialist researchers, shared cache and verifier —
+and the verifier is the part written by hand and then rewritten twice. The first version checked
+whether a claim looked sourced. The second checked whether the cited span existed. Only the third
+checked whether the span actually supported the claim, and that is the one that started dropping
+claims. A non-healthcare domain was chosen on purpose: somewhere being wrong would not matter, with
+numbers checkable against a filing.
 
 ## The architecture
 
@@ -61,20 +71,22 @@ the part that is easy to skip — deduplicates overlapping work before it dispat
 four researchers independently fetch the same annual report and you pay four times for one document.
 
 **Specialist researchers** differ by source domain and by the questions they are good at, not by
-personality. I define a researcher as a scope plus a tool set plus an output schema, and nothing
-else. My first version gave them "roles" in a prompt without giving them different evidence, and it
+personality. A researcher here is a scope plus a tool set plus an output schema, and nothing
+else. An early version gave them "roles" in a prompt without giving them different evidence, and it
 bought nothing — the same mistake that makes
 [multi-agent debate](../AgenticAI/advanced-patterns.md#3-multi-agent-debate-system) disappointing.
 
-**Synthesis** produces a claim list, not prose. I made that inversion deliberately. Each claim
+**Synthesis** produces a claim list, not prose. That inversion is deliberate. Each claim
 carries its supporting source, a span or locator into that source, and the researcher that produced
 it. Prose is generated from the verified claim list at the very end, so every sentence in the final
 report traces to a claim that passed verification. Write the prose first and you have a document
 nobody can check.
 
+> **Pattern — Evaluator-optimizer verification:** An independent pass checks each claim against its cited source — source exists, span exists verbatim, number matches, span entails — so fabricated citations and wrong numbers are caught deterministically and for free.
+
 ## Why verification matters more than more researchers
 
-This is the central finding, and it took me a while to accept it.
+This is the central finding, and it took time to accept.
 
 The intuitive scaling move is to add researchers: more sources, more coverage, better report. What
 actually happens is that each researcher produces a plausible claim set, and the synthesis step
@@ -144,11 +156,12 @@ reading "3 claims dropped: 2 fabricated citations, 1 number mismatch" learns som
 how much to trust the rest. Silently discarding them hides the system's error rate from the only
 person who can act on it.
 
-**Verification is where marginal budget should go.** Given a fixed token budget, I would spend it on
-verifying the claims of three researchers rather than running six unverified. The quality curve is
-much steeper on the verification side, and this is the single most useful thing I learned from the
+**Verification is where marginal budget should go.** Given a fixed token budget, verifying the
+claims of three researchers beats running six unverified. The quality curve is
+much steeper on the verification side, and this is the single most useful lesson from the
 build.
 
+<!--
 > 🖼 **Figure 1 — The same research question, with and without the verification pass.** _(image to
 > generate)_
 >
@@ -173,6 +186,7 @@ build.
 >   vendor logos, no real company names or tickers.
 > - **File:** `images/verification-versus-fanout.png`
 > - **Size:** 1600×1000
+-->
 
 ## Disagreement handling
 
@@ -189,8 +203,8 @@ Four categories, each handled differently:
 | **Factual**      | Two sources state different values for the same measure, same period | Rank by source authority, show both, flag it             |
 | **Interpretive** | Same facts, opposite conclusions                                     | Never resolve. Present both with their reasoning.        |
 
-The rule I settled on: resolve definitional and temporal conflicts automatically, surface factual
-conflicts with both values and a source ranking, and never auto-resolve interpretive ones. A system
+The rule that settled out: resolve definitional and temporal conflicts automatically, surface
+factual conflicts with both values and a source ranking, and never auto-resolve interpretive ones. A system
 that collapses genuine interpretive disagreement into a single confident narrative is actively
 misleading, and it is also exactly what makes a demo look good.
 
@@ -199,7 +213,7 @@ misleading, and it is also exactly what makes a demo look good.
 Fan-out multiplies cost in two directions at once — researchers times their own tool-use loops — and
 it is easy to build something that costs 50x a single query without noticing.
 
-**Shared source cache.** I added this after the first few runs, when the cost per run made no sense
+**Shared source cache.** This was added after the first few runs, when the cost per run made no sense
 against the amount of material actually being read. One fetch per source, keyed on a canonical URL
 plus content hash, shared across all researchers for the life of the run and persisted across runs
 with a TTL per source class. Filings never change, so cache them indefinitely; market data has a
@@ -249,7 +263,7 @@ and the least effective option, because of what long contexts do to attention.
 - **Source overlap between researchers.** High overlap means the fan-out is redundant and you are
   paying for correlated work.
 - **Cost per verified claim.** The metric that makes the fan-out-vs-verification tradeoff visible,
-  and the one I would put on the dashboard.
+  and the one to put on the dashboard.
 
 ## Where this goes in healthcare
 
@@ -265,11 +279,11 @@ The structure transfers directly, with the verification pass intact:
   where source conflict is the normal state and resolving it silently produces a directory that is
   confidently wrong.
 
-In every one of those, I would ship the verification pass before I shipped the second researcher.
-That is the one recommendation I would carry out of this build unchanged, and in a clinical evidence
-setting I would make it a condition of approval rather than a suggestion.
+In every one of those, the verification pass ships before the second researcher.
+That is the one recommendation to carry out of this build unchanged, and in a clinical evidence
+setting it belongs as a condition of approval rather than a suggestion.
 
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../../00-Overview/README.md). Built on synthetic data and
-public standards. My own perspectives and independent work, not those of any employer or client._
+public standards. Independent perspectives and work, not those of any employer or client._

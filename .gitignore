@@ -7,6 +7,12 @@
 10-exports/*.pptx
 10-exports/*.docx
 
+# Résumé / office documents kept out of the repo (binary, and may carry metadata).
+# Share a scrubbed PDF via LinkedIn instead.
+*.docx
+*.doc
+*.pptx
+
 # Local scratch
 .venv/
 __pycache__/

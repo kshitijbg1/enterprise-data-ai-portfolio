@@ -3,101 +3,107 @@
 **Modernizing cloud and data platforms and making AI safe to run in production in regulated
 healthcare, with provable ROI.**
 
-<!-- Badges: wire these up once CI is live. They are the strongest "receipts" signal in the repo. -->
-
 ![Reference Architectures](https://img.shields.io/badge/reference--architectures-C4-blue)
-![IaC](https://img.shields.io/badge/IaC-Terraform%20validated-brightgreen)
-![Governance Gates](https://img.shields.io/badge/governance--gates-passing-brightgreen)
-![Evals](https://img.shields.io/badge/evals-passing-brightgreen)
+![Governance](https://img.shields.io/badge/governance-NIST%20AI%20RMF%20%7C%20ISO%2042001%20%7C%20HTI--1-brightgreen)
 ![Data](https://img.shields.io/badge/data-synthetic%20only-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20CC--BY-lightgrey)
 
 ---
 
-I am an enterprise **Cloud, Data & AI** technology leader with 20+ years of experience driving
-transformation across healthcare payer, provider, and life sciences organizations.
+Enterprise **Cloud, Data & AI** technology leader with 20+ years of experience driving
+transformation across healthcare payer, provider, and senior care organizations.
 
-I operate at the intersection of **technology strategy, enterprise architecture, and engineering
-execution** leading global platform, data engineering, and AI/ML teams while serving as a **trusted
+Operates at the intersection of **technology strategy, enterprise architecture, and engineering
+execution**, leading global platform, data engineering, and AI/ML teams while serving as a **trusted
 technology advisor to C-suite and senior leaders** on cloud modernization, data strategy, AI
 adoption, architecture, and technology investment decisions.
 
-My experience spans **strategy through execution** shaping transformation roadmaps and target
+This experience spans **strategy through execution** — shaping transformation roadmaps and target
 architectures, making critical technology decisions, and staying close enough to engineering to
 ensure solutions are **scalable, secure, governed, and production-ready**.
 
-**My focus is simple:** turn Cloud, Data & AI strategy into **enterprise platforms and AI
-capabilities that deliver measurable business value** combining deep healthcare domain expertise,
+**The focus is simple:** turn Cloud, Data & AI strategy into **enterprise platforms and AI
+capabilities that deliver measurable business value**, combining deep healthcare domain expertise,
 architectural depth, technology leadership, and execution at scale.
 
-Concretely, what I own today: a 40-person engineering and architecture organisation across 4 teams
+Concretely, the current remit: a 40-person engineering and architecture organisation across 4 teams
 and 3 geographies, run through 4 direct-report leads, against a $12M annual budget and a $25M+
-delivery portfolio for three payer and provider organisations. I set the architecture standards,
-chair the design review and solution approval boards, approve the reference designs every programme
-builds against, and report AI portfolio performance, risk posture and investment decisions to the
-executive committee quarterly. I also still write code — the first version of most things in here
-was a prototype I built myself before a team productised it.
+delivery portfolio for three payer and provider organisations. The role sets the architecture
+standards, chairs the design review and solution approval boards, approves the reference designs
+every programme builds against, and reports AI portfolio performance, risk posture and investment
+decisions to the executive committee quarterly — and still includes writing code: the first version
+of most things in here was a self-built prototype before a team productised it.
 
-This repository is a public window into the work I've carried out in my roles: the cloud
-foundations, data platforms, governance frameworks, and AI systems I've built and led in enterprise
-healthcare. It's not a code dump; it's a working body of evidence for a specific claim: that lasting
-value comes from getting **all three layers right together** — a modern cloud foundation, trusted
-data, and AI that's safe to run in production and provably worth its cost.
+This repository is a public window into work carried out in those roles: the cloud foundations, data
+platforms, governance frameworks, and AI systems built and led in enterprise healthcare. It is not a
+code dump; it is a working body of evidence for a specific claim: that lasting value comes from
+getting **all three layers right together** — a modern cloud foundation, trusted data, and AI that
+is safe to run in production and provably worth its cost.
 
 It goes beyond code, bringing together **architectures, strategies, governance frameworks,
 accelerators, and lessons learned** across modern cloud, trusted data, and responsible,
 production-grade AI.
 
-## The problem I work on
+## The problem this work addresses
 
 Organizations rarely lack **cloud, data, or AI technologies**. The challenge is making them work
 together.
 
 <p align="center">
-  <img src="TheProblem.png" alt="The Problem I work on" width="900">
+  <img src="TheProblem.png" alt="The problem this work addresses" width="900">
 </p>
 
 Cloud without a data strategy becomes an expensive lift-and-shift; data without governance becomes
 difficult to trust and scale; and AI without either remains stuck in pilots.
 
-The frameworks in this repository reflect how I connect these layers: **a modern cloud foundation, a
+The frameworks in this repository reflect how these layers connect: **a modern cloud foundation, a
 trusted and governed data platform, and responsible, production-ready AI that delivers measurable
 business value**.
 
-## Video Intro
+## Fastest way in
 
-▶️ **[90-second walkthrough video — link coming soon]** the fastest way to see how it fits together.
+Read **Figure 1** below for the shape of the whole portfolio, then follow the
+[topic summaries](#topic-summaries) into the case studies, lessons learned, and "what went wrong"
+sections — the documented findings, challenges, and solutions behind each area.
 
 ## What's inside
 
 The repo is organized around three domain pillars **Cloud, Data, and AI** with governance, reference
 architecture, engineering, and ROI as the layers that cut across all three.
 
-> 🖼 **Figure 1 — The whole portfolio on one page.** _(image to generate)_
->
-> - **Type:** diagram
-> - **Shows:** that the three domain layers only pay off together, and where each folder in this
->   repository sits against them.
-> - **Contains:** three stacked horizontal bands, bottom to top — "Modern cloud foundation" (landing
->   zones, identity, network, IaC), "Trusted, governed data" (lakehouse, medallion, Unity Catalog,
->   data products, contracts and SLAs), "Production AI" (RAG/GraphRAG, agents, assistants,
->   ModelOps). Four vertical bars cut through all three bands on the right, labelled top to bottom
->   "Governance", "Reference architecture", "Platform engineering", "ROI / FinOps". Each band and
->   bar carries small folder chips showing where it lives: `01-ResponsibleAI` and
->   `07-StandardsAndTooling` on Governance; `04-ReferenceArchitectures` on Reference architecture;
->   `05-AIPlatformEngineering` on Platform engineering; `06-AIFinOps` on ROI/FinOps;
->   `02-GenAIUseCases` and `03-Projects` on the Production AI band; `08-FrameworksAndPlaybooks` as a
->   left-hand spine labelled "how the work gets decided"; `09-ThoughtLeadership` as a footer strip
->   labelled "why". A thin caption line under the bands reads "get one layer right and you have a
->   pilot; get all three right and you have a platform".
-> - **Style:** clean enterprise architecture poster, flat vector, muted blue and grey tones with one
->   accent colour for the cross-cutting bars, generous whitespace, legible at 1600px wide, light
->   background, no vendor logos.
-> - **File:** `images/portfolio-one-page.png`
-> - **Size:** 1600×900
+**Figure 1 — the whole portfolio on one page.** Three domain layers that only pay off together, with
+the four concerns that cut across all three, and where each folder sits.
 
-Replace the block above with a centred `<img>` once the file exists, in the same form as
-`TheProblem.png` above.
+```mermaid
+flowchart TB
+    subgraph STACK["Get one layer right and you have a pilot — get all three and you have a platform"]
+        direction TB
+        AI["<b>Production AI</b><br/>RAG / GraphRAG · agents · assistants · ModelOps<br/><i>02-GenAIUseCases · 03-Projects</i>"]
+        DATA["<b>Trusted, governed data</b><br/>lakehouse · medallion · catalog · data products · contracts<br/><i>04-ReferenceArchitectures</i>"]
+        CLOUD["<b>Modern cloud foundation</b><br/>landing zones · identity · network · IaC<br/><i>04-ReferenceArchitectures</i>"]
+        AI --> DATA --> CLOUD
+    end
+
+    GOV["<b>Governance</b><br/>01-ResponsibleAI<br/>07-StandardsAndTooling"]
+    REF["<b>Reference architecture</b><br/>04-ReferenceArchitectures"]
+    ENG["<b>Platform engineering</b><br/>05-AIPlatformEngineering"]
+    ROI["<b>ROI / FinOps</b><br/>06-AIFinOps"]
+
+    GOV -.-> STACK
+    REF -.-> STACK
+    ENG -.-> STACK
+    ROI -.-> STACK
+
+    DECIDE["<i>How the work gets decided →</i> 08-FrameworksAndPlaybooks"] --> STACK
+    STACK --> WHY["<i>Why →</i> 09-ThoughtLeadership"]
+
+    classDef band fill:#1f4e79,stroke:#0d2a44,color:#ffffff;
+    classDef bar fill:#e8eef5,stroke:#1f4e79,color:#0d2a44;
+    classDef note fill:#ffffff,stroke:#9aa7b4,color:#334,font-style:italic;
+    class AI,DATA,CLOUD band;
+    class GOV,REF,ENG,ROI bar;
+    class DECIDE,WHY note;
+```
 
 | Folder                                                        | Focus                                                                                                                                                                                      |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -137,7 +143,7 @@ detail. Read these first; the folders above carry the depth.
 This repository focuses on the **technology, architecture, and engineering practices** behind
 enterprise Cloud, Data & AI transformation in healthcare.
 
-The work demonstrates how I approach **cloud modernization, enterprise architecture, data platforms,
+The work demonstrates an approach to **cloud modernization, enterprise architecture, data platforms,
 healthcare interoperability, AI/GenAI, responsible AI governance, platform engineering, and FinOps**
 from technology strategy and architecture through implementation and production readiness.
 
@@ -146,8 +152,8 @@ Rather than reproducing client systems or engagements, the repository translates
 architecture decisions, and working demonstrations** built using public standards and synthetic
 data.
 
-For career history, leadership scope, and measurable business outcomes, please refer to **my resume
-and LinkedIn profile**.
+For career history, leadership scope, and measurable business outcomes, please refer to **the
+accompanying resume and LinkedIn profile**.
 
 ## Data & provenance
 
@@ -161,9 +167,9 @@ full statement.
 
 ## About
 
-I engage with industry forums including **AHIP, the Databricks Data + AI Summit, and Snowflake
-Summit**, and work with healthcare technology leaders on cloud and data modernization, enterprise
-architecture, responsible AI adoption, and production-scale AI.
+Engagement with industry forums includes **AHIP, the Databricks Data + AI Summit, and Snowflake
+Summit**, alongside work with healthcare technology leaders on cloud and data modernization,
+enterprise architecture, responsible AI adoption, and production-scale AI.
 
 - 💼 **LinkedIn:** [linkedin.com/in/kshitijgajjar](https://www.linkedin.com/in/kshitijgajjar/)
 - ✍️ **Writing:** [`09-ThoughtLeadership/`](../09-ThoughtLeadership/)
@@ -177,5 +183,4 @@ with attribution is welcome.
 
 ---
 
-_This repository reflects my own perspectives and independent work, not those of any employer or
-client._
+_This repository reflects independent perspectives and work, not those of any employer or client._

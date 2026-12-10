@@ -1,6 +1,6 @@
 # AI Cost Is a Design Variable, Not a Bill You Receive
 
-**Almost every expensive AI system I have reviewed was expensive because of decisions made at design
+**Almost every expensive AI system reviewed was expensive because of decisions made at design
 time: one model class for every task, no token budget, retrieval returning twenty documents where
 five would do, and GPU capacity reserved for a peak that happens twice a day.**
 
@@ -9,20 +9,20 @@ engineering answers with a monthly total. A monthly total cannot be argued with 
 on. It produces one of two outcomes: a blanket spending cap that kills good use cases alongside bad
 ones, or a shrug and a bigger budget.
 
-What I did was make cost a measured property of each use case, owned by the team that could change
-it. I had the gateway assert a use-case ID on every request. I replaced cost per month with cost per
-unit of value. I gave each use case a token budget with caps that actually fire, matched model
-capability to task class instead of routing everything to the most capable model available, and
-right-sized GPU capacity to real utilisation rather than to the capacity plan. Then I put the
-numbers in front of engineering teams weekly, where they could act on them.
+The fix was to make cost a measured property of each use case, owned by the team that could change
+it. The gateway asserts a use-case ID on every request. Cost per month gave way to cost per
+unit of value. Each use case got a token budget with caps that actually fire, model
+capability was matched to task class instead of routing everything to the most capable model available, and
+GPU capacity was right-sized to real utilisation rather than to the capacity plan. Then the
+numbers went in front of engineering teams weekly, where they could act on them.
 
-I instituted the AI FinOps governance this folder describes — token budgeting, model tiering and
-routing, GPU right-sizing, and per-use-case unit-cost reporting across AWS and Azure. I designed the
-model, wrote the first version of the unit-cost report myself, and led the teams who productised it.
-FinOps cost accountability across compute, storage and orchestration sits in my role against a $12M
-annual budget, and I report quarterly to an executive committee and a client governance board on
+Instituted the AI FinOps governance this folder describes — token budgeting, model tiering and
+routing, GPU right-sizing, and per-use-case unit-cost reporting across AWS and Azure. Designed the
+model, wrote the first version of the unit-cost report, and led the teams who productised it.
+FinOps cost accountability across compute, storage and orchestration sits with this role against a $12M
+annual budget, reported quarterly to an executive committee and a client governance board on
 portfolio performance and investment decisions. The conversation with executives about what AI costs
-is my conversation, which is why this folder is written as a cost model rather than a cost-cutting
+is an owned conversation, which is why this folder is written as a cost model rather than a cost-cutting
 checklist.
 
 The result, in practice: **AI platform run-rate cost down 40%, roughly $400K annually**, across AWS
@@ -32,7 +32,7 @@ right-sizing, and per-use-case unit-cost reporting. On the data platform, **infr
 a prior role. None of this reduced capability: the assistant platform held its **98% quality SLA**
 through the optimisation.
 
-> **Provenance.** These are career outcomes from platform and FinOps work I led. Worked examples in
+> **Provenance.** These are career outcomes from platform and FinOps work. Worked examples in
 > this folder use clearly labelled illustrative numbers, not client financials.
 
 ## What is in this folder
@@ -60,7 +60,7 @@ flowchart LR
     R -.-> O
 ```
 
-My loop failed at **Attribute** first, and I have since seen it fail there more often than anywhere
+This loop failed at **Attribute** first, and it fails there more often than anywhere
 else. Without clean tagging, every number downstream is an estimate, and estimates do not change
 behaviour. Tagging standards are enforced by policy-as-code in Terraform plans and by the gateway
 asserting a use case ID on every model call — see [cost governance](cost-governance-model.md) and
@@ -69,7 +69,7 @@ asserting a use case ID on every model call — see [cost governance](cost-gover
 ## Where the 40% actually came from
 
 Rough proportions, so the number is useful rather than impressive. The order matters more than the
-precision, and the order is what I would hand to someone starting this work tomorrow.
+precision, and the order is what to hand to someone starting this work tomorrow.
 
 | Lever                               | Share of the saving   | Why it was available                                                                              |
 | ----------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------- |
@@ -84,9 +84,10 @@ Two things to take from that table. **The two largest levers are design choices,
 choices** — they cost engineering time, not negotiation. And **the cheapest saving available to most
 organisations is the one at the bottom of the list by size and the top by effort**: turning off
 waste. Dev traffic on production model tiers, retries that nobody capped, sessions generating tokens
-after the user left. I found those first, in about a week, and the credibility that bought me is
+after the user left. Those came first, in about a week, and the credibility that bought is
 what made the harder levers approvable.
 
+<!--
 > 🖼 **Figure 1 — Where the 40% came from, lever by lever.** _(image to generate)_
 >
 > - **Type:** diagram (chart mock)
@@ -110,11 +111,12 @@ what made the harder levers approvable.
 
 _(The `🖼` block above is a placeholder, not an image. When the image exists it is replaced with_
 `<p align="center"><img src="images/finops-40-percent-waterfall.png" alt="Where the 40% came from" width="900"></p>`_.)_
+-->
 
 ## The data platform FinOps track
 
 AI FinOps gets the attention, but the data platform is usually the larger bill and the one with more
-accumulated waste. The accountability I own spans compute, storage and orchestration:
+accumulated waste. The accountability here spans compute, storage and orchestration:
 
 - **Compute** — cluster policies, autoscaling and auto-termination on Databricks, warehouse sizing
   and auto-suspend on Snowflake, serverless where the workload is spiky, query optimisation where it
@@ -124,12 +126,12 @@ accumulated waste. The accountability I own spans compute, storage and orchestra
 - **Orchestration** — job concurrency, scheduling away from peak, and killing the pipelines that run
   nightly for a dashboard nobody opens.
 
-I set the targets for that work and sequenced it. It cut **infrastructure cost 30% while data volume
-grew 3x**, which is the number I prefer to quote because absolute cost reduction during flat growth
+Targets for that work were set and sequenced in role. It cut **infrastructure cost 30% while data volume
+grew 3x**, the number worth quoting because absolute cost reduction during flat growth
 is easy and cost reduction during 3x growth is not. Detail is in
 [`infrastructure-cost-optimization.md`](infrastructure-cost-optimization.md).
 
-## Three positions I hold
+## Three positions held
 
 **Quality is a constraint, not a variable.** Every routing and optimisation decision has to pass the
 evaluation gate for its task class. If it does not pass, the saving does not count. A cheaper system
@@ -138,14 +140,14 @@ the output and to the organisation's trust in the platform. This is the discipli
 aggressive cost work safe, and it is covered in
 [token budgeting and model tiering](token-budgeting-and-model-tiering.md).
 
-**Central FinOps teams do not reduce cost. Visible numbers do.** I know because I built the central
-policing version first and it failed inside a quarter. A team policing spend becomes an adversary to
+**Central FinOps teams do not reduce cost. Visible numbers do.** The lesson here came from building
+the central policing version first; it failed inside a quarter. A team policing spend becomes an adversary to
 route around. The same team publishing each engineering team's unit cost weekly, and letting the
 team own the fix, changes behaviour. Engineers are competitive about numbers they can see and
 influence.
 
-**Unit cost is the only number worth arguing about.** This is the position I hold most firmly and
-the one I had to learn by reporting the wrong number for two quarters. "AI spend is up 30%" is not a
+**Unit cost is the only number worth arguing about.** This is the firmest position here, and
+the one learned by reporting the wrong number for two quarters. "AI spend is up 30%" is not a
 problem if volume doubled and unit cost fell. "AI spend is flat" is not success if unit cost rose
 and volume fell. Absolute spend is the wrong metric for a growing platform, and reporting it is how
 good programmes get cut.
@@ -162,4 +164,4 @@ good programmes get cut.
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

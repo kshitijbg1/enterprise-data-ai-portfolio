@@ -1,25 +1,35 @@
 # Frameworks: Adopt Three, Borrow From Six, Skim The Rest
 
 **There are more data and AI frameworks than any organisation can implement, and the ones that look
-most comprehensive are usually the ones you should borrow from rather than adopt. A framework earns
+most comprehensive are usually the ones to borrow from rather than adopt. A framework earns
 adoption only when it changes what people do on a Tuesday.**
 
-Every maturity assessment I have been handed cited six frameworks. Every practice that actually
+**Challenge** — There are more data and AI frameworks than any organisation can implement, and the hard part is deciding which few to adopt rather than borrow from or skim.
+
+**Industry problem** — Maturity assessments routinely cite six frameworks where a working practice runs on two or three, so effort scatters across reference libraries instead of landing on the few that change behaviour.
+
+**Approach** — Built one control set on NIST AI RMF, ISO/IEC 42001, HTI-1 and HIPAA and mapped it four ways, then gave each framework an explicit adopt / borrow / skim verdict drawn from direct practice.
+
+**Standard pattern** — Control-set mapping to NIST AI RMF, ISO/IEC 42001, HTI-1 and HIPAA, paired with a framework adopt / borrow / skim discipline.
+
+**Outcome** — That single mapped implementation cut AI approval time from 12 weeks to 3 and carried 25+ generative AI use cases to production (career outcome).
+
+Every maturity assessment handed over cited six frameworks. Every practice that actually
 worked ran on two or three, used precisely, with the rest supplying vocabulary.
 
-I am the one who made these calls. I built the Data Governance Office and its operating model, I
-built the Responsible AI governance framework that became the approval path for the AI portfolio, I
-chair the design review and solution approval boards that enforce the engineering standards, and I
-designed the 40-person operating model those standards run through. I am TOGAF-aligned rather than
-TOGAF-compliant, and that distinction is itself one of the calls in this file. So this is not a
-survey. It is my working reference: what each framework is, who publishes it, what it is genuinely
-good for, what it does not cover, and how I used or adapted it. It ends with my own adopt / borrow /
-skim verdict on each one, and I name which ones I formally adopted — owner assigned, measured — and
-which I only borrowed from.
+These calls are owned here, not surveyed. Built the Data Governance Office and its operating model,
+built the Responsible AI governance framework that became the approval path for the AI portfolio,
+chaired the design review and solution approval boards that enforce the engineering standards, and
+designed the 40-person operating model those standards run through. The posture is TOGAF-aligned
+rather than TOGAF-compliant, and that distinction is itself one of the calls in this file. So this
+is not a survey. It is a working reference: what each framework is, who publishes it, what it is
+genuinely good for, what it does not cover, and how it was used or adapted. It ends with an adopt /
+borrow / skim verdict on each one, naming which were formally adopted — owner assigned, measured —
+and which were only borrowed from.
 
-The result, in practice: the governance framework I built on NIST AI RMF, ISO/IEC 42001, HTI-1 and
+The result, in practice: the governance framework built on NIST AI RMF, ISO/IEC 42001, HTI-1 and
 HIPAA — one implementation producing evidence for several audits — cut AI approval time from **12
-weeks to 3** and carried **25+ generative AI use cases** to production. The Data Governance Office I
+weeks to 3** and carried **25+ generative AI use cases** to production. The Data Governance Office
 stood up on a borrowed DAMA structure took data quality from **68% to 91%** at a **98% regulatory
 audit pass rate** across **12 domains**.
 
@@ -27,12 +37,12 @@ audit pass rate** across **12 domains**.
 > reference material drawn from the published standards. No client systems, proprietary code, or
 > PHI.
 
-The mapping below is the whole trick, and it is the reason the approval time fell. I did not run
-four governance programmes. I built one control set and mapped it four ways.
+The mapping below is the whole trick, and it is the reason the approval time fell. The approach was
+not four governance programmes but one control set mapped four ways.
 
 ```mermaid
 flowchart LR
-    subgraph S["What I adopted"]
+    subgraph S["What was adopted"]
       N["NIST AI RMF<br/>Govern · Map · Measure · Manage"]
       I["ISO/IEC 42001<br/>management system clauses"]
       H["HTI-1 Predictive DSI<br/>31 source attributes"]
@@ -52,9 +62,12 @@ flowchart LR
     style C fill:#1b5e20,color:#ffffff
 ```
 
-NIST gave me the structure. ISO gave me the evidence shape. HTI-1 gave me the disclosure schema.
-HIPAA gave me the safeguards. Four frameworks, one implementation, one set of artifacts collected
+NIST supplied the structure. ISO supplied the evidence shape. HTI-1 supplied the disclosure schema.
+HIPAA supplied the safeguards. Four frameworks, one implementation, one set of artifacts collected
 once — which is why approvals went from twelve weeks to three rather than from twelve to fourteen.
+
+> **Pattern — control-set mapping:** One control set built once and mapped to NIST AI RMF, ISO/IEC
+> 42001, HTI-1 and HIPAA produces evidence for several audits from a single implementation.
 
 ## Data management and governance
 
@@ -73,10 +86,10 @@ is. It is the best available map of the territory.
 **Does not cover.** How to do any of it. DMBOK is descriptive, not prescriptive — no sequencing, no
 maturity scoring, no cloud-era specifics, nothing on ML or LLM data. It is a reference, not a plan.
 
-**How I used it.** As the capability inventory when I stood up a Data Governance Office, and nothing
-more. I took the knowledge areas as a gap assessment grid, picked the four with the worst gaps —
-data quality, metadata, reference and master data, and security — and built the operating model
-around those. Attempting all eleven would have produced a document instead of a function.
+**How it was used.** As the capability inventory for standing up a Data Governance Office, and
+nothing more. The knowledge areas served as a gap assessment grid; the four with the worst gaps —
+data quality, metadata, reference and master data, and security — set the operating model, and the
+rest were left aside. Attempting all eleven would have produced a document instead of a function.
 
 ### EDM Council DCAM
 
@@ -91,8 +104,8 @@ target and a defensible delta — which is what you need to get a governance pro
 HIPAA minimum necessary, HEDIS measure certification or risk adjustment data integrity need to be
 added as local extensions.
 
-**How I used it.** Borrowed the scoring discipline rather than the model. I built a healthcare-
-specific maturity rubric with DCAM's structure — defined levels, required evidence per level,
+**How it was used.** Borrowed the scoring discipline rather than the model. A healthcare-specific
+maturity rubric was built on DCAM's structure — defined levels, required evidence per level,
 independent assessment — because an executive conversation about an unfunded gap needs a number and
 an artifact, not an opinion.
 
@@ -108,7 +121,7 @@ explanation.
 **Does not cover.** Anything built after roughly 2014. It predates the lakehouse, data mesh,
 streaming-first architectures and all of modern ML, and has seen little visible investment since.
 
-**How I used it.** Read once, borrowed the level definitions, adopted nothing. Treat it as a
+**How it was used.** Read once, level definitions borrowed, nothing adopted. Treat it as a
 historical reference.
 
 ### ISO/IEC 11179 and ISO/IEC 38505
@@ -126,9 +139,10 @@ a board in language they already use for IT governance.
 **Does not cover.** 11179 says nothing about physical implementation or lineage. 38505 is governance
 framing with no operational content.
 
-**How I used it.** 11179's discipline shows up in the data element definitions behind data contracts
-— name, definition, data type, permissible values, steward — even though I never cited the standard
-in a design review. 38505 I used once, to structure a board-level data accountability discussion.
+**How it was used.** 11179's discipline shows up in the data element definitions behind data
+contracts — name, definition, data type, permissible values, steward — even though the standard was
+never cited in a design review. 38505 was used once, to structure a board-level data accountability
+discussion.
 
 ### FAIR data principles
 
@@ -145,10 +159,10 @@ can hold in your head, which is worth more than most hundred-page frameworks.
 conditions," and in a HIPAA estate those conditions are the hard part. FAIR is also silent on
 quality — findable, accessible, interoperable and wrong is possible.
 
-**How I used it.** As the acceptance criteria for a data product in the data products marketplace. A
-product was not publishable until it had a persistent identifier, published metadata, standard code
-systems on its clinical fields and documented access conditions. FAIR gave that checklist a name
-people remembered.
+**How it was used.** As the acceptance criteria for a data product in the data products marketplace.
+A product was not publishable until it had a persistent identifier, published metadata, standard
+code systems on its clinical fields and documented access conditions. FAIR gave that checklist a
+name people remembered.
 
 ## DataOps
 
@@ -167,7 +181,7 @@ teams, where delivery depends on three people who know which pipeline to restart
 **Does not cover.** Implementation, tooling or measurement. There is no DataOps maturity model in
 the manifesto and no metrics.
 
-**How I used it.** As the framing for an engineering standards practice: everything in version
+**How it was used.** As the framing for an engineering standards practice: everything in version
 control, every pipeline deployed through CI/CD, no manual production changes, quality checks as
 code. Cutting failed-load incidents **70%** and holding pipeline reliability at **99%** across **4M
 claims records per day** came from applying those three principles, not from new tooling.
@@ -183,9 +197,9 @@ testing and continuous delivery, to self-service and fully observable.
 **Does not cover.** Comparability. Because every model is different, a level 3 in one is a level 2
 in another, and a vendor model always places the gap where their product sits.
 
-**How I used it.** I wrote my own five-level model with explicit evidence per level — version
-control, automated tests, deployment automation, observability, self-service — and assessed teams
-against it quarterly. The value was entirely in the conversation it structured, not in the score.
+**How it was used.** A custom five-level model with explicit evidence per level — version control,
+automated tests, deployment automation, observability, self-service — was written and used to
+assess teams quarterly. The value was entirely in the conversation it structured, not in the score.
 
 ### Data contracts and data SLOs
 
@@ -203,7 +217,7 @@ adjectives.
 **Does not cover.** Organisational will. A contract only works if someone is accountable for
 breaking it, which means data product ownership has to exist first.
 
-**How I used it.** Data contracts and delivery SLAs were the mechanism that made domain ownership
+**How it was used.** Data contracts and delivery SLAs were the mechanism that made domain ownership
 real across **12 domains**. Each data product published a contract; breaking changes required a
 version bump and a deprecation window; freshness and completeness SLOs were monitored and reported.
 This is the single highest-return, lowest-glamour practice in this file. It is also the one most
@@ -222,7 +236,7 @@ publish step almost for free.
 **Does not cover.** What to do when audits fail repeatedly, or how to backfill. You still need
 replay and reconciliation design.
 
-**How I used it.** Standard practice on the silver-to-gold transition in every lakehouse I designed.
+**How it was used.** Standard practice on the silver-to-gold transition in every lakehouse designed.
 Gold-layer tables feeding regulatory reporting were never written to directly.
 
 ### The medallion architecture as a DataOps convention
@@ -237,9 +251,9 @@ consistency is worth more than the layering itself.
 **Does not cover.** It is a convention, not a standard. "Silver" means different things in different
 shops unless you write down what it means in yours.
 
-**How I used it.** Wrote the layer contracts explicitly into our engineering standards: bronze is
-append-only and source-faithful with no business logic; silver is deduplicated, conformed and
-quality-gated; gold is modeled, owned and contract-published. That written definition cut a
+**How it was used.** The layer contracts were written explicitly into the engineering standards:
+bronze is append-only and source-faithful with no business logic; silver is deduplicated, conformed
+and quality-gated; gold is modeled, owned and contract-published. That written definition cut a
 recurring design-review argument to zero.
 
 ### Data reliability engineering
@@ -257,7 +271,7 @@ Data failures are often silent and semantic — a correct-looking pipeline loadi
 of a reference table. You need freshness, volume, schema and distribution checks that SRE does not
 describe.
 
-**How I used it.** Error budgets per data product against freshness and completeness SLOs, with
+**How it was used.** Error budgets per data product against freshness and completeness SLOs, with
 blameless incident reviews. This is what moved reliability from heroics to engineering.
 
 ## MLOps and LLMOps
@@ -278,10 +292,10 @@ over-engineer the first version.
 **Does not cover.** Governance, risk, fairness or regulatory evidence. Both are engineering
 documents. Neither says anything about LLMs.
 
-**How I used it.** The three levels are how I set ModelOps targets per use case — low-risk,
-low-churn models stay at level 1, models with drift exposure go to level 2. Rule 1, "don't be afraid
-to launch a product without machine learning," has killed more bad AI use cases in my intake process
-than any risk framework.
+**How it was used.** The three levels set ModelOps targets per use case — low-risk, low-churn models
+stay at level 1, models with drift exposure go to level 2. Rule 1, "don't be afraid to launch a
+product without machine learning," has killed more bad AI use cases at intake than any risk
+framework.
 
 ### Microsoft's MLOps maturity model
 
@@ -295,7 +309,7 @@ roadmap needs.
 
 **Does not cover.** Platform neutrality, in practice. It assumes Azure ML shapes.
 
-**How I used it.** As the stage definitions in a platform roadmap, mapped onto whichever cloud the
+**How it was used.** As the stage definitions in a platform roadmap, mapped onto whichever cloud the
 workstream was on.
 
 ### Databricks MLOps and the Big Book of MLOps
@@ -311,9 +325,9 @@ reproducible pipeline instead of an artifact you cannot rebuild.
 
 **Does not cover.** Anything off-platform, and the governance and risk layer.
 
-**How I used it.** As the base architecture for ModelOps on the lakehouse, adapted to add the
+**How it was used.** As the base architecture for ModelOps on the lakehouse, adapted to add the
 Responsible AI gates — model cards, fairness evaluation, approval records — that the reference
-architecture does not include. The platform reference gave us CI/CD, drift monitoring and automated
+architecture does not include. The platform reference supplied CI/CD, drift monitoring and automated
 evaluation; sustaining a **98% quality SLA** across production models at **6,000 active users** and
 **35K conversations per month** needed both halves.
 
@@ -332,9 +346,9 @@ built that nobody deploys. It is also useful shared language with non-engineerin
 project, which is exactly the wrong mental model for a production ML system. Its waterfall shape is
 also a poor fit for iterative work.
 
-**How I used it.** The intake and framing discipline only. My use-case intake template is
+**How it was used.** The intake and framing discipline only. The use-case intake template is
 recognisably CRISP-DM's business understanding phase with risk tiering and feasibility scoring
-added. Beyond intake, I use CD4ML.
+added. Beyond intake, CD4ML takes over.
 
 ### CD4ML — Continuous Delivery for Machine Learning
 
@@ -348,9 +362,9 @@ also makes explicit that ML needs its own testing types, not just unit tests.
 
 **Does not cover.** Prescriptive tooling or governance. It is a practice description.
 
-**How I used it.** The three-axis versioning requirement went straight into our engineering
+**How it was used.** The three-axis versioning requirement went straight into the engineering
 standards: no model promoted without a pinned code commit, a pinned data version and a registered
-model artifact. For LLM work I added two more axes — prompt version and retrieval index version —
+model artifact. LLM work added two more axes — prompt version and retrieval index version —
 because without them a regression is unattributable.
 
 ### The ML Test Score
@@ -367,11 +381,11 @@ reviewer cannot check "has good MLOps practice."
 **Does not cover.** Fairness, explainability, regulatory evidence and LLM-specific concerns. It also
 predates generative AI entirely.
 
-**How I used it.** Adapted into the production-readiness gate in our approval path, with healthcare
+**How it was used.** Adapted into the production-readiness gate in the approval path, with healthcare
 and LLM additions: fairness evaluation across demographic cohorts, clinician review where a decision
 affects care, prompt-injection testing, retrieval groundedness and citation checks, and cost per
-request against a budget. The rubric structure — specific, checkable tests with a score — is what I
-kept.
+request against a budget. The rubric structure — specific, checkable tests with a score — is what
+carried over.
 
 ### Model cards and datasheets for datasets
 
@@ -389,16 +403,16 @@ which years, which coding practices — determines whether a model generalises a
 **Does not cover.** Enforcement. Both are templates. A model card nobody reads before approval is
 documentation theatre.
 
-**How I used it.** The model card is a required artifact at the approval gate, not a post-hoc
+**How it was used.** The model card is a required artifact at the approval gate, not a post-hoc
 write-up, and it must include cohort-disaggregated performance. Making it a gate artifact is what
 turned it from documentation into a control. Templates and worked examples are in
 [`../01-ResponsibleAI/`](../01-ResponsibleAI/).
 
 ### How LLMOps differs
 
-There is no published framework for this yet, so I wrote this table myself. I needed it because my
-teams kept arriving with LLM systems governed on MLOps assumptions, and the gaps were always in the
-same places.
+There is no published framework for this yet, so this table was written from practice. It was needed
+because teams kept arriving with LLM systems governed on MLOps assumptions, and the gaps were always
+in the same places.
 
 | Dimension        | Classical MLOps                       | LLMOps                                                                                                                |
 | ---------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -412,13 +426,13 @@ same places.
 | Latency          | Usually stable                        | Highly variable, especially with agents and tool calls                                                                |
 | Failure mode     | Degraded accuracy                     | Confident fabrication, prompt injection, data leakage through context                                                 |
 
-Three consequences I design for. **Eval-as-gate:** no prompt or index change ships without passing a
-curated eval suite in CI, because prompt changes are deceptively cheap to make and have no
+Three consequences drive the design. **Eval-as-gate:** no prompt or index change ships without
+passing a curated eval suite in CI, because prompt changes are deceptively cheap to make and have no
 compile-time safety. **Cost as an SLO:** token budgets per use case, model tiering and routing, and
 per-use-case unit cost reporting, treated as an availability-class obligation rather than a finance
 report — that discipline cut AI platform run-rate cost **40%, roughly $400K annually**, and the
 detail is in [`../06-AIFinOps/`](../06-AIFinOps/). **Vendor model lifecycle:** a deprecation plan
-and a re-evaluation trigger for every production use case, because the model under your application
+and a re-evaluation trigger for every production use case, because the model under an application
 will be retired on someone else's schedule.
 
 ## AI governance and risk
@@ -440,11 +454,11 @@ bias, information integrity, value chain and component integration — is a usab
 requirements, nothing certifiable. You cannot be audited against it, and you cannot hand it to an
 engineer as a specification.
 
-**How I used it.** As the backbone of the Responsible AI governance framework. The four functions
-became the structure; the GenAI Profile risk categories became the intake questionnaire. Then I
-mapped each function to concrete controls, artifacts and owners, because the framework stops exactly
-where implementation starts. That mapping is what produced a single control set generating evidence
-for several audits at once, and it is why approvals went from **12 weeks to 3**.
+**How it was used.** As the backbone of the Responsible AI governance framework. The four functions
+became the structure; the GenAI Profile risk categories became the intake questionnaire. Each
+function was then mapped to concrete controls, artifacts and owners, because the framework stops
+exactly where implementation starts. That mapping is what produced a single control set generating
+evidence for several audits at once, and it is why approvals went from **12 weeks to 3**.
 
 ### ISO/IEC 42001 and ISO/IEC 23894
 
@@ -462,10 +476,10 @@ audit, management review) that keep a framework from decaying into a document.
 **Does not cover.** Technical specifics. 42001 tells you to have a risk process; it does not tell
 you how to test a model for bias. It also carries real audit and surveillance cost.
 
-**How I used it.** Structured the AI management system to 42001's clauses so that certification
-would be a documentation exercise rather than a rebuild, and used NIST AI RMF for the operational
-framing. Pairing them is the pattern I recommend: **NIST for structure, ISO for evidence.** 23894 I
-read once and borrowed from.
+**How it was used.** Structured the AI management system to 42001's clauses so that certification
+would be a documentation exercise rather than a rebuild, with NIST AI RMF for the operational
+framing. Pairing them is the recommended pattern: **NIST for structure, ISO for evidence.** 23894
+was read once and borrowed from.
 
 ### The EU AI Act, and why a US payer still cares
 
@@ -488,9 +502,9 @@ will receive EU-shaped artifacts. Your parent, reinsurer or partner may have EU 
 down contractually. And US state AI legislation and NAIC model bulletins are visibly borrowing the
 risk-tiering structure, so building to it now is cheaper than retrofitting.
 
-**How I used it.** Benchmarked my risk tiering against the Act's classes to check that nothing I was
-tiering as low risk would be high risk under the Act. Two use cases moved up a tier as a result.
-That is the right use of a regulation you are not subject to.
+**How it was used.** Benchmarked the risk tiering against the Act's classes to check that nothing
+tiered as low risk would be high risk under the Act. Two use cases moved up a tier as a result.
+That is the right use of a regulation one is not subject to.
 
 ### HTI-1, Predictive DSI and FAVES
 
@@ -510,10 +524,10 @@ building predictive models that touch certified health IT, this is not optional 
 AI system a payer or provider runs. Generative AI is only partially addressed. A payer running a
 model outside certified health IT is not directly in scope.
 
-**How I used it.** Aligned the model card template to the 31 source attributes even for use cases
+**How it was used.** Aligned the model card template to the 31 source attributes even for use cases
 outside the certification scope. The reasoning was simple: it is the clearest regulator-authored
 statement of what must be disclosed about a predictive model in healthcare, it will be the baseline
-expectation, and matching it costs nothing extra if you do it from the start. FAVES became the
+expectation, and matching it costs nothing extra when done from the start. FAVES became the
 plain-language framing for non-technical stakeholders, where NIST's vocabulary did not travel.
 
 ### OWASP Top 10 for LLM Applications and MITRE ATLAS
@@ -527,7 +541,7 @@ ATT&CK.
 
 **Good for.** OWASP is the security checklist for an LLM application review and the most useful
 single page for a team shipping its first RAG system. **Excessive agency** and **vector and
-embedding weaknesses** are the two that most consistently show up as real findings in my reviews —
+embedding weaknesses** are the two that most consistently show up as real findings in review —
 the first because agents get write access nobody scoped, the second because vector indexes inherit
 no row-level security. ATLAS is for threat modeling and red-team planning, and its value is making
 AI-specific attacks legible to a security team that already speaks ATT&CK.
@@ -535,10 +549,10 @@ AI-specific attacks legible to a security team that already speaks ATT&CK.
 **Does not cover.** OWASP is a risk list, not a control framework or a test suite. ATLAS catalogues
 techniques without prescribing defences.
 
-**How I used it.** OWASP's list is a required section in the security review for every LLM use case,
-with a documented mitigation per applicable item. ATLAS structured the red-team exercises. Both are
-security artifacts that slot into the Measure function of the NIST framing. The implemented controls
-are in [`../01-ResponsibleAI/`](../01-ResponsibleAI/).
+**How it was used.** OWASP's list is a required section in the security review for every LLM use
+case, with a documented mitigation per applicable item. ATLAS structured the red-team exercises.
+Both are security artifacts that slot into the Measure function of the NIST framing. The implemented
+controls are in [`../01-ResponsibleAI/`](../01-ResponsibleAI/).
 
 ## Architecture and delivery
 
@@ -557,9 +571,9 @@ produces, TOGAF has done that work.
 **Does not cover.** Speed, and anything cloud-native. The full ADM applied literally produces more
 documentation than decisions, and a strict reading does not fit iterative product delivery.
 
-**How I used it.** TOGAF-aligned, not TOGAF-compliant, and I say that deliberately. I took the
+**How it was used.** TOGAF-aligned, not TOGAF-compliant, and deliberately so. What was taken: the
 architecture repository, the review board, the building-block pattern and the compliance review
-process. I did not take the full ADM cycle or the deliverable set. That combination is what let a
+process. What was left: the full ADM cycle and the deliverable set. That combination is what let a
 catalog of standards, patterns and reference designs cut solution design and development cycle time
 **40%** — reuse is a TOGAF idea, executed at the speed of a product team.
 
@@ -576,9 +590,9 @@ diff-friendly when written as code.
 **Does not cover.** Deployment topology, data flow semantics and sequence. You still need deployment
 diagrams and sequence diagrams.
 
-**How I used it.** The standard for every reference architecture I publish, which is why
-[`../04-ReferenceArchitectures/`](../04-ReferenceArchitectures/) is organised in C4 levels. One rule
-I added: every reference architecture must have a context diagram that fits on one slide.
+**How it was used.** The standard for every published reference architecture, which is why
+[`../04-ReferenceArchitectures/`](../04-ReferenceArchitectures/) is organised in C4 levels. One
+added rule: every reference architecture must have a context diagram that fits on one slide.
 Architectures nobody can explain in one picture do not get approved.
 
 ### Architecture decision records
@@ -593,7 +607,7 @@ negotiation, which is what keeps a standards catalog from being bypassed.
 
 **Does not cover.** Nothing much. It is the highest-value-per-effort practice in this file.
 
-**How I used it.** Every design review decision and every documented deviation from a pattern
+**How it was used.** Every design review decision and every documented deviation from a pattern
 produces an ADR. The catalog of ADRs became a more useful onboarding artifact than the architecture
 documentation, because new architects learn the reasoning instead of the conclusions.
 
@@ -612,10 +626,10 @@ omit. They are also free, maintained, and specific to the platform you are actua
 **Does not cover.** Vendor neutrality, and regulatory specifics. Each framework recommends its own
 services, and none of them covers HIPAA.
 
-**How I used it.** The pillars are the section headings of my design review checklist, kept
+**How it was used.** The pillars are the section headings of the design review checklist, kept
 identical across clouds so that a review feels the same regardless of platform, with
 platform-specific guidance underneath and a sixth section added for regulatory and privacy controls.
-Consistent review structure across a multi-cloud estate is how you keep designs comparable.
+Consistent review structure across a multi-cloud estate is how designs stay comparable.
 
 ### Team Topologies
 
@@ -631,7 +645,7 @@ more thing."
 
 **Does not cover.** Data-specific concerns, and it is a book rather than a framework with artifacts.
 
-**How I used it.** Designed a 40-person organisation across four teams and three geographies on
+**How it was used.** Designed a 40-person organisation across four teams and three geographies on
 these lines: a platform team providing the lakehouse and governance as a service, stream-aligned
 domain teams building data products on it, and a small enabling team for architecture and standards.
 The interaction modes were the useful part — naming X-as-a-Service as the default stopped the
@@ -647,8 +661,8 @@ programme, now at Google Cloud, published annually. SPACE (Forsgren et al., 2021
 developer productivity across five dimensions: satisfaction and wellbeing, performance, activity,
 communication and collaboration, efficiency and flow.
 
-**Good for.** DORA's four metrics are the only engineering throughput measures I have seen survive
-executive scrutiny, because two are speed and two are stability, so you cannot game one without
+**Good for.** DORA's four metrics are the only engineering throughput measures that survive
+executive scrutiny, because two are speed and two are stability, so neither can be gamed without
 damaging another. SPACE's contribution is the explicit warning against single-metric productivity
 measurement, which is what every leadership team reaches for first.
 
@@ -656,7 +670,7 @@ measurement, which is what every leadership team reaches for first.
 models needs thought — "deployment" for a model means something different, and change failure rate
 for a data pipeline needs a definition of failure. Neither covers quality of outcome, only delivery.
 
-**How I used it.** DORA's four metrics as the engineering scorecard, adapted for data and ML:
+**How it was used.** DORA's four metrics as the engineering scorecard, adapted for data and ML:
 deployment frequency per pipeline and per model, lead time from merge to production, change failure
 rate including data quality incidents, and time to restore a failed load. SPACE's multi-dimensional
 caution is why the agentic coding adoption programme was measured on **throughput up 45%** _and_
@@ -680,7 +694,7 @@ three incompatible billing schemas.
 utilisation, cache hit rates and cost-per-resolved-conversation are not in the framework, and they
 are where AI spend actually goes.
 
-**How I used it.** The inform/optimise/operate cycle as the FinOps operating model, with FOCUS as
+**How it was used.** The inform/optimise/operate cycle as the FinOps operating model, with FOCUS as
 the target schema for multi-cloud cost normalisation, extended with AI-specific unit metrics — cost
 per conversation, cost per document processed, cost per claim scored — because an executive cannot
 govern a token count but can govern a cost per transaction. That extension is the substance of
@@ -688,10 +702,9 @@ govern a token count but can govern a cost per transaction. That extension is th
 
 ## Security and assurance
 
-I own security controls and access management for a HIPAA-regulated estate, and these five are what
-the Security Rule obligation actually gets implemented through, because the Security Rule itself
-specifies safeguards rather than controls. Somebody has to translate, and that somebody is the
-architect.
+Security controls and access management for a HIPAA-regulated estate run through these five, because
+the Security Rule obligation gets implemented through them — the Security Rule itself specifies
+safeguards rather than controls. Somebody has to translate, and that somebody is the architect.
 
 | Framework                                         | Publisher                     | What it is                                                                                                                                        | Relationship to the HIPAA Security Rule                                                                                                                                                                                                                                          |
 | ------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -701,32 +714,37 @@ architect.
 | **NIST SP 800-53 Rev. 5**                         | NIST                          | A comprehensive control catalogue across 20 control families with baselines                                                                       | The control library you draw from when the Security Rule says "implement technical safeguards" and you need specifics. Also the basis of FedRAMP, so it is unavoidable for federal-adjacent work. Too large to adopt wholesale.                                                  |
 | **CIS Benchmarks and Critical Security Controls** | Center for Internet Security  | Platform-specific hardening configurations, plus a prioritised set of critical controls organised in implementation groups                        | The most immediately actionable of the five. Benchmarks are the technical baseline for your cloud and Kubernetes configuration and can be enforced as policy-as-code; the Critical Security Controls give you a defensible prioritisation when you cannot do everything at once. |
 
-**How I used them.** One control set, mapped many ways. The HIPAA Security Rule safeguards were
+**How they were used.** One control set, mapped many ways. The HIPAA Security Rule safeguards were
 implemented as concrete controls drawn from 800-53 and CIS Benchmarks, structured for reporting
 under the NIST CSF functions, with SOC 2 and HITRUST as the external evidence. The reason to do it
 this way is that evidence collected once satisfies several obligations — the same mechanism that got
 AI approvals from 12 weeks to 3, applied to security. Teams that maintain separate control sets per
 audit spend most of their effort on reconciliation.
 
-## My call: adopt, borrow, or skim
+## The verdict: adopt, borrow, or skim
 
-This table is my verdict, not a consensus. **Adopt** means formally commit, assign an owner, and
+This table is a verdict, not a consensus. **Adopt** means formally commit, assign an owner, and
 measure against it. **Borrow** means take specific structures or artifacts and leave the rest.
-**Skim** means read it once so you recognise the vocabulary, then move on.
+**Skim** means read it once to recognise the vocabulary, then move on.
 
-Three of these did almost all the work in my practice, and they are the three I would adopt first
+Three of these did almost all the work in practice, and they are the three to adopt first
 anywhere: **data contracts and delivery SLOs**, which are what made domain ownership real across
 twelve domains; **architecture decision records**, on every design review decision and every
 documented deviation; and **NIST AI RMF**, as the backbone of the Responsible AI framework and the
-approval path. Beyond those three I formally adopted four more — **ISO/IEC 42001** as the
+approval path. Beyond those three, four more were formally adopted — **ISO/IEC 42001** as the
 management-system shape, so certification would be a documentation exercise rather than a rebuild;
-**DORA metrics** as the engineering scorecard; **C4** as the required format for every reference
-architecture I publish; and **HTI-1's 31 source attributes** as the model card schema, even for use
+**DORA metrics** as the engineering scorecard; **C4** as the required format for every published
+reference architecture; and **HTI-1's 31 source attributes** as the model card schema, even for use
 cases outside the certification scope. On the security side, **CIS Benchmarks** and an external
 assurance artifact — **HITRUST CSF or SOC 2 Type II** — are adopted too, because the market requires
 the evidence. Each of those nine has an owner and a measurement. Everything else in the table below
-I borrowed from or skimmed, and I say so rather than listing it as adopted.
+was borrowed from or skimmed, and labelled so rather than listed as adopted.
 
+> **Pattern — framework adopt / borrow / skim:** Each framework gets an explicit verdict — adopt
+> (owner and measurement), borrow (take a structure, leave the rest), or skim (recognise the
+> vocabulary) — so attention lands on the few that change behaviour.
+
+<!--
 > 🖼 **Figure 1 — The framework landscape, positioned by domain and by my verdict.** _(image to
 > generate)_
 >
@@ -759,6 +777,7 @@ I borrowed from or skimmed, and I say so rather than listing it as adopted.
 
 When an image is ready, the spec block above is replaced with:
 `<p align="center"><img src="images/framework-landscape-verdicts.png" alt="The framework landscape positioned by domain and verdict" width="900"></p>`
+-->
 
 | Framework                         | Publisher                      | Domain                     | Call                                      | Why                                                                                                                                      |
 | --------------------------------- | ------------------------------ | -------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -800,18 +819,18 @@ When an image is ready, the spec block above is replaced with:
 | DataOps maturity models           | Various vendors                | DataOps maturity           | **Skip**, write your own                  | Not comparable across publishers, and vendor models place the gap at their product                                                       |
 
 Two closing observations. **The frameworks worth adopting are the cheap ones.** ADRs, data contracts
-and DORA metrics cost almost nothing and changed behaviour in my teams within a quarter. The
+and DORA metrics cost almost nothing and changed behaviour across the teams within a quarter. The
 expensive, comprehensive ones — DMBOK, TOGAF, 800-53 — are reference libraries, and treating a
-library as a programme is the most common way an architecture practice loses credibility. I have
-watched that happen and I have been close to doing it.
+library as a programme is the most common way an architecture practice loses credibility. That
+failure is a familiar one, and a close call more than once.
 
-**And a framework you have adopted but do not measure is a framework you have skimmed.** The test I
-apply to myself is whether I have ever failed a design review on it. I have failed reviews on data
-contracts, on a missing ADR, on the C4 context diagram, and on the model card and fairness
-evaluation at the AI approval gate. I have never failed one on DMBOK or TOGAF — so I borrowed those,
-and I say so rather than listing them as adopted.
+**And a framework adopted but not measured is a framework skimmed.** The test is whether a design
+review has ever failed on it. Reviews have failed on data contracts, on a missing ADR, on the C4
+context diagram, and on the model card and fairness evaluation at the AI approval gate. None has
+ever failed on DMBOK or TOGAF — so those were borrowed, and labelled so rather than listed as
+adopted.
 
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../00-Overview/README.md). Built on synthetic data and public
-standards. My own perspectives and independent work, not those of any employer or client._
+standards. Independent perspectives and work, not those of any employer or client._

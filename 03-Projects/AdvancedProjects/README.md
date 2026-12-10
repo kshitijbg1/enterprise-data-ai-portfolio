@@ -19,16 +19,16 @@ The result, in practice: driving org-wide adoption of agentic coding tools insid
 automated governance gates lifted engineering throughput **45%** and cut defect escape rate **30%**
 across **1,200 engineers**.
 
-> **Provenance.** The 45% / 30% / 1,200-engineer numbers are career outcomes from my current role.
-> Everything in this folder is independent work: research builds in sandboxed environments on
-> synthetic data and public sources, with no client systems, proprietary code, or PHI. None of it
-> has production write access to anything.
+> **Provenance.** The 45% / 30% / 1,200-engineer numbers are career outcomes from a current
+> enterprise role. Everything in this folder is independent work: research builds in sandboxed
+> environments on synthetic data and public sources, with no client systems, proprietary code, or
+> PHI. None of it has production write access to anything.
 
-These four are mine end to end. I designed them, wrote the code, and ran them in disposable
-containers, and nobody asked me to. I did it because I sign off on agentic designs for a 40-person
-organisation across three payer and provider estates, and "what has to be true before you let a
-model act" is not a question I wanted to answer from a vendor deck. The seven controls below are the
-list I apply at work, written down and then applied to my own builds.
+These four are independent work end to end — designed, coded and run in disposable containers,
+unprompted. The motivation: signing off on agentic designs for a 40-person organisation across three
+payer and provider estates makes "what has to be true before a model acts" a question better
+answered first-hand than from a vendor deck. The seven controls below are the list applied at work,
+written down and then held against these builds.
 
 ## What is here
 
@@ -44,8 +44,8 @@ mean writing it twice.
 
 ## The safety posture, stated once
 
-Every build in this folder runs under the same seven constraints. I wrote this list for work, for
-agents with action capability in a regulated estate, and then held my own builds to it. It is not
+Every build in this folder runs under the same seven constraints. This list was written for work,
+for agents with action capability in a regulated estate, and then applied to these builds. It is not
 aspirational. It is the reason these builds exist at all.
 
 | Control                                         | What it means concretely                                                                                                                                                                                              |
@@ -88,18 +88,19 @@ flowchart LR
 ```
 
 Note that the agent cannot raise its own cap and cannot reach its own kill switch. Both sit outside
-the box, which is the only arrangement I find defensible.
+the box, which is the only defensible arrangement.
 
-Two things about this list that I would argue for in a design review:
+Two things about this list worth arguing for in a design review:
 
 **The allowlist is the load-bearing control.** Everything else limits damage after a mistake. The
-allowlist limits what mistakes are possible. When a team tells me they have "guardrails" and it
-turns out to be a denylist plus prompt instructions, they have neither.
+allowlist limits what mistakes are possible. When a team claims "guardrails" that turn out to be a
+denylist plus prompt instructions, they have neither.
 
 **Read-only and write-capable are different products.** Not different configurations of one product
 — different products, with different reviews, different approvals and different audit expectations.
 Conflating them is how an agent built for research ends up submitting a form.
 
+<!--
 > 🖼 **Figure 1 — Blast radius, control by control.** _(image to generate)_
 >
 > - **Type:** diagram
@@ -121,6 +122,7 @@ Conflating them is how an agent built for research ends up submitting a form.
 >   accent on the allowlist ring, legible at 1600px wide, light background, no vendor logos.
 > - **File:** `images/agent-blast-radius.png`
 > - **Size:** 1600×1000
+-->
 
 ## What synthetic and sandboxed actually means here
 
@@ -133,7 +135,7 @@ Conflating them is how an agent built for research ends up submitting a form.
   scope, because that is a different risk class.
 - No build holds a credential to anything a real person depends on.
 
-## What I learned that generalises
+## Lessons learned
 
 **The verifier is the architecture.** Every build in this folder is really a question about what
 checks the output. Where the verifier is cheap and reliable — a test suite — agents work and the
@@ -141,12 +143,12 @@ economics are good. Where it is expensive or subjective — a research claim, a 
 the agent is a drafting tool with a human gate, and the honest design reflects that rather than
 hiding it behind autonomy.
 
-**Guardrails first, measurement second, mandates never.** I set that sequence for the agentic coding
-rollout across 1,200 engineers, and I was the one who refused to mandate the tooling when there was
-pressure to show adoption numbers. Ship the sandbox and the governance gates before the capability,
-so the first bad outcome is contained. Then measure throughput and defect escape so the case is
-evidence rather than enthusiasm. Then let teams adopt it because it demonstrably works. Every
-mandated rollout I have watched produced compliance theatre and no throughput.
+**Guardrails first, measurement second, mandates never.** That sequence drove the agentic coding
+rollout across 1,200 engineers, including refusing to mandate the tooling under pressure to show
+adoption numbers. Ship the sandbox and the governance gates before the capability, so the first bad
+outcome is contained. Then measure throughput and defect escape so the case is evidence rather than
+enthusiasm. Then let teams adopt it because it demonstrably works. Every mandated rollout observed
+produced compliance theatre and no throughput.
 
 **Autonomy is a cost, not a feature.** Each increment of autonomy buys some convenience and costs
 some predictability, auditability and debuggability. In a regulated environment the second column is
@@ -155,4 +157,4 @@ expensive. Spend autonomy where it returns something, and be stingy everywhere e
 ---
 
 _Part of [Healthcare Cloud, Data & AI](../../00-Overview/README.md). Built on synthetic data and
-public standards. My own perspectives and independent work, not those of any employer or client._
+public standards. Independent perspectives and work, not those of any employer or client._
